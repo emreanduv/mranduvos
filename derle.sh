@@ -61,7 +61,7 @@ lb config \
   --debian-installer none \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi,syslinux" \
-  --firmware-chroot true --firmware-binary true \
+  --firmware-chroot true --firmware-binary false \
   --linux-flavours amd64 \
   --chroot-squashfs-compression-type xz \
   --iso-application "MrAnduvOS" \
