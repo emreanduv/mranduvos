@@ -1,0 +1,39 @@
+# MrAnduvOS — bu depoda çalışan yapay zekâlar için kurallar
+
+MrAnduvOS, Linux Mint Debian Edition (LMDE) çizgisinde, Debian 13 tabanlı, Mr. Anduv! evreninin işletim sistemidir. Bu dosyanın adı "CLAUDE" olsa da ChatGPT için de bağlayıcıdır (emreanduv/mranduv-studio `AGENTS.md` §1).
+
+Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv-tamga-yolu `evren/`) → bu dosya → ortak protokol. Emre'nin 15 Aralık 2026 kararı: "evrenimiz ve evrenimizin kuralları ve de tüm kurallarımız geçerli olacak bu işletim sistemini kurgulayıp hayata geçirirken de."
+
+## Hedef makine
+- İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
+- Casper'da iyi oturursa Dell Precision de MrAnduvOS'a geçebilir. O zamana kadar Dell Windows'ta kalır; Dell'e dokunulmaz.
+
+## Evren kuralları bu sistemde nasıl uygulanır
+1. **Dil sorusu atlanmaz.** Kurulum programı ilk ekranda dil sorar; karşılama uygulaması da her ilk açılışta önce dili sorar (sistem dili önceden seçili gelir).
+2. **İmza.** Karşılama uygulamasının ana ekranında, kurulum programının slaytlarında ve "Bu sistem hakkında" sayfasında "Bir Mr. Anduv! yapımıdır." · 1923. Seslendirmede marka adı söylenmez.
+3. **Tema hissettirilir, yazılmaz.** Arayüz metinlerinde ve paket adlarında tema kelimeleri geçmez.
+4. **Yalnız Mr. Anduv! markası.** Duvar kâğıtları, açılış ekranı, kurulum slaytları yalnız Mr. Anduv! kimliğini ve ürünlerini gösterir. Linux Mint ve Ubuntu logoları, adları ve sanat paketleri (`mint-artwork`, `mint-meta-*`, `mintsources` markası vb.) kurulmaz; "LMDE/Debian tabanlı" demek serbesttir.
+5. **Bayrak** yalnız 2893 sayılı Kanun ölçüleriyle (Gece Ufku duvar kâğıdındaki gibi). Marka mührü (gün doğumu + 1923) ay-yıldız taşımaz; sistem logosu mühürdür.
+6. **Gerçek isim yok.** Emre'nin ya da ailesinin adı, adresi, kalp/sevgi hitabı hiçbir dosyaya, varsayılan kullanıcı adına, ekrana yazılmaz. Canlı oturum kullanıcısı `anduv`.
+7. **Görsel kalite tabanı.** Kaba yer tutucu yok: ışık, parıltı, katmanlı arka plan. Kaynak: emreanduv/turkiye-yuzyil `mr-anduv-1923`.
+8. **Ses.** Açılışta ve karşılamada sesler kısa ve seyrek; anlatım gerekirse Emre'nin ElevenLabs sesi. Müzik gerekirse önce Emre'nin kendi şarkıları.
+9. **Her an çıkılabilir.** Karşılama uygulamasının her ekranında "Ana sayfa" ve "Kapat" tek dokunuşla. Sekmeler konumunu korur.
+10. **Önce ücretsiz ve açık kaynak.** Her yeni parça önce hazır açık kaynakta aranır; kaynak ve lisans `KAYNAKLAR.md`'ye yazılır. Ücretli hizmet ya da abonelik yok.
+11. **Yüzde yüz otomasyon, full remote.** ISO GitHub Actions'ta derlenir ve Release'e konur; Emre telefonundan indirir. Emre'ye kalan tek iş: USB'ye yazmak, Casper'ı USB'den açıp kurulumu onaylamak, Claude'a giriş yapmak.
+12. **Sır yok.** Depo public; anahtar, şifre, .env asla girmez.
+
+## Claude bu sistemde
+- Claude Desktop (Linux beta, Debian 12+) Anthropic'in resmi apt deposundan gelir. Uygulamanın kendisi ISO'ya **gömülmez** (lisans: dağıtımı Anthropic'e ait); depo kaydı ve imza anahtarı sistemle gelir, `mranduvos-ilk-acilis` servisi internet bağlanınca `claude-desktop`'ı kendiliğinden kurar.
+- Cowork için: kullanıcı `kvm` grubuna eklenir, `vhost_vsock` açılışta yüklenir, QEMU/OVMF/virtiofsd kurulur. Casper'ın BIOS'unda sanallaştırma (VT-x / AMD-V) açık olmalı.
+- Linux beta'da Computer Use yok; bu yüzden Claude'un bu makinede çalışması Claude Code (terminal ve masaüstü) ve dosya köprüsü üzerinden yürür.
+
+## Oyun katmanı
+Steam (Proton), Wine, Lutris ve Heroic tek tıkla "Oyun paketi" olarak kurulur (ISO'yu 2 GB sınırının altında tutmak için ISO'ya gömülmez). Mr. Anduv! oyunlarının web sürümleri karşılama uygulamasından açılır.
+
+## Derleme
+- `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo ./derle.sh` (Debian/Ubuntu, root).
+- `.github/workflows/iso.yml`: `main`'e gönderimde, etiketle ve haftada bir (güvenlik güncellemeleri ISO'ya girsin diye) ISO üretir, `iso-<tarih>` Release'ine koyar.
+- `.github/workflows/denetim.yml`: her PR'da sırsız denetim (shellcheck, Python derleme, .desktop doğrulama, paket derleme, kural taraması).
+
+## Ortak çalışma: ChatGPT + Claude
+emreanduv/mranduv-studio `AGENTS.md` geçerlidir. İş `claude/<konu>` ya da `chatgpt/<konu>` dalında; `main`'e birleştirme Emre'nin onayıyla. Her iş öbür ajana denetletilir; denetim "Denetim: <iş>" Issue'su + `chatgpt/<konu>-denetim` dalı.

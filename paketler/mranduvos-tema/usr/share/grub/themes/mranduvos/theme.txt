@@ -1,0 +1,42 @@
+# MrAnduvOS GRUB teması (Gece Ufku)
+title-text: ""
+desktop-image: "arkaplan.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#0E1428"
+terminal-font: "Unifont Regular 16"
+
++ boot_menu {
+  left = 30%
+  top = 34%
+  width = 40%
+  height = 46%
+  item_font = "Unifont Regular 16"
+  item_color = "#C9D2E6"
+  selected_item_color = "#FFFFFF"
+  item_height = 36
+  item_padding = 14
+  item_spacing = 6
+  selected_item_pixmap_style = "secili_*.png"
+}
+
++ label {
+  top = 92%
+  left = 0
+  width = 100%
+  align = "center"
+  color = "#8A96B8"
+  font = "Unifont Regular 16"
+  text = "Bir Mr. Anduv! yapımıdır.  ·  1923"
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 30%
+  top = 84%
+  width = 40%
+  height = 6
+  fg_color = "#E30A17"
+  bg_color = "#22305A"
+  border_color = "#22305A"
+  text = ""
+}

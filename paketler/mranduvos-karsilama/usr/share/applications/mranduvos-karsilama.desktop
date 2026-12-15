@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome
+Name[tr]=Hoş geldin
+Comment=Updates, Claude, games and system in one place
+Comment[tr]=Güncellemeler, Claude, oyunlar ve sistem tek yerde
+Exec=mranduvos-karsilama
+Icon=mranduvos
+Terminal=false
+Categories=System;
+StartupNotify=true

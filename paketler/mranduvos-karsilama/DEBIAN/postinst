@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  systemctl enable mranduvos-ilk-acilis.service >/dev/null 2>&1 || \
+    ln -sf /lib/systemd/system/mranduvos-ilk-acilis.service /etc/systemd/system/multi-user.target.wants/mranduvos-ilk-acilis.service
+fi

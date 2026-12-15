@@ -1,0 +1,11 @@
+Package: mranduvos-tema
+Version: @SURUM@
+Architecture: all
+Maintainer: Mr. Anduv! <emreanduv@users.noreply.github.com>
+Depends: plymouth, plymouth-themes
+Recommends: mint-themes, mint-y-icons, fonts-inter
+Section: x11
+Priority: optional
+Description: MrAnduvOS görünümü (Gece Ufku)
+ Duvar kağıtları, açılış ekranı (ufuktan doğan güneş), GRUB menüsü,
+ giriş ekranı ve Cinnamon varsayılanları.

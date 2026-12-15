@@ -1,0 +1,38 @@
+---
+componentName:  mranduvos
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1000px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "MrAnduvOS"
+    shortProductName:    "MrAnduvOS"
+    version:             ""
+    shortVersion:        ""
+    versionedName:       "MrAnduvOS"
+    shortVersionedName:  "MrAnduvOS"
+    bootloaderEntryName: "MrAnduvOS"
+    productUrl:          "https://github.com/emreanduv/mranduvos"
+    supportUrl:          "https://github.com/emreanduv/mranduvos/issues"
+    knownIssuesUrl:      "https://github.com/emreanduv/mranduvos/issues"
+    releaseNotesUrl:     "https://github.com/emreanduv/mranduvos/releases"
+    donateUrl:           ""
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "slayt1.png"
+
+slideshow:              "show.qml"
+slideshowAPI:           2
+
+style:
+   SidebarBackground:        "#0E1428"
+   SidebarText:              "#C9D2E6"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#E30A17"

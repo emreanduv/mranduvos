@@ -1,0 +1,28 @@
+#!/bin/sh
+# Sistem kimliği: MrAnduvOS. base-files güncellense de bizimki kalsın diye dpkg-divert.
+set -e
+SURUM="$(cat /usr/share/mranduvos/surum 2>/dev/null || echo 1)"
+dpkg-divert --quiet --local --rename --add /usr/lib/os-release
+cat > /usr/lib/os-release <<OS
+PRETTY_NAME="MrAnduvOS $SURUM"
+NAME="MrAnduvOS"
+VERSION_ID="$SURUM"
+VERSION="$SURUM (Gece Ufku)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_CODENAME=trixie
+ID=mranduvos
+ID_LIKE=debian
+LOGO=mranduvos
+HOME_URL="https://github.com/emreanduv/mranduvos"
+SUPPORT_URL="https://github.com/emreanduv/mranduvos/issues"
+BUG_REPORT_URL="https://github.com/emreanduv/mranduvos/issues"
+OS
+ln -sf ../usr/lib/os-release /etc/os-release
+dpkg-divert --quiet --local --rename --add /etc/issue
+echo "MrAnduvOS $SURUM \\n \\l" > /etc/issue
+echo mranduvos > /etc/hostname
+# Türkçe yerel ayar hazır
+sed -i 's/^# *tr_TR.UTF-8/tr_TR.UTF-8/; s/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+locale-gen
+# Açılış ekranı
+plymouth-set-default-theme mranduvos || true

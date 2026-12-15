@@ -1,0 +1,15 @@
+#!/bin/sh
+# Kurulu sistemin her açılışında: Claude Desktop kurulu değilse ve internet varsa kurar.
+# Canlı USB oturumunda çalışmaz. Başarınca bir daha uğraşmaz.
+grep -qw 'boot=live' /proc/cmdline && exit 0
+IZ=/var/lib/mranduvos/claude-kuruldu
+mkdir -p /var/lib/mranduvos
+/usr/lib/mranduvos/cowork-hazirla
+[ -e "$IZ" ] && exit 0
+if command -v claude-desktop >/dev/null 2>&1; then touch "$IZ"; exit 0; fi
+for _ in $(seq 1 30); do
+  curl -fsS --max-time 5 -o /dev/null https://downloads.claude.ai/claude-desktop/key.asc && break
+  sleep 10
+done
+if /usr/lib/mranduvos/claude-kur; then touch "$IZ"; fi
+exit 0

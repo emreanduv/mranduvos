@@ -1,0 +1,24 @@
+#!/bin/sh
+# LMDE araçları: Güncelleme Yöneticisi, Yazılım Yöneticisi, Mint-Y temaları.
+# Mint'in sanat ve marka paketleri alınmaz (CLAUDE.md, kural 4).
+set -e
+cat > /etc/apt/sources.list.d/lmde.list <<LISTE
+deb [signed-by=/usr/share/keyrings/linuxmint-keyring.gpg] http://packages.linuxmint.com gigi main upstream import backport
+LISTE
+# Debian paketleri önde; Mint deposundan yalnız Debian'da olmayanlar gelir.
+cat > /etc/apt/preferences.d/lmde.pref <<PREF
+Package: *
+Pin: origin packages.linuxmint.com
+Pin-Priority: 450
+
+Package: mint-artwork mint-backgrounds-* mint-meta-* mint-info-* lmde-*
+Pin: origin packages.linuxmint.com
+Pin-Priority: -1
+PREF
+if ! apt-get update; then
+  echo "LMDE deposuna ulaşılamadı; Debian paketleriyle devam"
+  rm -f /etc/apt/sources.list.d/lmde.list; apt-get update; exit 0
+fi
+for p in mint-themes mint-y-icons mintupdate mintinstall mintdrivers mint-translations xed xreader xviewer; do
+  apt-get install -y --no-install-recommends "$p" || echo "atlandı: $p"
+done

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Calamares: bizim markamız, dil sorusu ilk ekran, varsayılan "diski sil ve kur".
+set -e
+C=/etc/calamares
+sed -i 's/^branding:.*/branding: mranduvos/' $C/settings.conf
+if [ -f $C/modules/partition.conf ]; then
+  sed -i '/^initialPartitioningChoice/d; /^defaultFileSystemType/d' $C/modules/partition.conf
+fi
+printf 'initialPartitioningChoice: erase\ndefaultFileSystemType: "ext4"\n' >> $C/modules/partition.conf
+# Kurulum simgesi
+for f in /usr/share/applications/install-debian.desktop /usr/share/applications/calamares.desktop; do
+  [ -f "$f" ] || continue
+  sed -i '/^Name\[/d; /^GenericName/d; /^Comment/d' "$f"
+  sed -i 's/^Name=.*/Name=MrAnduvOS kur/; s/^Icon=.*/Icon=mranduvos/' "$f"
+  grep -q '^Name\[tr\]=' "$f" || sed -i '/^Name=/a Name[tr]=MrAnduvOS kur' "$f"
+done

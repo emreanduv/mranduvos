@@ -1,0 +1,74 @@
+// MrAnduvOS açılış ekranı: açılış ilerledikçe al güneş ufuktan doğar.
+W = Window.GetWidth();
+H = Window.GetHeight();
+Window.SetBackgroundTopColor(0.055, 0.078, 0.157);
+Window.SetBackgroundBottomColor(0.118, 0.165, 0.31);
+
+olcek = H / 1080;
+if (W / 1920 > olcek) olcek = W / 1920;
+
+gok.image = Image("arkaplan.png").Scale(1920 * olcek, 1080 * olcek);
+gok.sprite = Sprite(gok.image);
+gok.sprite.SetX((W - 1920 * olcek) / 2);
+gok.sprite.SetY((H - 1080 * olcek) / 2);
+gok.sprite.SetZ(-100);
+
+ufuk = (H - 1080 * olcek) / 2 + 1080 * 0.74 * olcek;
+
+gunes.image = Image("gunes.png").Scale(640 * olcek, 640 * olcek);
+gunes.sprite = Sprite(gunes.image);
+gunes.sprite.SetX(W / 2 - 320 * olcek);
+gunes.sprite.SetZ(0);
+
+deniz.image = Image("deniz.png").Scale(1920 * olcek, (1080 - 799) * olcek);
+deniz.sprite = Sprite(deniz.image);
+deniz.sprite.SetX((W - 1920 * olcek) / 2);
+deniz.sprite.SetY(ufuk);
+deniz.sprite.SetZ(10);
+
+// güneşin merkezi: başta ufkun altında, sonda yarısı ufkun üstünde
+bas = ufuk + 170 * olcek;
+son = ufuk - 20 * olcek;
+gosterilen = 0;
+
+fun guncelle(oran) {
+  if (oran < 0) oran = 0;
+  if (oran > 1) oran = 1;
+  // yumuşak çıkış
+  e = 1 - (1 - oran) * (1 - oran);
+  merkez = bas + (son - bas) * e;
+  gunes.sprite.SetY(merkez - 320 * olcek);
+}
+guncelle(0);
+
+fun ilerleme(sure, oran) {
+  if (oran > gosterilen) gosterilen = oran;
+  guncelle(gosterilen);
+}
+Plymouth.SetBootProgressFunction(ilerleme);
+
+// Şifre sorusu (şifreli disk için)
+fun sifre(istem, mermi) {
+  yazi.image = Image.Text(istem, 1, 1, 1, 1, "Inter 14");
+  yazi.sprite = Sprite(yazi.image);
+  yazi.sprite.SetPosition(W / 2 - yazi.image.GetWidth() / 2, ufuk + 60 * olcek, 20);
+  noktalar = "";
+  for (i = 0; i < mermi; i++) noktalar += "●";
+  giris.image = Image.Text(noktalar, 1, 0.8, 0.0, 1, "Inter 20");
+  giris.sprite = Sprite(giris.image);
+  giris.sprite.SetPosition(W / 2 - giris.image.GetWidth() / 2, ufuk + 100 * olcek, 20);
+}
+Plymouth.SetDisplayPasswordFunction(sifre);
+
+fun normal() {
+  yazi.sprite = NULL;
+  giris.sprite = NULL;
+}
+Plymouth.SetDisplayNormalFunction(normal);
+
+fun mesaj(metin) {
+  m.image = Image.Text(metin, 0.8, 0.85, 1, 1, "Inter 11");
+  m.sprite = Sprite(m.image);
+  m.sprite.SetPosition(W / 2 - m.image.GetWidth() / 2, H - 50 * olcek, 20);
+}
+Plymouth.SetMessageFunction(mesaj);

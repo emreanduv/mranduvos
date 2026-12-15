@@ -1,0 +1,13 @@
+[Unit]
+Description=MrAnduvOS ilk açılış: Claude Desktop ve Cowork hazırlığı
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/mranduvos/ilk-acilis
+TimeoutStartSec=30min
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

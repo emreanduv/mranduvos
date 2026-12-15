@@ -1,0 +1,7 @@
+#!/bin/sh
+# Anthropic'in resmi Claude Desktop deposu (uygulama ilk açılışta kurulur).
+set -e
+echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" \
+  > /etc/apt/sources.list.d/claude-desktop.list
+# Cowork için sanal makine modülü her açılışta yüklensin.
+echo vhost_vsock > /etc/modules-load.d/vhost_vsock.conf

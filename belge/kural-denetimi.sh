@@ -1,0 +1,22 @@
+#!/bin/bash
+# Evren kurallarının makinece denetlenebilen kısmı. Her PR'da koşar.
+set -u
+KOK="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$KOK" || exit 1
+hata=0
+bak() { if ! eval "$2"; then echo "✗ $1"; hata=1; else echo "✓ $1"; fi; }
+
+IMZA="Bir Mr. Anduv! yapımıdır."
+bak "Karşılama ana ekranında imza" "grep -qF '$IMZA' paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py"
+bak "Kurulum slaytlarında imza" "grep -qF '$IMZA' config/includes.chroot/etc/calamares/branding/mranduvos/show.qml"
+bak "GRUB menüsünde imza" "grep -qF '$IMZA' paketler/mranduvos-tema/usr/share/grub/themes/mranduvos/theme.txt"
+bak "Karşılama ilk ekranı dil sorusu" "grep -q 'self.dil_ekrani()' paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py"
+bak "Her ekranda ana sayfa ve kapat" "grep -q 'btn_ana' paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py && grep -q 'btn_kapat' paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py"
+bak "Sekme konumu saklanıyor" "grep -q 'ayar\[\"sekme\"\]' paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py"
+bak "Kurulum varsayılanı: diski sil ve kur" "grep -q 'initialPartitioningChoice: erase' config/hooks/live/0500-kurulum-programi.hook.chroot"
+bak "Mint marka paketleri engelli" "grep -q 'mint-artwork' config/hooks/live/0100-mint-depo.hook.chroot"
+bak "Claude Desktop ISO'ya gömülmüyor" "! grep -rqx 'claude-desktop' config/package-lists"
+bak "Anthropic anahtar parmak izi doğrulanıyor" "grep -q 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE derle.sh"
+bak "Depoda sır yok" "! grep -rIlE '(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' --exclude-dir=.git ."
+bak "Sevgi hitabı ve kalp yok" "! grep -rIlE 'sevgilim|♥|❤' --exclude-dir=.git --exclude=kural-denetimi.sh ."
+exit $hata

@@ -1,0 +1,68 @@
+# Canlı sistem ve donanım
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-sof-signed
+intel-microcode
+amd64-microcode
+# Masaüstü (Cinnamon, LMDE ile aynı)
+cinnamon-core
+cinnamon-l10n
+lightdm
+slick-greeter
+network-manager-gnome
+blueman
+pipewire-audio
+xdg-user-dirs-gtk
+plymouth
+plymouth-themes
+# Kurulum programı
+calamares
+calamares-settings-debian
+# Günlük uygulamalar
+firefox-esr
+firefox-esr-l10n-tr
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-gtk3
+libreoffice-l10n-tr
+nemo
+gnome-terminal
+gnome-text-editor
+gnome-calculator
+gnome-screenshot
+gnome-system-monitor
+gnome-disk-utility
+file-roller
+eog
+evince
+vlc
+timeshift
+gparted
+cups
+system-config-printer
+flatpak
+# Yazı tipleri
+fonts-inter
+fonts-jetbrains-mono
+fonts-noto-core
+fonts-noto-color-emoji
+# Araçlar
+curl
+gnupg
+ca-certificates
+git
+python3-gi
+gir1.2-gtk-3.0
+policykit-1
+locales
+keyboard-configuration
+console-setup

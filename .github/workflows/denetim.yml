@@ -1,0 +1,46 @@
+name: Denetim
+
+on:
+  pull_request:
+  push:
+    branches: ['claude/**', 'chatgpt/**']
+
+permissions:
+  contents: read
+
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb fonts-inter >/dev/null
+      - name: Kabuk betikleri
+        run: |
+          shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh config/hooks/live/*.hook.chroot \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis} \
+            $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
+      - name: Python
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py tasarim/uret.py
+      - name: Masaüstü ve polkit dosyaları
+        run: |
+          desktop-file-validate paketler/mranduvos-karsilama/usr/share/applications/*.desktop paketler/mranduvos-karsilama/etc/xdg/autostart/*.desktop
+          xmllint --noout paketler/mranduvos-karsilama/usr/share/polkit-1/actions/*.policy
+      - name: Paketler
+        run: ./paketler/paketle.sh _paketler 0.0.$GITHUB_RUN_NUMBER && dpkg-deb -I _paketler/mranduvos-tema_*.deb >/dev/null
+      - name: Evren kuralları
+        run: ./belge/kural-denetimi.sh
+      - name: Karşılama uygulaması açılıyor mu
+        run: |
+          mkdir -p /tmp/kx && for f in _paketler/*.deb; do dpkg-deb -x "$f" /tmp/kx; done
+          HOME=/tmp/ev MRANDUVOS_PAYLASIM=/tmp/kx/usr/share/mranduvos \
+            timeout 20 xvfb-run -a python3 -c "
+          import runpy,gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk,GLib
+          m=runpy.run_path('/tmp/kx/usr/lib/mranduvos/karsilama.py', run_name='k'); w=m['Karsilama']()
+          def s():
+              w.ana_sayfa()
+              for ad in ('claude','oyun','sistem','basla'): w.sayfalar.set_visible_child_name(ad)
+              Gtk.main_quit()
+          GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+  glib-compile-schemas /usr/share/glib-2.0/schemas || true
+  if command -v plymouth-set-default-theme >/dev/null; then
+    plymouth-set-default-theme mranduvos || true
+  fi
+  if [ -x /usr/sbin/update-grub ] && [ -d /boot/grub ] && ! grep -qs boot=live /proc/cmdline; then
+    update-grub || true
+  fi
+fi

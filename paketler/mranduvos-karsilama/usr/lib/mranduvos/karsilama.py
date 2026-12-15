@@ -1,0 +1,621 @@
+#!/usr/bin/python3
+"""MrAnduvOS karşılama uygulaması.
+
+Evren kuralları: ilk ekran her açılışta dil sorusudur; ana ekranda imza;
+her ekrandan tek dokunuşla ana sayfa ve kapat; sekmeler konumunu korur.
+"""
+import json
+import locale
+import os
+import shutil
+import subprocess
+import grp
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
+
+PAYLASIM = os.environ.get("MRANDUVOS_PAYLASIM", "/usr/share/mranduvos")
+ARACLAR = os.environ.get("MRANDUVOS_ARACLAR", "/usr/lib/mranduvos")
+AYAR_DIZIN = os.path.join(GLib.get_user_config_dir(), "mranduvos")
+AYAR = os.path.join(AYAR_DIZIN, "karsilama.json")
+OYUNLAR_ADRESI = "https://emreanduv.github.io/"
+CANLI = os.path.isdir("/run/live/medium") or "boot=live" in open("/proc/cmdline").read()
+
+METIN = {
+    "tr": {
+        "dil_baslik": "Dilini seç",
+        "dil_alt": "Choose your language",
+        "devam": "Devam",
+        "ana": "Ana sayfa",
+        "kapat": "Kapat",
+        "sekme_basla": "Başla",
+        "sekme_claude": "Claude",
+        "sekme_oyun": "Oyunlar",
+        "sekme_sistem": "Sistem",
+        "hos": "Hoş geldin",
+        "hos_alt": "Bilgisayarın hazır. Aşağıdan istediğin yerden başla.",
+        "kur": "MrAnduvOS'u bu bilgisayara kur",
+        "kur_alt": "Kurulum programı açılır. Dil, saat dilimi ve kullanıcı sorulur; disk sıfırdan hazırlanır.",
+        "guncelle": "Güncellemeler",
+        "guncelle_alt": "Güvenlik ve sistem güncellemeleri",
+        "yazilim": "Yazılım Yöneticisi",
+        "yazilim_alt": "Binlerce ücretsiz uygulama",
+        "surucu": "Sürücüler",
+        "surucu_alt": "Ekran kartı ve kablosuz",
+        "yedek": "Yedekleme",
+        "yedek_alt": "Timeshift ile sistem anlık görüntüsü",
+        "gorunum": "Görünüm",
+        "gorunum_alt": "Duvar kağıdı ve tema",
+        "claude_baslik": "Claude bu bilgisayarda",
+        "claude_alt": "Sohbet, Cowork ve Claude Code tek uygulamada. İnternete bağlanınca kendiliğinden kurulur.",
+        "claude_kurulu": "Claude Desktop kurulu",
+        "claude_yok": "Claude Desktop henüz kurulmadı",
+        "sanal_var": "Donanım sanallaştırma açık (Cowork hazır)",
+        "sanal_yok": "Donanım sanallaştırma kapalı: BIOS'ta VT-x / AMD-V (SVM) seçeneğini aç",
+        "kvm_var": "Kullanıcı kvm grubunda",
+        "kvm_yok": "Kullanıcı kvm grubunda değil (yeniden girişten sonra düzelir)",
+        "claude_kur": "Claude'u şimdi kur",
+        "claude_ac": "Claude'u aç",
+        "oyun_baslik": "Oyun köşesi",
+        "oyun_alt": "Windows oyunları için Steam (Proton) ve Wine; Lutris ve Heroic ile diğer mağazalar.",
+        "oyun_kur": "Oyun paketini kur",
+        "oyun_bizim": "Mr. Anduv! oyunları",
+        "oyun_bizim_alt": "Tarayıcıda oyna, mağazalardan indir",
+        "kurulu": "kurulu",
+        "yok": "yok",
+        "sistem_baslik": "Bu sistem hakkında",
+        "surum": "Sürüm",
+        "taban": "Taban",
+        "taban_deger": "Debian 13, LMDE çizgisi, Cinnamon",
+        "cekirdek": "Çekirdek",
+        "acilis_goster": "Oturum açınca bu pencereyi göster",
+        "dil_degistir": "Dili değiştir",
+        "calisiyor": "Çalışıyor…",
+        "bitti": "Tamamlandı.",
+        "hata": "Bir sorun çıktı. Ayrıntı aşağıda.",
+        "canli": "Canlı oturumdasın: değişiklikler kurulumdan sonra kalıcı olur.",
+        "imza": "Bir Mr. Anduv! yapımıdır.",
+    },
+    "en": {
+        "dil_baslik": "Choose your language",
+        "dil_alt": "Dilini seç",
+        "devam": "Continue",
+        "ana": "Home",
+        "kapat": "Close",
+        "sekme_basla": "Start",
+        "sekme_claude": "Claude",
+        "sekme_oyun": "Games",
+        "sekme_sistem": "System",
+        "hos": "Welcome",
+        "hos_alt": "Your computer is ready. Start anywhere below.",
+        "kur": "Install MrAnduvOS on this computer",
+        "kur_alt": "Opens the installer. It asks language, time zone and user; the disk is prepared from scratch.",
+        "guncelle": "Updates",
+        "guncelle_alt": "Security and system updates",
+        "yazilim": "Software Manager",
+        "yazilim_alt": "Thousands of free apps",
+        "surucu": "Drivers",
+        "surucu_alt": "Graphics and wireless",
+        "yedek": "Backup",
+        "yedek_alt": "System snapshots with Timeshift",
+        "gorunum": "Appearance",
+        "gorunum_alt": "Wallpaper and theme",
+        "claude_baslik": "Claude on this computer",
+        "claude_alt": "Chat, Cowork and Claude Code in one app. Installs itself once you are online.",
+        "claude_kurulu": "Claude Desktop is installed",
+        "claude_yok": "Claude Desktop is not installed yet",
+        "sanal_var": "Hardware virtualization is on (Cowork ready)",
+        "sanal_yok": "Hardware virtualization is off: turn on VT-x / AMD-V (SVM) in the BIOS",
+        "kvm_var": "User is in the kvm group",
+        "kvm_yok": "User is not in the kvm group yet (fixed after signing in again)",
+        "claude_kur": "Install Claude now",
+        "claude_ac": "Open Claude",
+        "oyun_baslik": "Games corner",
+        "oyun_alt": "Steam (Proton) and Wine for Windows games; Lutris and Heroic for other stores.",
+        "oyun_kur": "Install the games pack",
+        "oyun_bizim": "Mr. Anduv! games",
+        "oyun_bizim_alt": "Play in the browser, download from the stores",
+        "kurulu": "installed",
+        "yok": "missing",
+        "sistem_baslik": "About this system",
+        "surum": "Version",
+        "taban": "Base",
+        "taban_deger": "Debian 13, LMDE line, Cinnamon",
+        "cekirdek": "Kernel",
+        "acilis_goster": "Show this window when I sign in",
+        "dil_degistir": "Change language",
+        "calisiyor": "Working…",
+        "bitti": "Done.",
+        "hata": "Something went wrong. Details below.",
+        "canli": "You are in the live session: changes stay only after installing.",
+        "imza": "A Mr. Anduv! production.",
+    },
+}
+
+CSS = b"""
+window, .zemin { background-color: #0E1428; color: #E8ECF6; }
+headerbar { background: #0E1428; border: none; box-shadow: none; min-height: 42px; }
+headerbar button { background: #182241; color: #E8ECF6; border: 1px solid #2E3F72; border-radius: 8px; padding: 4px 12px; }
+headerbar button:hover { background: #22305A; }
+.baslik-bandi { background-image: url("@BASLIK@"); background-size: cover; background-position: center; min-height: 150px; border-bottom: 1px solid #2E3F72; }
+.urun-adi { font-family: "Inter Display", "Inter", sans-serif; font-weight: 800; font-size: 30px; color: #FFFFFF; letter-spacing: 1px; text-shadow: 0 2px 12px rgba(227,10,23,0.45); }
+.urun-alt { color: #AEB8D4; font-size: 13px; }
+.sekmeler { background: #182241; border-bottom: 1px solid #2E3F72; }
+.sekmeler button { background: transparent; border: none; border-radius: 0; color: #AEB8D4; padding: 10px 22px; font-weight: 600; box-shadow: none; border-bottom: 3px solid transparent; }
+.sekmeler button:checked { color: #FFFFFF; border-bottom: 3px solid #E30A17; }
+.sekmeler button:hover { color: #FFFFFF; background: #1B2649; }
+.kart, .kart:focus, .kart:active { background-image: none; color: #E8ECF6; text-shadow: none; background-color: #182241; border: 1px solid #2E3F72; border-radius: 12px; padding: 16px; }
+.kart:hover { background-image: none; background-color: #1B2649; border-color: #E30A17; box-shadow: 0 0 18px rgba(227,10,23,0.25); }
+.kart-baslik { font-weight: 700; font-size: 15px; color: #FFFFFF; }
+.kart-alt { color: #AEB8D4; font-size: 12px; }
+.bolum { font-family: "Inter Display", "Inter", sans-serif; font-weight: 800; font-size: 22px; color: #FFFFFF; }
+.aciklama { color: #C9D2E6; font-size: 13px; }
+.birincil { background-image: none; background-color: #E30A17; color: #FFFFFF; border: none; border-radius: 10px; padding: 10px 20px; font-weight: 700; box-shadow: 0 4px 18px rgba(227,10,23,0.35); }
+.birincil:hover { background-color: #F2202C; }
+.ikincil { background-image: none; background-color: #22305A; color: #FFFFFF; border: 1px solid #2E3F72; border-radius: 10px; padding: 10px 20px; font-weight: 600; }
+.ikincil:hover { background-color: #2A3A6A; }
+.dil-dugme { background-image: none; background-color: #182241; color: #FFFFFF; border: 1px solid #2E3F72; border-radius: 14px; padding: 18px 40px; font-size: 18px; font-weight: 700; }
+.dil-dugme:checked { border-color: #E30A17; background-color: #22305A; box-shadow: 0 0 22px rgba(227,10,23,0.35); }
+.durum-iyi { color: #5FD38D; font-weight: 600; }
+.durum-uyari { color: #FFB020; font-weight: 600; }
+.imza { color: #8A96B8; font-size: 12px; }
+.imza-yil { color: #FFCC00; font-weight: 800; font-size: 12px; letter-spacing: 2px; }
+.gunluk { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #C9D2E6; background: #0A0F1F; }
+.gunluk text { background: #0A0F1F; }
+.canli-uyari { background: #3A1420; color: #FFD7DB; border-radius: 8px; padding: 8px 12px; }
+"""
+
+
+def ayar_oku():
+    try:
+        with open(AYAR, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def ayar_yaz(veri):
+    os.makedirs(AYAR_DIZIN, exist_ok=True)
+    with open(AYAR, "w", encoding="utf-8") as f:
+        json.dump(veri, f, ensure_ascii=False, indent=2)
+
+
+def sistem_dili():
+    for degisken in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        deger = os.environ.get(degisken, "")
+        if deger and deger not in ("C", "POSIX", "C.UTF-8"):
+            return "tr" if deger.lower().startswith("tr") else "en"
+    dil = (locale.getlocale()[0] or "tr").lower()
+    return "tr" if dil.startswith("tr") else "en"
+
+
+def var_mi(komut):
+    return shutil.which(komut) is not None
+
+
+def flatpak_var_mi(uygulama):
+    if not var_mi("flatpak"):
+        return False
+    r = subprocess.run(["flatpak", "info", uygulama], capture_output=True)
+    return r.returncode == 0
+
+
+def sanallastirma_acik():
+    try:
+        bayraklar = open("/proc/cpuinfo").read()
+    except OSError:
+        return False
+    return (" vmx" in bayraklar or " svm" in bayraklar) and os.path.exists("/dev/kvm")
+
+
+def kvm_grubunda():
+    try:
+        return grp.getgrnam("kvm").gr_gid in os.getgroups()
+    except KeyError:
+        return False
+
+
+def surum():
+    try:
+        return open(os.path.join(PAYLASIM, "surum")).read().strip()
+    except OSError:
+        return "geliştirme"
+
+
+def baslat(komut):
+    try:
+        subprocess.Popen(komut, start_new_session=True)
+    except OSError:
+        pass
+
+
+class Karsilama(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="MrAnduvOS")
+        self.set_default_size(1000, 680)
+        self.set_icon_name("mranduvos")
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.ayar = ayar_oku()
+        self.dil = self.ayar.get("dil") or sistem_dili()
+        self.sekme = self.ayar.get("sekme", "basla")
+        self.calisan = None
+
+        self._stil()
+        self.ust = Gtk.HeaderBar(show_close_button=False)
+        self.ust.set_title("MrAnduvOS")
+        self.set_titlebar(self.ust)
+        self.btn_ana = Gtk.Button()
+        self.btn_ana.connect("clicked", lambda *_: self.ana_sayfa())
+        self.btn_kapat = Gtk.Button()
+        self.btn_kapat.connect("clicked", lambda *_: self.close())
+        self.ust.pack_start(self.btn_ana)
+        self.ust.pack_end(self.btn_kapat)
+
+        self.kok = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE, transition_duration=220)
+        self.add(self.kok)
+        self.connect("destroy", self._kapanis)
+        self.dil_ekrani()
+
+    # --- görünüm ---
+    def _stil(self):
+        baslik = os.path.join(PAYLASIM, "karsilama", "baslik.png")
+        css = CSS.replace(b"@BASLIK@", baslik.encode())
+        saglayici = Gtk.CssProvider()
+        saglayici.load_from_data(css)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), saglayici, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+    def m(self, anahtar):
+        return METIN[self.dil][anahtar]
+
+    def _temizle(self):
+        for c in self.kok.get_children():
+            self.kok.remove(c)
+
+    def _imza(self):
+        kutu = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER, margin_top=10, margin_bottom=12)
+        a = Gtk.Label(label=self.m("imza"))
+        a.get_style_context().add_class("imza")
+        b = Gtk.Label(label="·  1923")
+        b.get_style_context().add_class("imza-yil")
+        kutu.pack_start(a, False, False, 0)
+        kutu.pack_start(b, False, False, 0)
+        return kutu
+
+    def _muhur(self, boyut):
+        yol = os.path.join(PAYLASIM, "karsilama", "muhur.png")
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file_at_size(yol, boyut, boyut)
+            return Gtk.Image.new_from_pixbuf(pb)
+        except GLib.Error:
+            return Gtk.Image.new_from_icon_name("mranduvos", Gtk.IconSize.DIALOG)
+
+    # --- 1. ekran: dil ---
+    def dil_ekrani(self):
+        self._temizle()
+        self.btn_ana.set_label("⌂")
+        self.btn_kapat.set_label("✕")
+        kutu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, valign=Gtk.Align.CENTER)
+        kutu.get_style_context().add_class("zemin")
+        kutu.pack_start(self._muhur(132), False, False, 0)
+        b1 = Gtk.Label(label=METIN["tr"]["dil_baslik"])
+        b1.get_style_context().add_class("bolum")
+        b2 = Gtk.Label(label=METIN["en"]["dil_baslik"])
+        b2.get_style_context().add_class("aciklama")
+        kutu.pack_start(b1, False, False, 0)
+        kutu.pack_start(b2, False, False, 0)
+        satir = Gtk.Box(spacing=16, halign=Gtk.Align.CENTER, margin_top=10)
+        tr = Gtk.RadioButton.new_with_label(None, "Türkçe")
+        en = Gtk.RadioButton.new_with_label_from_widget(tr, "English")
+        for d, b in (("tr", tr), ("en", en)):
+            b.set_mode(False)
+            b.get_style_context().add_class("dil-dugme")
+            b.connect("toggled", self._dil_secildi, d)
+            satir.pack_start(b, False, False, 0)
+        (tr if self.dil == "tr" else en).set_active(True)
+        kutu.pack_start(satir, False, False, 0)
+        self.btn_devam = Gtk.Button(label=self.m("devam"), halign=Gtk.Align.CENTER, margin_top=14)
+        self.btn_devam.get_style_context().add_class("birincil")
+        self.btn_devam.connect("clicked", lambda *_: self.ana_sayfa())
+        kutu.pack_start(self.btn_devam, False, False, 0)
+        dis = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        dis.pack_start(kutu, True, True, 0)
+        dis.pack_end(self._imza(), False, False, 0)
+        self.kok.add_named(dis, "dil")
+        self.show_all()
+        self.btn_devam.grab_focus()
+
+    def _dil_secildi(self, dugme, dil):
+        if dugme.get_active():
+            self.dil = dil
+            self.ayar["dil"] = dil
+            ayar_yaz(self.ayar)
+            if hasattr(self, "btn_devam"):
+                self.btn_devam.set_label(self.m("devam"))
+
+    # --- 2. ekran: ana sayfa ve sekmeler ---
+    def ana_sayfa(self):
+        self._temizle()
+        self.btn_ana.set_label("⌂  " + self.m("ana"))
+        self.btn_kapat.set_label(self.m("kapat") + "  ✕")
+        govde = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+
+        bant = Gtk.Box(spacing=18, margin_start=28)
+        bant.get_style_context().add_class("baslik-bandi")
+        bant.pack_start(self._muhur(96), False, False, 0)
+        yazi = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, spacing=2)
+        ad = Gtk.Label(label="MrAnduvOS", xalign=0)
+        ad.get_style_context().add_class("urun-adi")
+        alt = Gtk.Label(label=f"{self.m('hos')}  ·  {surum()}", xalign=0)
+        alt.get_style_context().add_class("urun-alt")
+        yazi.pack_start(ad, False, False, 0)
+        yazi.pack_start(alt, False, False, 0)
+        bant.pack_start(yazi, False, False, 0)
+        govde.pack_start(bant, False, False, 0)
+
+        self.sayfalar = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, transition_duration=200)
+        sekmeler = Gtk.StackSwitcher(stack=self.sayfalar, halign=Gtk.Align.FILL)
+        sekmeler.get_style_context().add_class("sekmeler")
+        govde.pack_start(sekmeler, False, False, 0)
+
+        for ad_, baslik, yapici in (
+            ("basla", "sekme_basla", self.sayfa_basla),
+            ("claude", "sekme_claude", self.sayfa_claude),
+            ("oyun", "sekme_oyun", self.sayfa_oyun),
+            ("sistem", "sekme_sistem", self.sayfa_sistem),
+        ):
+            kaydirma = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+            kaydirma.add(yapici())
+            self.sayfalar.add_titled(kaydirma, ad_, self.m(baslik))
+        govde.pack_start(self.sayfalar, True, True, 0)
+
+        # Çalışan işlerin günlüğü
+        self.durum = Gtk.Label(xalign=0, margin_start=24)
+        self.gunluk_tampon = Gtk.TextBuffer()
+        gunluk = Gtk.TextView(buffer=self.gunluk_tampon, editable=False, monospace=True, wrap_mode=Gtk.WrapMode.CHAR)
+        gunluk.get_style_context().add_class("gunluk")
+        self.gunluk_kaydirma = Gtk.ScrolledWindow(min_content_height=120, margin_start=24, margin_end=24)
+        self.gunluk_kaydirma.add(gunluk)
+        self.gunluk_kutu = Gtk.Revealer()
+        ic = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        ic.pack_start(self.durum, False, False, 0)
+        ic.pack_start(self.gunluk_kaydirma, False, False, 0)
+        self.gunluk_kutu.add(ic)
+        govde.pack_start(self.gunluk_kutu, False, False, 0)
+        govde.pack_end(self._imza(), False, False, 0)
+
+        self.kok.add_named(govde, "ana")
+        self.show_all()
+        self.sayfalar.set_visible_child_name(self.sekme)
+        self.sayfalar.connect("notify::visible-child-name", self._sekme_degisti)
+
+    def _sekme_degisti(self, stack, _):
+        self.sekme = stack.get_visible_child_name()
+        self.ayar["sekme"] = self.sekme
+        ayar_yaz(self.ayar)
+
+    def _sayfa(self, baslik, aciklama=None):
+        kutu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=28)
+        b = Gtk.Label(label=baslik, xalign=0)
+        b.get_style_context().add_class("bolum")
+        kutu.pack_start(b, False, False, 0)
+        if aciklama:
+            a = Gtk.Label(label=aciklama, xalign=0, wrap=True)
+            a.get_style_context().add_class("aciklama")
+            kutu.pack_start(a, False, False, 0)
+        return kutu
+
+    def _kart(self, simge, baslik, alt, eylem):
+        dugme = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+        dugme.get_style_context().add_class("kart")
+        satir = Gtk.Box(spacing=14)
+        satir.pack_start(Gtk.Image.new_from_icon_name(simge, Gtk.IconSize.DND), False, False, 0)
+        y = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        b = Gtk.Label(label=baslik, xalign=0)
+        b.get_style_context().add_class("kart-baslik")
+        a = Gtk.Label(label=alt, xalign=0, wrap=True)
+        a.get_style_context().add_class("kart-alt")
+        y.pack_start(b, False, False, 0)
+        y.pack_start(a, False, False, 0)
+        satir.pack_start(y, True, True, 0)
+        dugme.add(satir)
+        dugme.connect("clicked", lambda *_: eylem())
+        return dugme
+
+    def _izgara(self, kartlar):
+        izgara = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=3,
+                             min_children_per_line=2, column_spacing=12, row_spacing=12, homogeneous=True)
+        for k in kartlar:
+            izgara.add(k)
+        return izgara
+
+    def sayfa_basla(self):
+        kutu = self._sayfa(self.m("hos"), self.m("hos_alt"))
+        if CANLI:
+            uyari = Gtk.Label(label=self.m("canli"), xalign=0)
+            uyari.get_style_context().add_class("canli-uyari")
+            kutu.pack_start(uyari, False, False, 0)
+            kur = Gtk.Button(label=self.m("kur"), halign=Gtk.Align.START)
+            kur.get_style_context().add_class("birincil")
+            kur.connect("clicked", lambda *_: self._kurulum())
+            kutu.pack_start(kur, False, False, 0)
+            not_ = Gtk.Label(label=self.m("kur_alt"), xalign=0, wrap=True)
+            not_.get_style_context().add_class("kart-alt")
+            kutu.pack_start(not_, False, False, 0)
+        kartlar = [
+            self._kart("system-software-update", self.m("guncelle"), self.m("guncelle_alt"),
+                       lambda: baslat(["mintupdate"] if var_mi("mintupdate") else ["pkexec", f"{ARACLAR}/guncelle"])),
+            self._kart("system-software-install", self.m("yazilim"), self.m("yazilim_alt"),
+                       lambda: baslat(["mintinstall"] if var_mi("mintinstall") else ["cinnamon-settings"])),
+            self._kart("video-display", self.m("surucu"), self.m("surucu_alt"),
+                       lambda: baslat(["mintdrivers"] if var_mi("mintdrivers") else ["cinnamon-settings", "info"])),
+            self._kart("document-save", self.m("yedek"), self.m("yedek_alt"), lambda: baslat(["timeshift-launcher"])),
+            self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
+                       lambda: baslat(["cinnamon-settings", "backgrounds"])),
+        ]
+        kutu.pack_start(self._izgara(kartlar), False, False, 6)
+        return kutu
+
+    def _durum_satiri(self, iyi, iyi_metin, kotu_metin):
+        l = Gtk.Label(label=("●  " + (iyi_metin if iyi else kotu_metin)), xalign=0, wrap=True)
+        l.get_style_context().add_class("durum-iyi" if iyi else "durum-uyari")
+        return l
+
+    def sayfa_claude(self):
+        kutu = self._sayfa(self.m("claude_baslik"), self.m("claude_alt"))
+        kurulu = var_mi("claude-desktop")
+        kutu.pack_start(self._durum_satiri(kurulu, self.m("claude_kurulu"), self.m("claude_yok")), False, False, 0)
+        kutu.pack_start(self._durum_satiri(sanallastirma_acik(), self.m("sanal_var"), self.m("sanal_yok")), False, False, 0)
+        kutu.pack_start(self._durum_satiri(kvm_grubunda(), self.m("kvm_var"), self.m("kvm_yok")), False, False, 0)
+        satir = Gtk.Box(spacing=12, margin_top=8)
+        if kurulu:
+            ac = Gtk.Button(label=self.m("claude_ac"))
+            ac.get_style_context().add_class("birincil")
+            ac.connect("clicked", lambda *_: baslat(["claude-desktop"]))
+            satir.pack_start(ac, False, False, 0)
+        else:
+            kur = Gtk.Button(label=self.m("claude_kur"))
+            kur.get_style_context().add_class("birincil")
+            kur.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/claude-kur"], self._claude_bitti))
+            satir.pack_start(kur, False, False, 0)
+        kutu.pack_start(satir, False, False, 0)
+        return kutu
+
+    def _claude_bitti(self, basarili):
+        if basarili:
+            self._sekmeyi_yenile("claude")
+
+    def sayfa_oyun(self):
+        kutu = self._sayfa(self.m("oyun_baslik"), self.m("oyun_alt"))
+        durumlar = [
+            ("Steam", var_mi("steam") or flatpak_var_mi("com.valvesoftware.Steam")),
+            ("Wine", var_mi("wine")),
+            ("Lutris", flatpak_var_mi("net.lutris.Lutris")),
+            ("Heroic", flatpak_var_mi("com.heroicgameslauncher.hgl")),
+        ]
+        izgara = Gtk.Grid(column_spacing=24, row_spacing=6)
+        for i, (ad, var) in enumerate(durumlar):
+            a = Gtk.Label(label=ad, xalign=0)
+            a.get_style_context().add_class("kart-baslik")
+            d = Gtk.Label(label=self.m("kurulu") if var else self.m("yok"), xalign=0)
+            d.get_style_context().add_class("durum-iyi" if var else "durum-uyari")
+            izgara.attach(a, 0, i, 1, 1)
+            izgara.attach(d, 1, i, 1, 1)
+        kutu.pack_start(izgara, False, False, 0)
+        if not all(v for _, v in durumlar):
+            kur = Gtk.Button(label=self.m("oyun_kur"), halign=Gtk.Align.START, margin_top=6)
+            kur.get_style_context().add_class("birincil")
+            kur.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/oyun-paketi"],
+                                                            lambda ok: self._sekmeyi_yenile("oyun")))
+            kutu.pack_start(kur, False, False, 0)
+        kutu.pack_start(self._izgara([
+            self._kart("applications-games", self.m("oyun_bizim"), self.m("oyun_bizim_alt"),
+                       lambda: baslat(["xdg-open", OYUNLAR_ADRESI])),
+        ]), False, False, 10)
+        return kutu
+
+    def sayfa_sistem(self):
+        kutu = self._sayfa(self.m("sistem_baslik"))
+        izgara = Gtk.Grid(column_spacing=24, row_spacing=8)
+        satirlar = [(self.m("surum"), f"MrAnduvOS {surum()}"), (self.m("taban"), self.m("taban_deger")),
+                    (self.m("cekirdek"), os.uname().release)]
+        for i, (a, b) in enumerate(satirlar):
+            la = Gtk.Label(label=a, xalign=0)
+            la.get_style_context().add_class("kart-alt")
+            lb = Gtk.Label(label=b, xalign=0, selectable=True)
+            lb.get_style_context().add_class("kart-baslik")
+            izgara.attach(la, 0, i, 1, 1)
+            izgara.attach(lb, 1, i, 1, 1)
+        kutu.pack_start(izgara, False, False, 0)
+        satir = Gtk.Box(spacing=12, margin_top=10)
+        anahtar = Gtk.Switch(active=self.ayar.get("acilista", True), valign=Gtk.Align.CENTER)
+        anahtar.connect("notify::active", self._acilis_degisti)
+        satir.pack_start(anahtar, False, False, 0)
+        satir.pack_start(Gtk.Label(label=self.m("acilis_goster")), False, False, 0)
+        kutu.pack_start(satir, False, False, 0)
+        dil = Gtk.Button(label=self.m("dil_degistir"), halign=Gtk.Align.START, margin_top=6)
+        dil.get_style_context().add_class("ikincil")
+        dil.connect("clicked", lambda *_: self.dil_ekrani())
+        kutu.pack_start(dil, False, False, 0)
+        return kutu
+
+    def _acilis_degisti(self, anahtar, _):
+        self.ayar["acilista"] = anahtar.get_active()
+        ayar_yaz(self.ayar)
+
+    def _sekmeyi_yenile(self, ad):
+        self.sekme = ad
+        self.ana_sayfa()
+
+    def _kurulum(self):
+        for komut in (["install-debian"], ["pkexec", "calamares"], ["calamares"]):
+            if var_mi(komut[0]) and (komut[0] != "pkexec" or var_mi("calamares")):
+                baslat(komut)
+                return
+
+    # --- arka plan işleri (günlükle) ---
+    def calistir(self, komut, bitince=None):
+        if self.calisan:
+            return
+        self.gunluk_tampon.set_text("")
+        self.durum.set_text(self.m("calisiyor"))
+        self.durum.get_style_context().add_class("durum-uyari")
+        self.gunluk_kutu.set_reveal_child(True)
+        try:
+            pid, _, out, err = GLib.spawn_async(komut, flags=GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.DO_NOT_REAP_CHILD,
+                                                standard_output=True, standard_error=True)
+        except GLib.Error as e:
+            self._yaz(str(e) + "\n")
+            self.durum.set_text(self.m("hata"))
+            return
+        self.calisan = pid
+        for fd in (out, err):
+            kanal = GLib.IOChannel.unix_new(fd)
+            kanal.set_flags(GLib.IOFlags.NONBLOCK)
+            GLib.io_add_watch(kanal, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self._oku)
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, self._bitti, bitince)
+
+    def _oku(self, kanal, kosul):
+        if kosul & GLib.IOCondition.IN:
+            try:
+                veri = kanal.read()
+            except GLib.Error:
+                veri = None
+            if veri:
+                self._yaz(veri if isinstance(veri, str) else veri.decode("utf-8", "replace"))
+                return True
+        return not (kosul & GLib.IOCondition.HUP)
+
+    def _yaz(self, metin):
+        self.gunluk_tampon.insert(self.gunluk_tampon.get_end_iter(), metin)
+        ayar = self.gunluk_kaydirma.get_vadjustment()
+        GLib.idle_add(lambda: ayar.set_value(ayar.get_upper()) or False)
+
+    def _bitti(self, pid, durum, bitince):
+        GLib.spawn_close_pid(pid)
+        self.calisan = None
+        basarili = os.waitstatus_to_exitcode(durum) == 0 if durum >= 0 else False
+        ctx = self.durum.get_style_context()
+        ctx.remove_class("durum-uyari")
+        ctx.add_class("durum-iyi" if basarili else "durum-uyari")
+        self.durum.set_text(self.m("bitti") if basarili else self.m("hata"))
+        if bitince:
+            GLib.timeout_add(1200, lambda: bitince(basarili) or False)
+
+    def _kapanis(self, *_):
+        Gtk.main_quit()
+
+
+def main():
+    if os.environ.get("MRANDUVOS_OTOMATIK") == "1" and not ayar_oku().get("acilista", True):
+        return
+    Karsilama()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    main()

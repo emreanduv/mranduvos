@@ -1,0 +1,12 @@
+#!/bin/sh
+# Oyun paketi: Steam (Proton), Lutris, Heroic Flathub'dan; Wine, GameMode, MangoHud Debian'dan.
+# Steam'in kullanıcı sözleşmesi Steam ilk açıldığında kullanıcıya gösterilir.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+dpkg --add-architecture i386
+apt-get update
+apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386 \
+  wine wine32:i386 wine64 winetricks gamemode mangohud
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install -y --noninteractive flathub com.valvesoftware.Steam net.lutris.Lutris com.heroicgameslauncher.hgl
+echo "Oyun paketi kuruldu."

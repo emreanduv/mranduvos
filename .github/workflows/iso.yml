@@ -1,0 +1,71 @@
+name: ISO derle
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'belge/**']
+  workflow_dispatch:
+  schedule:
+    # Her pazar: güvenlik güncellemeleri ISO'ya girsin
+    - cron: '17 2 * * 0'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iso
+  cancel-in-progress: false
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Diskte yer aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af >/dev/null || true
+          df -h /
+
+      - name: Sürüm
+        id: s
+        run: echo "surum=$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: ISO'yu Debian 13 içinde derle
+        run: |
+          sudo docker run --rm --privileged \
+            -v "$PWD":/mranduvos -w /mranduvos \
+            -e MRANDUVOS_SURUM="${{ steps.s.outputs.surum }}" \
+            -e MRANDUVOS_CALISMA=/tmp/derleme \
+            debian:trixie ./derle.sh
+
+      - name: Derleme günlüğü
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derleme-gunlugu
+          path: _cikti/derleme.log
+          if-no-files-found: ignore
+
+      - name: Release'e koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SURUM: ${{ steps.s.outputs.surum }}
+        run: |
+          cat > notlar.md <<NOT
+          **MrAnduvOS $SURUM** — Debian 13 tabanlı, LMDE çizgisi, Cinnamon.
+
+          Kurulum (Casper ya da herhangi bir 64-bit bilgisayar):
+          1. Aşağıdaki .iso dosyasını indir.
+          2. En az 8 GB'lık bir USB belleğe Balena Etcher ile yaz (Mac, Windows, Linux).
+          3. Bilgisayarı USB'den aç (Casper'da açılışta F7 ya da F12 → USB).
+          4. Masaüstündeki **MrAnduvOS kur** ile kurulumu başlat; dil, saat dilimi, kullanıcı, **Diski sil ve kur**.
+          5. Yeniden başlat, internete bağlan: Claude kendiliğinden kurulur.
+
+          Commit: ${GITHUB_SHA}
+          NOT
+          sudo chown -R "$(id -u)" _cikti
+          gh release create "iso-$SURUM" _cikti/*.iso _cikti/*.sha256 \
+            --title "MrAnduvOS $SURUM" --notes-file notlar.md --latest

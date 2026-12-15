@@ -1,0 +1,17 @@
+#!/bin/sh
+# Claude Desktop'ı Anthropic'in resmi apt deposundan kurar; Cowork için hazırlar.
+set -e
+LISTE=/etc/apt/sources.list.d/claude-desktop.list
+ANAHTAR=/usr/share/keyrings/claude-desktop-archive-keyring.asc
+if [ ! -s "$ANAHTAR" ]; then
+  echo "İmza anahtarı indiriliyor"
+  curl -fsSLo "$ANAHTAR" https://downloads.claude.ai/claude-desktop/key.asc
+fi
+PARMAK="$(gpg --show-keys --with-colons "$ANAHTAR" | awk -F: '/^fpr/{print $10; exit}')"
+[ "$PARMAK" = "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE" ] || { echo "Anahtar doğrulanamadı: $PARMAK"; exit 1; }
+[ -s "$LISTE" ] || echo "deb [arch=amd64,arm64 signed-by=$ANAHTAR] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > "$LISTE"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y claude-desktop
+/usr/lib/mranduvos/cowork-hazirla
+echo "Claude Desktop kuruldu."

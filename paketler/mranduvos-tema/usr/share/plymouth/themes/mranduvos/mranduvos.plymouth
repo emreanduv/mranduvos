@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=MrAnduvOS
+Description=Ufuktan doğan güneş
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/mranduvos
+ScriptFile=/usr/share/plymouth/themes/mranduvos/mranduvos.script

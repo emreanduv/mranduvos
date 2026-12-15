@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>MrAnduvOS</vendor>
+  <action id="tr.mranduvos.claude-kur">
+    <description>Install Claude Desktop</description>
+    <description xml:lang="tr">Claude Desktop'ı kur</description>
+    <message>Installing Claude needs your password</message>
+    <message xml:lang="tr">Claude'u kurmak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/claude-kur</annotate>
+  </action>
+  <action id="tr.mranduvos.oyun-paketi">
+    <description>Install the games pack</description>
+    <description xml:lang="tr">Oyun paketini kur</description>
+    <message>Installing the games pack needs your password</message>
+    <message xml:lang="tr">Oyun paketini kurmak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/oyun-paketi</annotate>
+  </action>
+  <action id="tr.mranduvos.guncelle">
+    <description>Update the system</description>
+    <description xml:lang="tr">Sistemi güncelle</description>
+    <message>Updating needs your password</message>
+    <message xml:lang="tr">Güncellemek için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/guncelle</annotate>
+  </action>
+</policyconfig>

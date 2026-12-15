@@ -1,0 +1,8 @@
+#!/bin/sh
+# Cowork: kvm grubu ve vhost_vsock modülü.
+getent group kvm >/dev/null || groupadd --system kvm
+for k in $(awk -F: '$3>=1000 && $3<60000 {print $1}' /etc/passwd); do
+  id -nG "$k" | grep -qw kvm || usermod -aG kvm "$k"
+done
+echo vhost_vsock > /etc/modules-load.d/vhost_vsock.conf
+modprobe vhost_vsock 2>/dev/null || true
