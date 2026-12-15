@@ -67,5 +67,10 @@ jobs:
           Commit: ${GITHUB_SHA}
           NOT
           sudo chown -R "$(id -u)" _cikti
-          gh release create "iso-$SURUM" _cikti/*.iso _cikti/*.sha256 \
-            --title "MrAnduvOS $SURUM" --notes-file notlar.md --latest
+          if [ "$GITHUB_REF_NAME" = main ]; then
+            gh release create "iso-$SURUM" _cikti/*.iso _cikti/*.sha256 --target "$GITHUB_SHA" \
+              --title "MrAnduvOS $SURUM" --notes-file notlar.md --latest
+          else
+            gh release create "iso-$SURUM" _cikti/*.iso _cikti/*.sha256 --target "$GITHUB_SHA" \
+              --title "MrAnduvOS $SURUM (deneme: $GITHUB_REF_NAME)" --notes-file notlar.md --prerelease
+          fi

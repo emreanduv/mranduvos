@@ -8,9 +8,11 @@ if [ -f $C/modules/partition.conf ]; then
 fi
 printf 'initialPartitioningChoice: erase\ndefaultFileSystemType: "ext4"\n' >> $C/modules/partition.conf
 # Kurulum simgesi
-for f in /usr/share/applications/install-debian.desktop /usr/share/applications/calamares.desktop; do
+for f in /usr/share/applications/calamares-install-debian.desktop /usr/share/applications/install-debian.desktop /usr/share/applications/calamares.desktop; do
   [ -f "$f" ] || continue
   sed -i '/^Name\[/d; /^GenericName/d; /^Comment/d' "$f"
   sed -i 's/^Name=.*/Name=MrAnduvOS kur/; s/^Icon=.*/Icon=mranduvos/' "$f"
   grep -q '^Name\[tr\]=' "$f" || sed -i '/^Name=/a Name[tr]=MrAnduvOS kur' "$f"
 done
+# Canlı masaüstündeki kurulum simgesinin yazısı
+sed -i 's/Install Debian/MrAnduvOS kur/g' /usr/bin/add-calamares-desktop-icon 2>/dev/null || true

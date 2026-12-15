@@ -3,12 +3,19 @@ live-boot
 live-config
 live-config-systemd
 systemd-sysv
-firmware-linux
-firmware-linux-nonfree
+# Dizüstü donanımı için seçilmiş sürücü yazılımları (sunucu kartları alınmaz; ISO 2 GB altında kalsın)
+firmware-linux-free
 firmware-misc-nonfree
+firmware-intel-graphics
+firmware-intel-sound
+firmware-intel-misc
+firmware-amd-graphics
+firmware-nvidia-graphics
 firmware-iwlwifi
 firmware-realtek
 firmware-atheros
+firmware-mediatek
+firmware-brcm80211
 firmware-sof-signed
 intel-microcode
 amd64-microcode
@@ -62,7 +69,8 @@ ca-certificates
 git
 python3-gi
 gir1.2-gtk-3.0
-policykit-1
+polkitd
+pkexec
 locales
 keyboard-configuration
 console-setup

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Canlı USB açılış menüsü: MrAnduvOS adları, Türkçe, 5 saniyede kendiliğinden açılış.
+# binary/ dizininde, ISO yazılmadan hemen önce çalışır.
+set -e
+# isolinux (eski BIOS) UTF-8 göstermez; orada yalnız ASCII.
+G=boot/grub
+if [ -f $G/grub.cfg ]; then
+  sed -i 's/"Live system (\([a-z0-9]*\) fail-safe mode)"/"MrAnduvOS — güvenli kip"/; s/"Live system (\([a-z0-9]*\))"/"MrAnduvOS — dene ve kur"/' $G/grub.cfg
+  sed -i "s/submenu 'Utilities...'/submenu 'Araçlar…'/; s/submenu 'Advanced install options ...'/submenu 'Gelişmiş…'/" $G/grub.cfg
+  sed -i '1i set timeout=5\nset timeout_style=menu' $G/grub.cfg
+fi
+T=$G/live-theme/theme.txt
+if [ -f $T ]; then
+  sed -i 's/^title-text:.*/title-text: ""/' $T
+  # Menü, mührün altında ortada
+  sed -i '/^+ boot_menu {/,/^}/{s/left = .*/left = 30%/; s/width = .*/width = 40%/; s/top = .*/top = 40%/; s/item_height = .*/item_height = 32/; s/item_padding = .*/item_padding = 10/; s/item_color = .*/item_color = "#AEB8D4"/}' $T
+  sed -i '/id = "__timeout__"/,/^}/{s/fg_color = .*/fg_color = "#E30A17"/; s/bg_color = .*/bg_color = "#22305A"/; s/border_color = .*/border_color = "#22305A"/; s/text_color = .*/text_color = "#FFFFFF"/; s/height = 16/height = 6/; s/text = .*/text = ""/}' $T
+fi
+for f in isolinux/live.cfg isolinux/menu.cfg isolinux/isolinux.cfg; do
+  [ -f "$f" ] || continue
+  sed -i 's/menu label ^Live system (\([a-z0-9]*\))/menu label ^MrAnduvOS - dene ve kur/; s/menu label Live system (\([a-z0-9]*\) fail-safe mode)/menu label MrAnduvOS - guvenli kip/; s/^menu title Boot menu/menu title MrAnduvOS/; s/menu label ^Utilities/menu label ^Araclar/' "$f"
+  sed -i 's/^timeout 0$/timeout 50/' "$f"
+done
