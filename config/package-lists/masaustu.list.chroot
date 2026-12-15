@@ -62,7 +62,8 @@ ca-certificates
 git
 python3-gi
 gir1.2-gtk-3.0
-policykit-1
+polkitd
+pkexec
 locales
 keyboard-configuration
 console-setup
