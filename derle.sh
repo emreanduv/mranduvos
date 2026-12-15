@@ -61,7 +61,7 @@ lb config \
   --debian-installer none \
   --binary-images iso-hybrid \
   --bootloaders "grub-efi,syslinux" \
-  --firmware-chroot true --firmware-binary false \
+  --firmware-chroot false --firmware-binary false \
   --linux-flavours amd64 \
   --chroot-squashfs-compression-type xz \
   --iso-application "MrAnduvOS" \
@@ -88,8 +88,10 @@ HEDEF="$CIKTI/MrAnduvOS-$SURUM-amd64.iso"
 mv "$ISO" "$HEDEF"
 ( cd "$CIKTI" && sha256sum "$(basename "$HEDEF")" > "$(basename "$HEDEF").sha256" )
 ls -lh "$CIKTI"
+echo "ISO boyutu: $(( $(stat -c %s "$HEDEF") / 1048576 )) MB (sınır 2048 MB)"
 BOYUT=$(stat -c %s "$HEDEF")
 if [ "$BOYUT" -ge 2147483648 ]; then
+  # GitHub Release dosya sınırı 2 GiB
   echo "UYARI: ISO 2 GB'ı geçti; GitHub Release sınırı. Paket listesini incele."; exit 2
 fi
 echo "Tamam: $HEDEF"
