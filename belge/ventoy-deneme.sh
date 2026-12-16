@@ -18,7 +18,7 @@ tar xzf "$IS/v.tgz" -C "$IS"
 echo "==> 8 GB sanal USB, Ventoy (GPT, UEFI)"
 truncate -s 8G "$IS/usb.img"
 DEV="$(losetup -fP --show "$IS/usb.img")"
-( cd "$IS/ventoy-$V" && yes y | sh ./Ventoy2Disk.sh -I -g "$DEV" ) | tail -n 3
+( cd "$IS/ventoy-$V" && printf "y\ny\ny\n" | sh ./Ventoy2Disk.sh -I -g "$DEV" ) > "$CIKTI/ventoy-kurulum.log" 2>&1 || { tail -n 20 "$CIKTI/ventoy-kurulum.log"; exit 1; }
 partprobe "$DEV" 2>/dev/null || true
 sleep 2
 mkdir -p "$IS/mnt"
@@ -30,8 +30,8 @@ umount "$IS/mnt"
 losetup -d "$DEV"; DEV=""
 
 echo "==> UEFI sanal makinede Ventoy'dan açılış"
-OVMF_CODE="$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -n1)"
-OVMF_VARS="$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd 2>/dev/null | head -n1)"
+OVMF_CODE="$(ls /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd 2>/dev/null | head -n1 || true)"
+OVMF_VARS="$(ls /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd 2>/dev/null | head -n1 || true)"
 cp "$OVMF_VARS" "$IS/vars.fd"
 HIZ=(-cpu max)
 [ -w /dev/kvm ] && HIZ=(-enable-kvm -cpu host)
