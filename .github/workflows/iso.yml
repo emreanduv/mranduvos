@@ -49,6 +49,22 @@ jobs:
           path: _cikti/derleme.log
           if-no-files-found: ignore
 
+      - name: Ventoy'lu USB'den açılış denemesi (KVM)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 ovmf socat exfatprogs exfat-fuse dosfstools imagemagick parted >/dev/null
+          sudo chmod 666 /dev/kvm || true
+          sudo ./belge/ventoy-deneme.sh _cikti/*.iso _ventoy 240
+          ls _ventoy
+
+      - name: Ventoy ekran görüntüleri
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ventoy-ekranlar
+          path: _ventoy
+          if-no-files-found: ignore
+
       - name: Release'e koy
         env:
           GH_TOKEN: ${{ github.token }}

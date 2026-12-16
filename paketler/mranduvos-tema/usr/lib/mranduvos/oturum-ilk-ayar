@@ -1,0 +1,18 @@
+#!/bin/sh
+# Her kullanıcının ilk XFCE oturumunda bir kez: tüm ekranlara Gece Ufku duvar kâğıdı.
+# (XFCE duvar kâğıdını ekran adına göre saklar; adlar bilgisayardan bilgisayara değişir.)
+IZ="${XDG_CONFIG_HOME:-$HOME/.config}/mranduvos/xfce-ilk-ayar"
+[ -e "$IZ" ] && exit 0
+RESIM=/usr/share/backgrounds/mranduvos/gece-ufku.png
+sleep 2
+for ekran in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
+  for ws in 0 1 2 3; do
+    yol="/backdrop/screen0/monitor$ekran/workspace$ws"
+    xfconf-query -c xfce4-desktop -p "$yol/last-image" -n -t string -s "$RESIM" 2>/dev/null || \
+      xfconf-query -c xfce4-desktop -p "$yol/last-image" -s "$RESIM"
+    xfconf-query -c xfce4-desktop -p "$yol/image-style" -n -t int -s 5 2>/dev/null || \
+      xfconf-query -c xfce4-desktop -p "$yol/image-style" -s 5
+  done
+done
+xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-filesystem -n -t bool -s false 2>/dev/null || true
+mkdir -p "$(dirname "$IZ")" && touch "$IZ"

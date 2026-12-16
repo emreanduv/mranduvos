@@ -69,7 +69,7 @@ METIN = {
         "sistem_baslik": "Bu sistem hakkında",
         "surum": "Sürüm",
         "taban": "Taban",
-        "taban_deger": "Debian 13, LMDE çizgisi, Cinnamon",
+        "taban_deger": "Debian 13, LMDE çizgisi, XFCE",
         "cekirdek": "Çekirdek",
         "acilis_goster": "Oturum açınca bu pencereyi göster",
         "dil_degistir": "Dili değiştir",
@@ -123,7 +123,7 @@ METIN = {
         "sistem_baslik": "About this system",
         "surum": "Version",
         "taban": "Base",
-        "taban_deger": "Debian 13, LMDE line, Cinnamon",
+        "taban_deger": "Debian 13, LMDE line, XFCE",
         "cekirdek": "Kernel",
         "acilis_goster": "Show this window when I sign in",
         "dil_degistir": "Change language",
@@ -450,12 +450,12 @@ class Karsilama(Gtk.Window):
             self._kart("system-software-update", self.m("guncelle"), self.m("guncelle_alt"),
                        lambda: baslat(["mintupdate"] if var_mi("mintupdate") else ["pkexec", f"{ARACLAR}/guncelle"])),
             self._kart("system-software-install", self.m("yazilim"), self.m("yazilim_alt"),
-                       lambda: baslat(["mintinstall"] if var_mi("mintinstall") else ["cinnamon-settings"])),
+                       lambda: baslat(["mintinstall"] if var_mi("mintinstall") else ["xfce4-settings-manager"])),
             self._kart("video-display", self.m("surucu"), self.m("surucu_alt"),
-                       lambda: baslat(["mintdrivers"] if var_mi("mintdrivers") else ["cinnamon-settings", "info"])),
+                       lambda: self.calistir(["pkexec", f"{ARACLAR}/surucu-kur"])),
             self._kart("document-save", self.m("yedek"), self.m("yedek_alt"), lambda: baslat(["timeshift-launcher"])),
             self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
-                       lambda: baslat(["cinnamon-settings", "backgrounds"])),
+                       lambda: baslat(["xfdesktop-settings"])),
         ]
         kutu.pack_start(self._izgara(kartlar), False, False, 6)
         return kutu

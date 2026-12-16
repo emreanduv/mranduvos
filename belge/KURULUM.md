@@ -7,9 +7,12 @@ Kurulum diskin **tamamını** siler. Önce saklamak istediğin dosyaları yedekl
 - İnternet (kablosuz yeter)
 - Casper şarjda
 
-## 1. ISO'yu USB'ye yaz (Mac'ten)
-1. GitHub'da `emreanduv/mranduvos` → Releases → son `MrAnduvOS-….iso` dosyasını indir.
-2. Balena Etcher'ı aç → **Flash from file** → ISO → USB'yi seç → **Flash**.
+## 1. ISO'yu USB'ye koy
+GitHub'da `emreanduv/mranduvos` → Releases → son `MrAnduvOS-….iso` dosyasını indir.
+
+**Ventoy'lu USB (önerilen):** ISO dosyasını Ventoy belleğine kopyala, bu kadar. Linux Mint ve Pardus ISO'larının yanında durabilir.
+
+**Ventoy yoksa:** Balena Etcher → **Flash from file** → ISO → USB → **Flash**.
 
 ## 2. Casper'ın BIOS ayarları (bir kez)
 Açılışta **F2** (bazı modellerde **Del**) ile BIOS'a gir:
@@ -19,6 +22,7 @@ Açılışta **F2** (bazı modellerde **Del**) ile BIOS'a gir:
 
 ## 3. USB'den aç ve kur
 1. Açılışta **F7** (ya da F12 / F11) → USB belleği seç.
+   Ventoy'da: listeden `MrAnduvOS-….iso` → **Boot in normal mode**.
 2. Menüde ilk satır → Gece Ufku masaüstü açılır, karşılama ekranı dil sorar.
 3. **MrAnduvOS kur** → dil → konum (İstanbul) → klavye (Türkçe Q) → **Diski sil** → kullanıcı adı ve şifre → **Kur**.
 4. Bitince USB'yi çıkar, yeniden başlat.

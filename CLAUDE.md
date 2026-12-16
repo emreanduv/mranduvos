@@ -1,10 +1,12 @@
 # MrAnduvOS — bu depoda çalışan yapay zekâlar için kurallar
 
-MrAnduvOS, Linux Mint Debian Edition (LMDE) çizgisinde, Debian 13 tabanlı, Mr. Anduv! evreninin işletim sistemidir. Bu dosyanın adı "CLAUDE" olsa da ChatGPT için de bağlayıcıdır (emreanduv/mranduv-studio `AGENTS.md` §1).
+MrAnduvOS, Linux Mint Debian Edition (LMDE) çizgisinde, Debian 13 tabanlı, XFCE masaüstlü (eski bilgisayarlarda da hafif), Mr. Anduv! evreninin işletim sistemidir. Bu dosyanın adı "CLAUDE" olsa da ChatGPT için de bağlayıcıdır (emreanduv/mranduv-studio `AGENTS.md` §1).
 
 Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv-tamga-yolu `evren/`) → bu dosya → ortak protokol. Emre'nin 15 Aralık 2026 kararı: "evrenimiz ve evrenimizin kuralları ve de tüm kurallarımız geçerli olacak bu işletim sistemini kurgulayıp hayata geçirirken de."
 
 ## Hedef makine
+- **Masaüstü XFCE** (Emre'nin kararı, 16 Aralık 2026: "eski PC dostu olması için XFCE olmalı"). Cinnamon kullanılmaz.
+- **Ventoy'la kurulabilmeli** (Emre'nin kararı, 16 Aralık 2026): ISO, Ventoy'lu USB'ye dosya olarak atılıp oradan açılır ve kurulur; Linux Mint ve Pardus'taki gibi. Her önemli değişiklikte Ventoy açılışı denenir (`belge/ventoy-deneme.sh`).
 - İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
 - Casper'da iyi oturursa Dell Precision de MrAnduvOS'a geçebilir. O zamana kadar Dell Windows'ta kalır; Dell'e dokunulmaz.
 
