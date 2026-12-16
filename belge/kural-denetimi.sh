@@ -15,8 +15,9 @@ bak "Her ekranda ana sayfa ve kapat" "grep -q 'btn_ana' paketler/mranduvos-karsi
 bak "Sekme konumu saklanıyor" "grep -q 'ayar\[\"sekme\"\]' paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py"
 bak "Kurulum varsayılanı: diski sil ve kur" "grep -q 'initialPartitioningChoice: erase' config/hooks/live/0500-kurulum-programi.hook.chroot"
 bak "Mint marka paketleri engelli" "grep -q 'mint-artwork' config/hooks/live/0100-mint-depo.hook.chroot"
-bak "Claude Desktop ISO'ya gömülmüyor" "! grep -rqx 'claude-desktop' config/package-lists"
+bak "Claude Desktop ISO'ya gömülmüyor" "! grep -rqx 'claude-desktop' config/package-lists masaustu"
 bak "Anthropic anahtar parmak izi doğrulanıyor" "grep -q 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE derle.sh"
 bak "Depoda sır yok" "! grep -rIlE '(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' --exclude-dir=.git ."
 bak "Sevgi hitabı ve kalp yok" "! grep -rIlE 'sevgilim|♥|❤' --exclude-dir=.git --exclude=kural-denetimi.sh ."
+bak "İki masaüstü sürümü de var (XFCE + Cinnamon)" "[ -f masaustu/xfce.list.chroot ] && [ -f masaustu/cinnamon.list.chroot ]"
 exit $hata

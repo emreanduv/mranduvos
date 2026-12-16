@@ -1,0 +1,25 @@
+# Cinnamon sürümü varsayılanları
+[org.cinnamon.desktop.background]
+picture-uri='file:///usr/share/backgrounds/mranduvos/gece-ufku.png'
+picture-options='zoom'
+primary-color='#0E1428'
+
+[org.cinnamon.desktop.interface]
+gtk-theme='Mint-Y-Dark-Red'
+icon-theme='Mint-Y-Red'
+font-name='Inter 10'
+clock-show-date=true
+
+[org.cinnamon.theme]
+name='Mint-Y-Dark-Red'
+
+[org.cinnamon.desktop.wm.preferences]
+theme='Mint-Y-Dark-Red'
+titlebar-font='Inter Semi-Bold 10'
+
+[org.cinnamon.desktop.sound]
+event-sounds=false
+
+[org.cinnamon]
+favorite-apps=['firefox-esr.desktop', 'nemo.desktop', 'claude-desktop.desktop', 'org.gnome.Terminal.desktop', 'mranduvos-karsilama.desktop']
+

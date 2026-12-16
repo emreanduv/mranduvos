@@ -1,12 +1,12 @@
 # MrAnduvOS
 
-Debian 13 tabanlı, Linux Mint Debian Edition (LMDE) çizgisinde, XFCE masaüstlü işletim sistemi. Eski bilgisayarlarda da hafif çalışır. Gece Ufku görünümüyle, Claude'la ve oyunlarla hazır gelir.
+Debian 13 tabanlı, Linux Mint Debian Edition (LMDE) çizgisinde işletim sistemi. İki sürümü var: **XFCE** (hafif, eski bilgisayarlarda da rahat; önerilen) ve **Cinnamon** (Linux Mint Cinnamon gibi, daha gösterişli). Gece Ufku görünümüyle, Claude'la ve oyunlarla hazır gelir.
 
 ![Açılış](tasarim/png/acilis-menusu.png)
 
 ## İndir ve kur
 
-1. [Releases](../../releases/latest) sayfasından son `MrAnduvOS-*.iso` dosyasını indir.
+1. [Releases](../../releases/latest) sayfasından `MrAnduvOS-*-xfce-amd64.iso` (ya da `-cinnamon-`) dosyasını indir.
 2. **Ventoy'lu USB'n varsa** ISO dosyasını belleğe kopyalaman yeter. Yoksa en az 8 GB'lık bir USB belleğe [Balena Etcher](https://etcher.balena.io/) ile yaz.
 3. Bilgisayarı USB'den aç (çoğu dizüstüde açılışta F7, F11 ya da F12). Ventoy menüsünde MrAnduvOS'u seç, **Boot in normal mode**.
 4. Canlı masaüstünde **MrAnduvOS kur** → dil → saat dilimi → klavye → **Diski sil ve kur** → kullanıcı.
@@ -18,7 +18,7 @@ Ayrıntılı adımlar: [belge/KURULUM.md](belge/KURULUM.md).
 
 | | |
 |---|---|
-| Masaüstü | XFCE (altta tek panel, Whisker menü), Gece Ufku duvar kâğıtları, Mint-Y koyu kırmızı tema, Inter yazı tipi |
+| Masaüstü | XFCE (altta tek panel, Whisker menü) ya da Cinnamon; ikisinde de Gece Ufku duvar kâğıtları, Mint-Y koyu kırmızı tema, Inter yazı tipi |
 | Açılış | Açılış ilerledikçe ufuktan doğan güneş (Plymouth), Gece Ufku GRUB menüsü |
 | Karşılama | İlk ekranda dil sorusu; güncellemeler, yazılım, yedekleme, Claude, oyunlar tek yerde |
 | Claude | Anthropic'in resmi deposu hazır; ilk açılışta Claude Desktop kurulur, Cowork için sanallaştırma ayarlanır |

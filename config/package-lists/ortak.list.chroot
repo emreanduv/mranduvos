@@ -19,34 +19,6 @@ firmware-brcm80211
 firmware-sof-signed
 intel-microcode
 amd64-microcode
-# Masaüstü: XFCE (Linux Mint XFCE sürümü gibi; eski bilgisayarlarda da hafif)
-xfce4
-xfce4-whiskermenu-plugin
-xfce4-pulseaudio-plugin
-xfce4-power-manager
-xfce4-battery-plugin
-xfce4-xkb-plugin
-xfce4-clipman-plugin
-xfce4-notifyd
-xfce4-screenshooter
-xfce4-taskmanager
-xfce4-terminal
-xfce4-screensaver
-thunar-archive-plugin
-thunar-volman
-gvfs-backends
-mousepad
-ristretto
-lightdm
-slick-greeter
-network-manager-applet
-blueman
-pipewire-audio
-pavucontrol
-xdg-user-dirs-gtk
-plymouth
-plymouth-themes
-
 # Kurulum programı
 calamares
 calamares-settings-debian
@@ -58,10 +30,8 @@ libreoffice-calc
 libreoffice-impress
 libreoffice-gtk3
 libreoffice-l10n-tr
-galculator
 gnome-disk-utility
 file-roller
-atril
 vlc
 timeshift
 gparted

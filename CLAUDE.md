@@ -1,11 +1,11 @@
 # MrAnduvOS — bu depoda çalışan yapay zekâlar için kurallar
 
-MrAnduvOS, Linux Mint Debian Edition (LMDE) çizgisinde, Debian 13 tabanlı, XFCE masaüstlü (eski bilgisayarlarda da hafif), Mr. Anduv! evreninin işletim sistemidir. Bu dosyanın adı "CLAUDE" olsa da ChatGPT için de bağlayıcıdır (emreanduv/mranduv-studio `AGENTS.md` §1).
+MrAnduvOS, Linux Mint Debian Edition (LMDE) çizgisinde, Debian 13 tabanlı, XFCE (eski bilgisayarlarda da hafif) ve Cinnamon masaüstlü iki sürümüyle, Mr. Anduv! evreninin işletim sistemidir. Bu dosyanın adı "CLAUDE" olsa da ChatGPT için de bağlayıcıdır (emreanduv/mranduv-studio `AGENTS.md` §1).
 
 Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv-tamga-yolu `evren/`) → bu dosya → ortak protokol. Emre'nin 15 Aralık 2026 kararı: "evrenimiz ve evrenimizin kuralları ve de tüm kurallarımız geçerli olacak bu işletim sistemini kurgulayıp hayata geçirirken de."
 
 ## Hedef makine
-- **Masaüstü XFCE** (Emre'nin kararı, 16 Aralık 2026: "eski PC dostu olması için XFCE olmalı"). Cinnamon kullanılmaz.
+- **İki sürüm** (Emre'nin kararları, 16 Aralık 2026): **XFCE** ("eski PC dostu olması için XFCE olmalı"; varsayılan, önerilen) ve **Cinnamon** ("var olanı da bozmayalım, hem XFCE olsun hem de bir önceki"). Ortak paketler `config/package-lists/ortak.list.chroot`, masaüstüne özgü olanlar `masaustu/<xfce|cinnamon>.list.chroot`. Bir sürüme eklenen özellik öbürünü bozmamalı; iki ISO da her derlemede üretilir ve Ventoy'la denenir.
 - **Ventoy'la kurulabilmeli** (Emre'nin kararı, 16 Aralık 2026): ISO, Ventoy'lu USB'ye dosya olarak atılıp oradan açılır ve kurulur; Linux Mint ve Pardus'taki gibi. Her önemli değişiklikte Ventoy açılışı denenir (`belge/ventoy-deneme.sh`).
 - İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
 - Casper'da iyi oturursa Dell Precision de MrAnduvOS'a geçebilir. O zamana kadar Dell Windows'ta kalır; Dell'e dokunulmaz.
@@ -33,8 +33,8 @@ Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv
 Steam (Proton), Wine, Lutris ve Heroic tek tıkla "Oyun paketi" olarak kurulur (ISO'yu 2 GB sınırının altında tutmak için ISO'ya gömülmez). Mr. Anduv! oyunlarının web sürümleri karşılama uygulamasından açılır.
 
 ## Derleme
-- `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo ./derle.sh` (Debian/Ubuntu, root).
-- `.github/workflows/iso.yml`: `main`'e gönderimde, etiketle ve haftada bir (güvenlik güncellemeleri ISO'ya girsin diye) ISO üretir, `iso-<tarih>` Release'ine koyar.
+- `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo MRANDUVOS_MASAUSTU=xfce ./derle.sh` (ya da `cinnamon`).
+- `.github/workflows/iso.yml`: `main`'e gönderimde, etiketle ve haftada bir (güvenlik güncellemeleri ISO'ya girsin diye) iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine koyar.
 - `.github/workflows/denetim.yml`: her PR'da sırsız denetim (shellcheck, Python derleme, .desktop doğrulama, paket derleme, kural taraması).
 
 ## Ortak çalışma: ChatGPT + Claude

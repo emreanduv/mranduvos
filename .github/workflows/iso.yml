@@ -1,9 +1,12 @@
 name: ISO derle
 
+# İki sürüm yan yana: XFCE (eski bilgisayar dostu) ve Cinnamon. İkisi de Ventoy'lu
+# sanal bir USB'den açılarak denenir, sonra aynı Release'e konur.
+
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'belge/**']
+    paths-ignore: ['**.md', 'belge/*.md']
   workflow_dispatch:
   schedule:
     # Her pazar: güvenlik güncellemeleri ISO'ya girsin
@@ -13,13 +16,26 @@ permissions:
   contents: write
 
 concurrency:
-  group: iso
+  group: iso-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  surum:
+    runs-on: ubuntu-latest
+    outputs:
+      surum: ${{ steps.s.outputs.surum }}
+    steps:
+      - id: s
+        run: echo "surum=$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
   iso:
+    needs: surum
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        masaustu: [xfce, cinnamon]
     steps:
       - uses: actions/checkout@v4
 
@@ -29,15 +45,12 @@ jobs:
           sudo docker image prune -af >/dev/null || true
           df -h /
 
-      - name: Sürüm
-        id: s
-        run: echo "surum=$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-
-      - name: ISO'yu Debian 13 içinde derle
+      - name: ISO'yu Debian 13 içinde derle (${{ matrix.masaustu }})
         run: |
           sudo docker run --rm --privileged \
             -v "$PWD":/mranduvos -w /mranduvos \
-            -e MRANDUVOS_SURUM="${{ steps.s.outputs.surum }}" \
+            -e MRANDUVOS_SURUM="${{ needs.surum.outputs.surum }}" \
+            -e MRANDUVOS_MASAUSTU="${{ matrix.masaustu }}" \
             -e MRANDUVOS_CALISMA=/tmp/derleme \
             debian:trixie ./derle.sh
 
@@ -45,8 +58,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: derleme-gunlugu
-          path: _cikti/derleme.log
+          name: derleme-gunlugu-${{ matrix.masaustu }}
+          path: _cikti/derleme-*.log
           if-no-files-found: ignore
 
       - name: Ventoy'lu USB'den açılış denemesi (KVM)
@@ -61,32 +74,57 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ventoy-ekranlar
+          name: ventoy-ekranlar-${{ matrix.masaustu }}
           path: _ventoy
           if-no-files-found: ignore
+
+      - name: ISO'yu sonraki adıma aktar
+        uses: actions/upload-artifact@v4
+        with:
+          name: iso-${{ matrix.masaustu }}
+          path: |
+            _cikti/*.iso
+            _cikti/*.sha256
+          compression-level: 0
+          retention-days: 3
+
+  yayin:
+    needs: [surum, iso]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: iso-*
+          merge-multiple: true
+          path: _cikti
 
       - name: Release'e koy
         env:
           GH_TOKEN: ${{ github.token }}
-          SURUM: ${{ steps.s.outputs.surum }}
+          SURUM: ${{ needs.surum.outputs.surum }}
+          GH_REPO: ${{ github.repository }}
         run: |
+          ls -lh _cikti
           cat > notlar.md <<NOT
-          **MrAnduvOS $SURUM** — Debian 13 tabanlı, LMDE çizgisi, Cinnamon.
+          **MrAnduvOS $SURUM** — Debian 13 tabanlı, LMDE çizgisi. İki sürüm:
 
-          Kurulum (Casper ya da herhangi bir 64-bit bilgisayar):
-          1. Aşağıdaki .iso dosyasını indir.
-          2. En az 8 GB'lık bir USB belleğe Balena Etcher ile yaz (Mac, Windows, Linux).
-          3. Bilgisayarı USB'den aç (Casper'da açılışta F7 ya da F12 → USB).
-          4. Masaüstündeki **MrAnduvOS kur** ile kurulumu başlat; dil, saat dilimi, kullanıcı, **Diski sil ve kur**.
+          - **XFCE** (\`…-xfce-amd64.iso\`): hafif; eski bilgisayarlar için de uygun. Önerilen.
+          - **Cinnamon** (\`…-cinnamon-amd64.iso\`): Linux Mint Cinnamon gibi, daha gösterişli; yeni bilgisayarlar için.
+
+          Kurulum:
+          1. İstediğin .iso dosyasını indir.
+          2. **Ventoy'lu USB'n varsa** dosyayı belleğe kopyala. Yoksa Balena Etcher ile en az 8 GB'lık USB'ye yaz.
+          3. Bilgisayarı USB'den aç (Casper'da F7 ya da F12). Ventoy'da ISO'yu seç → **Boot in normal mode**.
+          4. Masaüstündeki **MrAnduvOS kur**: dil, saat dilimi, kullanıcı, **Diski sil ve kur**.
           5. Yeniden başlat, internete bağlan: Claude kendiliğinden kurulur.
 
+          Her iki ISO da derlemede Ventoy'lu sanal bir USB'den açılarak denendi.
           Commit: ${GITHUB_SHA}
           NOT
-          sudo chown -R "$(id -u)" _cikti
           if [ "$GITHUB_REF_NAME" = main ]; then
-            gh release create "iso-$SURUM" _cikti/*.iso _cikti/*.sha256 --target "$GITHUB_SHA" \
+            gh release create "iso-$SURUM" _cikti/* --target "$GITHUB_SHA" \
               --title "MrAnduvOS $SURUM" --notes-file notlar.md --latest
           else
-            gh release create "iso-$SURUM" _cikti/*.iso _cikti/*.sha256 --target "$GITHUB_SHA" \
+            gh release create "iso-$SURUM" _cikti/* --target "$GITHUB_SHA" \
               --title "MrAnduvOS $SURUM (deneme: $GITHUB_REF_NAME)" --notes-file notlar.md --prerelease
           fi
