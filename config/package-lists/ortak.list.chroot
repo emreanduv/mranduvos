@@ -54,5 +54,6 @@ gir1.2-gtk-3.0
 polkitd
 pkexec
 locales
+systemd-timesyncd
 keyboard-configuration
 console-setup
