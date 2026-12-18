@@ -38,4 +38,6 @@ Steam (Proton), Wine, Lutris ve Heroic tek tıkla "Oyun paketi" olarak kurulur (
 - `.github/workflows/denetim.yml`: her PR'da sırsız denetim (shellcheck, Python derleme, .desktop doğrulama, paket derleme, kural taraması).
 
 ## Ortak çalışma: ChatGPT + Claude
-emreanduv/mranduv-studio `AGENTS.md` geçerlidir. İş `claude/<konu>` ya da `chatgpt/<konu>` dalında; `main`'e birleştirme Emre'nin onayıyla. Her iş öbür ajana denetletilir; denetim "Denetim: <iş>" Issue'su + `chatgpt/<konu>-denetim` dalı.
+emreanduv/mranduv-studio `AGENTS.md` geçerlidir. İş `claude/<konu>` ya da `chatgpt/<konu>` dalında.
+
+**Bu depoda `main`'e birleştirme için Emre'ye sorulmaz** (Emre'nin kararı ve onayı, 18 Aralık 2026). Şart: Denetim yeşil, iki ISO (XFCE + Cinnamon) derlenmiş ve Ventoy denemesi geçmiş olmalı; biri kırmızıysa birleştirilmez. Birleştirilen PR'a ne alındığı ve test sonuçları yazılır. Diğer Mr. Anduv! depolarında Emre'nin onay kuralı aynen geçerlidir. Her iş öbür ajana denetletilir; denetim "Denetim: <iş>" Issue'su + `chatgpt/<konu>-denetim` dalı.

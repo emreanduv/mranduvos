@@ -3,8 +3,8 @@
 Tam protokol: emreanduv/mranduv-studio `AGENTS.md`. Bu repo: MrAnduvOS işletim sistemi (Debian 13 / LMDE çizgisi). Kurallar: `CLAUDE.md` (ChatGPT için de bağlayıcı).
 
 - İşe başlamadan önce `main`, açık dallar, PR'lar ve Issue'lar okunur; öbür ajanın son işi sessizce ezilmez.
-- İş `claude/<konu>` ya da `chatgpt/<konu>` dalında; `main`'e birleştirme Emre'nin açık onayıyla.
-- **`main`'e her gönderim ISO derlemesini başlatır ve Release açar** (`iso.yml`). Belge değişikliği (`*.md`, `belge/`) başlatmaz; yine de dal + PR kullanılır.
+- İş `claude/<konu>` ya da `chatgpt/<konu>` dalında; `main`'e birleştirme `CLAUDE.md`'deki şartlarla.
+- **`main`'e her gönderim ISO derlemesini başlatır ve Release açar**; bu depoda birleştirme şartları `CLAUDE.md`'de (yeşil denetim + iki ISO + Ventoy denemesi; Emre'ye sorulmaz) (`iso.yml`). Belge değişikliği (`*.md`, `belge/`) başlatmaz; yine de dal + PR kullanılır.
 - Denetim komutları: `./belge/kural-denetimi.sh`, `shellcheck`, `./paketler/paketle.sh _paketler 0.0.0`, Denetim iş akışı (`denetim.yml`, sırsız).
 - Her iş ChatGPT'ye denetletilir: rapor "Denetim: <iş>" Issue'su, önerilen kod `chatgpt/<konu>-denetim` dalı.
 - Repo public: sır asla girmez.
