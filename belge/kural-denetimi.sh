@@ -20,5 +20,5 @@ bak "Anthropic anahtar parmak izi doğrulanıyor" "grep -q 31DDDE24DDFAB679F42D7
 bak "Depoda sır yok" "! grep -rIlE '(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' --exclude-dir=.git ."
 bak "Sevgi hitabı ve kalp yok" "! grep -rIlE 'sevgilim|♥|❤' --exclude-dir=.git --exclude=kural-denetimi.sh ."
 bak "İki masaüstü sürümü de var (XFCE + Cinnamon)" "[ -f masaustu/xfce.list.chroot ] && [ -f masaustu/cinnamon.list.chroot ]"
-bak "Önyükleyici paketleri ISO havuzunda (internetsiz kurulum)" "grep -qx grub-pc config/package-lists/kurulum.list.binary && grep -qx grub-efi-amd64 config/package-lists/kurulum.list.binary"
+bak "Önyükleyici paketleri ISO havuzunda (internetsiz kurulum)" "grep -q grub-pc config/hooks/live/0600-onyukleyici-havuzu.hook.chroot && grep -q grub-efi-amd64 config/hooks/live/0600-onyukleyici-havuzu.hook.chroot"
 exit $hata

@@ -46,6 +46,7 @@ fonts-noto-color-emoji
 # Araçlar
 curl
 gnupg
+apt-utils
 ca-certificates
 git
 python3-gi
