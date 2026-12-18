@@ -28,6 +28,19 @@ def depo_kur(uyg):
     return r
 
 
+def deb_kur(uyg, ortam):
+    """Şirketin kendi sitesindeki resmî .deb paketi (adres katalogdan gelir, kullanıcıdan değil).
+    Paket kurulunca şirketin imzalı deposunu kendisi ekler; güncellemeler sistemle gelir."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        yol = os.path.join(d, uyg["kimlik"] + ".deb")
+        r = subprocess.run(["curl", "-fL", "--proto", "=https", "--retry", "3", "-o", yol, uyg["url"]])
+        if r.returncode != 0:
+            return r
+        os.chmod(d, 0o755)
+        return subprocess.run(["apt-get", "install", "-y", yol], env=ortam)
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("Kullanım: uygulama-kur <kimlik>")
@@ -35,7 +48,7 @@ def main():
     with open(KATALOG, encoding="utf-8") as f:
         katalog = json.load(f)
     uyg = next((u for k in katalog["kategoriler"] for u in k["uygulamalar"] if u["kimlik"] == istenen), None)
-    if not uyg or uyg["tur"] not in ("flatpak", "apt", "depo"):
+    if not uyg or uyg["tur"] not in ("flatpak", "apt", "depo", "deb"):
         sys.exit(f"Katalogda yok: {istenen}")
     ortam = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
     print(f"==> {uyg['ad']} kuruluyor", flush=True)
@@ -45,6 +58,8 @@ def main():
         r = subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", "flathub", uyg["kimlik"]])
     elif uyg["tur"] == "depo":
         r = depo_kur(uyg)
+    elif uyg["tur"] == "deb":
+        r = deb_kur(uyg, ortam)
     else:
         subprocess.run(["apt-get", "update"], env=ortam, check=False)
         paketler = [uyg["kimlik"]] + ([uyg["ek"]] if uyg.get("ek") else [])

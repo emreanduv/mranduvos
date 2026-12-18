@@ -51,4 +51,12 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/uygulama-kur</annotate>
   </action>
+  <action id="tr.mranduvos.studyo-paketi">
+    <description>Install the studio pack</description>
+    <description xml:lang="tr">Stüdyo paketini kur</description>
+    <message>Installing the studio pack needs your password</message>
+    <message xml:lang="tr">Stüdyo paketini kurmak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/studyo-paketi</annotate>
+  </action>
 </policyconfig>

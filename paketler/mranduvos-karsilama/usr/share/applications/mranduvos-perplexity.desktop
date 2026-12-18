@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Perplexity
+Comment=AI search with sources
+Comment[tr]=Kaynak gösteren yapay zekâ araması
+Exec=mranduvos-web-ac https://www.perplexity.ai/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true

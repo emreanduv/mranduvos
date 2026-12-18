@@ -18,6 +18,16 @@ if [ ! -e "$IZ/google-chrome" ]; then
   apt-get update -qq || true
   apt-get install -y google-chrome-stable && touch "$IZ/google-chrome"
 fi
+# ChatGPT'nin resmî Linux uygulaması (OpenAI'ın sitesinden; kurulunca OpenAI'ın imzalı deposunu ekler).
+# ~540 MB olduğu için yalnız 64 bit Intel/AMD'de ve diskte en az 15 GB boş yer varsa.
+if [ ! -e "$IZ/chatgpt" ] && [ "$(dpkg --print-architecture)" = amd64 ] &&
+   [ "$(df --output=avail -k / | tail -1)" -gt 15000000 ]; then
+  d=$(mktemp -d) && chmod 755 "$d" &&
+  curl -fL --proto '=https' --retry 3 -o "$d/chatgpt.deb" \
+    https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb &&
+  apt-get install -y "$d/chatgpt.deb" && touch "$IZ/chatgpt"
+  rm -rf "$d"
+fi
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
 for uyg in com.spotify.Client org.telegram.desktop com.discordapp.Discord us.zoom.Zoom \
            com.visualstudio.code com.obsproject.Studio; do

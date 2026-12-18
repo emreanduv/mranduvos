@@ -1,0 +1,21 @@
+#!/bin/sh
+# Stüdyo paketi: oyun ve uygulama geliştirmek için araçlar tek tıkla.
+#  Çizim ve 3B : Blender, Krita, Inkscape, GIMP, LibreSprite (piksel çizim)
+#  Oyun motoru : Godot, Unity Hub (topluluk paketi; Unity hesabı ve lisansı kullanıcınındır), Tiled (harita)
+#  Ses ve video: Audacity, Kdenlive
+#  Kod         : Android Studio, GitHub Desktop, Node.js, Python araçları, Git LFS, GitHub CLI
+# Büyük olduğu için (10 GB'ı aşar) ISO'ya gömülmez ve herkese kendiliğinden kurulmaz.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+echo "==> Geliştirici araçları (Debian)"
+apt-get update
+apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3
+echo "==> Flathub uygulamaları (biraz sürebilir)"
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+for uyg in org.blender.Blender org.godotengine.Godot org.kde.krita org.inkscape.Inkscape org.gimp.GIMP \
+           com.github.libresprite.LibreSprite org.mapeditor.Tiled org.audacityteam.Audacity org.kde.kdenlive \
+           com.google.AndroidStudio io.github.shiftey.Desktop com.unity.UnityHub; do
+  echo "--> $uyg"
+  flatpak install -y --noninteractive --system flathub "$uyg" || echo "atlandı: $uyg"
+done
+echo "Stüdyo paketi kuruldu."

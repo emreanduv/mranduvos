@@ -33,6 +33,51 @@
       ]
     },
     {
+      "anahtar": "yapay",
+      "tr": "Yapay zekâ",
+      "en": "AI assistants",
+      "uygulamalar": [
+        {
+          "ad": "Claude",
+          "tur": "apt",
+          "kimlik": "claude-desktop",
+          "calistir": "claude-desktop",
+          "tr": "Resmî masaüstü uygulaması (ilk açılışta kurulur)",
+          "en": "Official desktop app (installed on first boot)"
+        },
+        {
+          "ad": "ChatGPT",
+          "tur": "deb",
+          "kimlik": "chatgpt",
+          "calistir": "chatgpt",
+          "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb",
+          "tr": "Resmî masaüstü uygulaması (önizleme, ~540 MB)",
+          "en": "Official desktop app (preview, ~540 MB)"
+        },
+        {
+          "ad": "Gemini",
+          "tur": "menu",
+          "kimlik": "mranduvos-gemini",
+          "tr": "Kendi penceresinde, menüde hazır",
+          "en": "In its own window, ready in the menu"
+        },
+        {
+          "ad": "Copilot",
+          "tur": "menu",
+          "kimlik": "mranduvos-copilot",
+          "tr": "Kendi penceresinde, menüde hazır",
+          "en": "In its own window, ready in the menu"
+        },
+        {
+          "ad": "Perplexity",
+          "tur": "menu",
+          "kimlik": "mranduvos-perplexity",
+          "tr": "Kendi penceresinde, menüde hazır",
+          "en": "In its own window, ready in the menu"
+        }
+      ]
+    },
+    {
       "anahtar": "ofis",
       "tr": "Ofis ve belgeler",
       "en": "Office and documents",
