@@ -30,6 +30,7 @@ echo "$SURUM" > "$T/usr/share/mranduvos/surum"
 K="$GECICI/mranduvos-karsilama"
 install -Dm644 "$PNG/karsilama/baslik.png" "$K/usr/share/mranduvos/karsilama/baslik.png"
 install -Dm644 "$PNG/simge/256/mranduvos.png" "$K/usr/share/mranduvos/karsilama/muhur.png"
+install -Dm644 "$KOK/oyunlar/oyunlar.json" "$K/usr/share/mranduvos/oyunlar.json"
 
 for paket in mranduvos-tema mranduvos-karsilama; do
   sed -i "s/@SURUM@/$SURUM/" "$GECICI/$paket/DEBIAN/control"

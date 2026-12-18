@@ -38,6 +38,10 @@ METIN = {
         "uyg_alt": "Seçilmiş, ücretsiz ve güvenilir uygulamalar. Kurulu olana tıkla açılsın; olmayana tıkla kurulsun.",
         "kur_tikla": "kurmak için tıkla",
         "studyo_kur": "Stüdyo paketini kur",
+        "bizim_baslik": "Mr. Anduv! oyunları",
+        "bizim_alt": "MrAnduvOS'a özel hediye: hepsi tam sürüm, internetsiz ve her gün güncel.",
+        "hepsini_kur": "Hepsini kur",
+        "oyna_tikla": "kurulu · oynamak için tıkla",
         "studyo_kur_alt": "Oyun ve uygulama geliştirmek için: Blender, Godot, Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, GitHub Desktop, Node.js ve Python araçları birlikte kurulur (10 GB'ı aşar; internet hızına göre 20-60 dk).",
         "ac_tikla": "kurulu · açmak için tıkla",
         "sekme_claude": "Claude",
@@ -100,6 +104,10 @@ METIN = {
         "calisiyor": "Çalışıyor…",
         "bitti": "Tamamlandı.",
         "hata": "Bir sorun çıktı. Ayrıntı aşağıda.",
+        "gunluk_kopyala": "Günlüğü kopyala",
+        "sifre_yok": "Şifre penceresi kapatıldı ya da şifre tutmadı; hiçbir şey değişmedi. Tekrar deneyebilirsin.",
+        "gunluk_dosya": "Günlük kaydedildi:",
+        "kopyalandi": "Günlük panoya kopyalandı.",
         "canli": "Canlı oturumdasın: değişiklikler kurulumdan sonra kalıcı olur.",
         "imza": "Bir Mr. Anduv! yapımıdır.",
     },
@@ -115,6 +123,10 @@ METIN = {
         "uyg_alt": "Hand-picked, free and trusted apps. Click an installed one to open it, or another to install it.",
         "kur_tikla": "click to install",
         "studyo_kur": "Install the studio pack",
+        "bizim_baslik": "Mr. Anduv! games",
+        "bizim_alt": "A gift for MrAnduvOS: every one in full, offline and updated daily.",
+        "hepsini_kur": "Install all",
+        "oyna_tikla": "installed · click to play",
         "studyo_kur_alt": "For making games and apps: installs Blender, Godot, Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, GitHub Desktop, Node.js and Python tools together (over 10 GB; 20-60 min depending on your connection).",
         "ac_tikla": "installed · click to open",
         "sekme_claude": "Claude",
@@ -177,6 +189,10 @@ METIN = {
         "calisiyor": "Working…",
         "bitti": "Done.",
         "hata": "Something went wrong. Details below.",
+        "gunluk_kopyala": "Copy log",
+        "sifre_yok": "The password window was closed or the password did not match; nothing changed. You can try again.",
+        "gunluk_dosya": "Log saved:",
+        "kopyalandi": "Log copied to clipboard.",
         "canli": "You are in the live session: changes stay only after installing.",
         "imza": "A Mr. Anduv! production.",
     },
@@ -293,6 +309,7 @@ class Karsilama(Gtk.Window):
         self.dil = self.ayar.get("dil") or sistem_dili()
         self.sekme = self.ayar.get("sekme", "basla")
         self.calisan = None
+        self.calisan_komut = None
 
         self._stil()
         self.ust = Gtk.HeaderBar(show_close_button=False)
@@ -434,7 +451,12 @@ class Karsilama(Gtk.Window):
         self.gunluk_kaydirma.add(gunluk)
         self.gunluk_kutu = Gtk.Revealer()
         ic = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        ic.pack_start(self.durum, False, False, 0)
+        ust = Gtk.Box(spacing=8)
+        ust.pack_start(self.durum, True, True, 0)
+        kopya = Gtk.Button(label=self.m("gunluk_kopyala"), margin_end=24)
+        kopya.connect("clicked", lambda *_: self._gunluk_kopyala())
+        ust.pack_end(kopya, False, False, 0)
+        ic.pack_start(ust, False, False, 0)
         ic.pack_start(self.gunluk_kaydirma, False, False, 0)
         self.gunluk_kutu.add(ic)
         govde.pack_start(self.gunluk_kutu, False, False, 0)
@@ -563,6 +585,49 @@ class Karsilama(Gtk.Window):
         self.calistir(["pkexec", f"{ARACLAR}/uygulama-kur", u["kimlik"]],
                       lambda ok: self._sekmeyi_yenile("uygulamalar"))
 
+    OYUN_KOK = "/opt/mranduvos/oyunlar"
+
+    def _bizimkiler(self, tur=None):
+        try:
+            with open(os.path.join(PAYLASIM, "oyunlar.json"), encoding="utf-8") as f:
+                liste = json.load(f)["oyunlar"]
+        except (OSError, ValueError, KeyError):
+            return []
+        return [o for o in liste if tur is None or o["tur"] == tur]
+
+    def _bizim_kurulu(self, anahtar):
+        return os.path.isfile(os.path.join(self.OYUN_KOK, anahtar, "index.html"))
+
+    def _bizim_tikla(self, anahtar, sekme):
+        if self._bizim_kurulu(anahtar):
+            return baslat(["mranduvos-oyun", anahtar])
+        self.calistir(["pkexec", f"{ARACLAR}/oyun-kur", anahtar], lambda ok: self._sekmeyi_yenile(sekme))
+
+    def _bizim_bolum(self, kutu, tur, sekme, hepsi_dugmesi):
+        liste = self._bizimkiler(tur)
+        if not liste:
+            return
+        b = Gtk.Label(label=self.m("bizim_baslik") if tur == "oyun" else "Mr. Anduv!", xalign=0, margin_top=6)
+        b.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(b, False, False, 0)
+        if tur == "oyun":
+            a = Gtk.Label(label=self.m("bizim_alt"), xalign=0, wrap=True)
+            a.get_style_context().add_class("kart-alt")
+            kutu.pack_start(a, False, False, 0)
+        if hepsi_dugmesi and not all(self._bizim_kurulu(o["anahtar"]) for o in liste):
+            d = Gtk.Button(label=self.m("hepsini_kur"), halign=Gtk.Align.START)
+            d.get_style_context().add_class("birincil")
+            d.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/oyun-kur", "--hepsi"],
+                                                          lambda ok: self._sekmeyi_yenile(sekme)))
+            kutu.pack_start(d, False, False, 0)
+        kartlar = []
+        for o in liste:
+            var = self._bizim_kurulu(o["anahtar"])
+            alt = o.get(self.dil, o["tr"]) + "  ·  " + (self.m("oyna_tikla" if tur == "oyun" else "ac_tikla") if var else self.m("kur_tikla"))
+            kartlar.append(self._kart("applications-games" if tur == "oyun" else "applications-office", o["ad"], alt,
+                                      lambda k=o["anahtar"]: self._bizim_tikla(k, sekme)))
+        kutu.pack_start(self._izgara(kartlar), False, False, 0)
+
     STUDYO = ("org.blender.Blender", "org.godotengine.Godot", "org.kde.krita", "com.google.AndroidStudio")
 
     def sayfa_uygulamalar(self):
@@ -576,7 +641,10 @@ class Karsilama(Gtk.Window):
             not_ = Gtk.Label(label=self.m("studyo_kur_alt"), xalign=0, wrap=True)
             not_.get_style_context().add_class("kart-alt")
             kutu.pack_start(not_, False, False, 0)
+        self._bizim_bolum(kutu, "uygulama", "uygulamalar", False)
         for kat in self._katalog():
+            if kat["anahtar"] == "mranduv":
+                continue
             b = Gtk.Label(label=kat.get(self.dil, kat["tr"]), xalign=0, margin_top=10)
             b.get_style_context().add_class("kart-baslik")
             kutu.pack_start(b, False, False, 0)
@@ -632,6 +700,7 @@ class Karsilama(Gtk.Window):
 
     def sayfa_oyun(self):
         kutu = self._sayfa(self.m("oyun_baslik"), self.m("oyun_alt"))
+        self._bizim_bolum(kutu, "oyun", "oyun", True)
         durumlar = [(b, ad, kimlik, ac, flatpak_var_mi(kimlik)) for b, ad, kimlik, ac in self.OYUNLAR]
         if not all(d[4] for d in durumlar) or not var_mi("wine"):
             kur = Gtk.Button(label=self.m("oyun_kur"), halign=Gtk.Align.START)
@@ -715,6 +784,7 @@ class Karsilama(Gtk.Window):
             self.durum.set_text(self.m("hata"))
             return
         self.calisan = pid
+        self.calisan_komut = komut
         for fd in (out, err):
             kanal = GLib.IOChannel.unix_new(fd)
             kanal.set_flags(GLib.IOFlags.NONBLOCK)
@@ -740,13 +810,41 @@ class Karsilama(Gtk.Window):
     def _bitti(self, pid, durum, bitince):
         GLib.spawn_close_pid(pid)
         self.calisan = None
-        basarili = os.waitstatus_to_exitcode(durum) == 0 if durum >= 0 else False
+        kod = os.waitstatus_to_exitcode(durum) if durum >= 0 else -1
+        basarili = kod == 0
+        if kod in (126, 127) and self.calisan_komut and self.calisan_komut[0] == "pkexec":
+            self._yaz(self.m("sifre_yok") + "\n")  # şifre penceresi kapatıldı ya da şifre tutmadı
         ctx = self.durum.get_style_context()
         ctx.remove_class("durum-uyari")
         ctx.add_class("durum-iyi" if basarili else "durum-uyari")
         self.durum.set_text(self.m("bitti") if basarili else self.m("hata"))
+        yol = self._gunluk_kaydet()
+        if not basarili:
+            # Hata olursa sayfa yenilenmez: günlük ekranda kalır, dosyada da durur
+            if yol:
+                self._yaz("\n" + self.m("gunluk_dosya") + " " + yol + "\n")
+            return
         if bitince:
             GLib.timeout_add(1200, lambda: bitince(basarili) or False)
+
+    def _gunluk_metni(self):
+        b = self.gunluk_tampon
+        return b.get_text(b.get_start_iter(), b.get_end_iter(), False)
+
+    def _gunluk_kaydet(self):
+        try:
+            dizin = os.path.join(GLib.get_user_state_dir(), "mranduvos")
+            os.makedirs(dizin, exist_ok=True)
+            yol = os.path.join(dizin, "son-islem.log")
+            with open(yol, "w", encoding="utf-8") as f:
+                f.write(self._gunluk_metni())
+            return yol
+        except OSError:
+            return None
+
+    def _gunluk_kopyala(self):
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(self._gunluk_metni(), -1)
+        self.durum.set_text(self.m("kopyalandi"))
 
     def _kapanis(self, *_):
         Gtk.main_quit()

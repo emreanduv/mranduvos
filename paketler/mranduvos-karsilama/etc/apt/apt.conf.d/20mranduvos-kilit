@@ -1,0 +1,3 @@
+// MrAnduvOS: arka planda başka bir kurulum ya da güncelleme sürerken (ilk açılıştaki uygulamalar,
+// otomatik güncellemeler) yeni bir kurulum hata vermesin, sırası gelene kadar beklesin (15 dk'ya kadar).
+DPkg::Lock::Timeout "900";

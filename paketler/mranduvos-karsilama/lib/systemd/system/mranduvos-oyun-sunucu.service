@@ -1,0 +1,16 @@
+[Unit]
+Description=Mr. Anduv! oyunlarının yerel sunucusu (yalnız bu bilgisayar)
+After=network.target
+
+[Service]
+ExecStart=/usr/lib/mranduvos/oyun-sunucu
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

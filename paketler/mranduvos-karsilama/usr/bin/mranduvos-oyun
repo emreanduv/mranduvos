@@ -1,0 +1,5 @@
+#!/bin/sh
+# Mr. Anduv! oyununu kendi penceresinde açar (MrAnduvOS'a özel yerel sürüm).
+anahtar="$1"
+port=$(python3 -c "import json,sys;print(next(o['port'] for o in json.load(open('/usr/share/mranduvos/oyunlar.json'))['oyunlar'] if o['anahtar']==sys.argv[1]))" "$anahtar" 2>/dev/null) || { echo "Bilinmeyen oyun: $anahtar" >&2; exit 2; }
+exec mranduvos-web-ac "http://127.0.0.1:$port/"

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Web uygulamasını kendi penceresinde açar: önce Chrome, sonra Chromium, yoksa varsayılan tarayıcı.
 adres="$1"
-case "$adres" in https://*) ;; *) echo "Kullanım: mranduvos-web-ac https://..." >&2; exit 2 ;; esac
+case "$adres" in https://*|http://127.0.0.1:*) ;; *) echo "Kullanım: mranduvos-web-ac https://..." >&2; exit 2 ;; esac
 for t in google-chrome google-chrome-stable chromium; do
   command -v "$t" >/dev/null 2>&1 && exec "$t" --app="$adres"
 done

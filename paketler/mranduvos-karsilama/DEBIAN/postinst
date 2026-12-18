@@ -9,4 +9,7 @@ if [ "$1" = configure ]; then
   systemctl start mranduvos-yedek.timer >/dev/null 2>&1 || true
   systemctl enable mranduvos-ilk-acilis.service >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-ilk-acilis.service /etc/systemd/system/multi-user.target.wants/mranduvos-ilk-acilis.service
+  systemctl enable mranduvos-oyun-sunucu.service >/dev/null 2>&1 || \
+    ln -sf /lib/systemd/system/mranduvos-oyun-sunucu.service /etc/systemd/system/multi-user.target.wants/mranduvos-oyun-sunucu.service
+  systemctl restart mranduvos-oyun-sunucu.service >/dev/null 2>&1 || true
 fi

@@ -1,0 +1,70 @@
+name: Mr. Anduv! oyunları (MrAnduvOS paketi)
+
+# Bütün Mr. Anduv! oyun ve uygulamalarının main'deki son web sürümünü paketler ve
+# "oyunlar" Release'ine koyar. MrAnduvOS bunları indirip bilgisayarda yerel çalıştırır.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['oyunlar/**', '.github/workflows/oyunlar.yml']
+  schedule:
+    - cron: '41 3 * * *'   # her gün: mağazadaki gibi her zaman en son sürüm
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oyunlar
+  cancel-in-progress: false
+
+jobs:
+  paketle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Oyunları al, gerekeni derle, paketle
+        run: |
+          set -euo pipefail
+          mkdir -p cikti is
+          python3 - <<'PY' > is/liste.tsv
+          import json
+          for o in json.load(open('oyunlar/oyunlar.json'))['oyunlar']:
+              print('\t'.join([o['anahtar'], o['repo'], o['dizin'], o['yapi']]))
+          PY
+          printf '{\n' > cikti/oyunlar-surum.json
+          ilk=1
+          while IFS=$'\t' read -r anahtar repo dizin yapi; do
+            echo "::group::$anahtar ($repo)"
+            if ! git clone -q --depth 1 "https://github.com/emreanduv/$repo" "is/$anahtar"; then
+              echo "::warning::$repo alınamadı, atlandı"; echo "::endgroup::"; continue
+            fi
+            ( cd "is/$anahtar"; [ -f .gitattributes ] && grep -q 'filter=lfs' .gitattributes && git lfs pull || true )
+            if [ "$yapi" = vite ]; then
+              ( cd "is/$anahtar" && npm ci --no-audit --no-fund && npx vite build ) || { echo "::warning::$anahtar derlenemedi, atlandı"; echo "::endgroup::"; continue; }
+            fi
+            if [ ! -f "is/$anahtar/$dizin/index.html" ]; then
+              echo "::warning::$anahtar: $dizin/index.html yok, atlandı"; echo "::endgroup::"; continue
+            fi
+            tar -czf "cikti/oyun-$anahtar.tar.gz" --exclude='.git' -C "is/$anahtar/$dizin" .
+            surum=$(git -C "is/$anahtar" rev-parse --short=12 HEAD)
+            [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
+            printf '  "%s": "%s"' "$anahtar" "$surum" >> cikti/oyunlar-surum.json
+            du -h "cikti/oyun-$anahtar.tar.gz"
+            rm -rf "is/$anahtar"
+            echo "::endgroup::"
+          done < is/liste.tsv
+          printf '\n}\n' >> cikti/oyunlar-surum.json
+          cp oyunlar/oyunlar.json cikti/
+          ( cd cikti && sha256sum oyun-*.tar.gz oyunlar.json oyunlar-surum.json > oyunlar-SHA256SUMS )
+          cat cikti/oyunlar-surum.json; du -sh cikti
+      - name: Oyunlar Release'ine koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view oyunlar >/dev/null 2>&1 || gh release create oyunlar --title "Mr. Anduv! oyunları (MrAnduvOS)" \
+            --notes "MrAnduvOS'a özel: Mr. Anduv! oyun ve uygulamalarının yerel sürümleri. Her gün kendiliğinden yenilenir." --latest=false
+          gh release upload oyunlar cikti/* --clobber
