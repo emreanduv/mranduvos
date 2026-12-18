@@ -63,6 +63,9 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 - Cowork için: kullanıcı `kvm` grubuna eklenir, `vhost_vsock` açılışta yüklenir, QEMU/OVMF/virtiofsd kurulur. Casper'ın BIOS'unda sanallaştırma (VT-x / AMD-V) açık olmalı.
 - Linux beta'da Computer Use yok; bu yüzden Claude'un bu makinede çalışması Claude Code (terminal ve masaüstü) ve dosya köprüsü üzerinden yürür.
 
+## Uygulama Merkezi (Emre, 18 Aralık 2026)
+Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kataloğundan seçilmiş, ücretsiz ve güvenilir uygulamalar tek tıkla (Flathub ya da Debian) kurulur; kurulu olan tıklayınca açılır. Ofis (ONLYOFFICE, Microsoft 365 web), Adobe karşılıkları (GIMP, Krita, Inkscape, Scribus, Darktable, Kdenlive, Natron), ses/video, iletişim (WhatsApp/Instagram/Teams web pencereleri), geliştirici araçları ve hemen oynanan oyunlar (tavla, satranç, OpenTTD…). `uygulama-kur` yalnız katalogdaki kimlikleri kurar. Yeni uygulama önce açık kaynakta aranır, kataloğa eklenir, `KAYNAKLAR.md`'ye yazılır.
+
 ## Oyun katmanı (Emre'nin özel ricası, 18 Aralık 2026)
 "Bu işletim sistemimizde ben dahil kullanıcılar rahatlıkla hem eski oyunları hem yeni oyunları sorunsuz, zahmetsiz oynayabilsin."
 - **Tek tık "Oyun paketi"** (karşılama → Oyunlar): Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, ProtonUp-Qt; Windows .exe için Bottles ve Wine (.exe çift tıkla açılır); eski oyunlar için RetroArch, DOSBox Staging, ScummVM; GameMode, MangoHud, 32 bit sürücüler.

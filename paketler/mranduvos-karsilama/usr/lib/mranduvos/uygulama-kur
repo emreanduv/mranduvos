@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+"""Uygulama Merkezi kurucusu (pkexec ile root). Yalnız katalogdaki uygulamaları kurar;
+katalogda olmayan bir kimlik reddedilir (pkexec'e keyfi paket adı verilemez)."""
+import json
+import os
+import subprocess
+import sys
+
+KATALOG = "/usr/share/mranduvos/uygulamalar.json"
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("Kullanım: uygulama-kur <kimlik>")
+    istenen = sys.argv[1]
+    with open(KATALOG, encoding="utf-8") as f:
+        katalog = json.load(f)
+    uyg = next((u for k in katalog["kategoriler"] for u in k["uygulamalar"] if u["kimlik"] == istenen), None)
+    if not uyg or uyg["tur"] not in ("flatpak", "apt"):
+        sys.exit(f"Katalogda yok: {istenen}")
+    ortam = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+    print(f"==> {uyg['ad']} kuruluyor", flush=True)
+    if uyg["tur"] == "flatpak":
+        subprocess.run(["flatpak", "remote-add", "--if-not-exists", "--system", "flathub",
+                        "https://dl.flathub.org/repo/flathub.flatpakrepo"], check=False)
+        r = subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", "flathub", uyg["kimlik"]])
+    else:
+        subprocess.run(["apt-get", "update"], env=ortam, check=False)
+        paketler = [uyg["kimlik"]] + ([uyg["ek"]] if uyg.get("ek") else [])
+        r = subprocess.run(["apt-get", "install", "-y"] + paketler, env=ortam)
+    if r.returncode == 0:
+        print(f"{uyg['ad']} kuruldu.", flush=True)
+    sys.exit(r.returncode)
+
+
+if __name__ == "__main__":
+    main()

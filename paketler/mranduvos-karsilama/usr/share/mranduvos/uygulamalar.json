@@ -1,0 +1,54 @@
+{
+  "kategoriler": [
+    {"anahtar": "ofis", "tr": "Ofis ve belgeler", "en": "Office and documents", "uygulamalar": [
+      {"ad": "ONLYOFFICE", "tur": "flatpak", "kimlik": "org.onlyoffice.desktopeditors", "tr": "Word, Excel, PowerPoint görünümü ve tam uyum", "en": "Word, Excel, PowerPoint look and full compatibility"},
+      {"ad": "Microsoft 365", "tur": "web", "kimlik": "microsoft-365", "url": "https://www.office.com", "tr": "Okul ya da iş hesabınla Office (tarayıcıda)", "en": "Office with your school or work account (in the browser)"},
+      {"ad": "Xournal++", "tur": "flatpak", "kimlik": "com.github.xournalpp.xournalpp", "tr": "PDF'e not, imza ve el yazısı", "en": "Annotate and sign PDFs"},
+      {"ad": "PDF Arranger", "tur": "flatpak", "kimlik": "com.github.jeromerobert.pdfarranger", "tr": "PDF sayfalarını birleştir, böl, sırala", "en": "Merge, split and reorder PDF pages"},
+      {"ad": "Thunderbird", "tur": "flatpak", "kimlik": "org.mozilla.Thunderbird", "tr": "E-posta ve takvim", "en": "Email and calendar"},
+      {"ad": "Calibre", "tur": "flatpak", "kimlik": "com.calibre_ebook.calibre", "tr": "E-kitap kitaplığı, Kindle dönüştürme", "en": "E-book library, Kindle conversion"}
+    ]},
+    {"anahtar": "tasarim", "tr": "Tasarım ve fotoğraf", "en": "Design and photo", "uygulamalar": [
+      {"ad": "GIMP", "tur": "flatpak", "kimlik": "org.gimp.GIMP", "tr": "Fotoğraf düzenleme (Photoshop yerine)", "en": "Photo editing (instead of Photoshop)"},
+      {"ad": "Krita", "tur": "flatpak", "kimlik": "org.kde.krita", "tr": "Dijital çizim ve boyama", "en": "Digital drawing and painting"},
+      {"ad": "Inkscape", "tur": "flatpak", "kimlik": "org.inkscape.Inkscape", "tr": "Vektör çizim, logo (Illustrator yerine)", "en": "Vector drawing, logos (instead of Illustrator)"},
+      {"ad": "Scribus", "tur": "flatpak", "kimlik": "net.scribus.Scribus", "tr": "Dergi, broşür, kitap (InDesign yerine)", "en": "Magazines, brochures, books (instead of InDesign)"},
+      {"ad": "Darktable", "tur": "flatpak", "kimlik": "org.darktable.Darktable", "tr": "RAW fotoğraf (Lightroom yerine)", "en": "RAW photos (instead of Lightroom)"},
+      {"ad": "Blender", "tur": "flatpak", "kimlik": "org.blender.Blender", "tr": "3B modelleme ve animasyon", "en": "3D modelling and animation"}
+    ]},
+    {"anahtar": "video", "tr": "Video ve ses", "en": "Video and audio", "uygulamalar": [
+      {"ad": "Kdenlive", "tur": "flatpak", "kimlik": "org.kde.kdenlive", "tr": "Video kurgu (Premiere yerine)", "en": "Video editing (instead of Premiere)"},
+      {"ad": "Shotcut", "tur": "flatpak", "kimlik": "org.shotcut.Shotcut", "tr": "Kolay video kurgu", "en": "Easy video editing"},
+      {"ad": "Natron", "tur": "flatpak", "kimlik": "fr.natron.Natron", "tr": "Efekt ve birleştirme (After Effects yerine)", "en": "Compositing (instead of After Effects)"},
+      {"ad": "Audacity", "tur": "flatpak", "kimlik": "org.audacityteam.Audacity", "tr": "Ses kaydı ve düzenleme", "en": "Audio recording and editing"},
+      {"ad": "Ardour", "tur": "flatpak", "kimlik": "org.ardour.Ardour", "tr": "Müzik kayıt stüdyosu", "en": "Music recording studio"},
+      {"ad": "HandBrake", "tur": "flatpak", "kimlik": "fr.handbrake.ghb", "tr": "Video dönüştürme ve küçültme", "en": "Video conversion and compression"}
+    ]},
+    {"anahtar": "iletisim", "tr": "İletişim ve internet", "en": "Communication and web", "uygulamalar": [
+      {"ad": "WhatsApp", "tur": "web", "kimlik": "whatsapp", "url": "https://web.whatsapp.com", "tr": "Kendi penceresinde WhatsApp", "en": "WhatsApp in its own window"},
+      {"ad": "Instagram", "tur": "web", "kimlik": "instagram", "url": "https://www.instagram.com", "tr": "Kendi penceresinde Instagram", "en": "Instagram in its own window"},
+      {"ad": "YouTube", "tur": "web", "kimlik": "youtube", "url": "https://www.youtube.com", "tr": "Kendi penceresinde YouTube", "en": "YouTube in its own window"},
+      {"ad": "Microsoft Teams", "tur": "web", "kimlik": "teams", "url": "https://teams.microsoft.com", "tr": "Kendi penceresinde Teams", "en": "Teams in its own window"},
+      {"ad": "RustDesk", "tur": "flatpak", "kimlik": "com.rustdesk.RustDesk", "tr": "Uzaktan yardım (AnyDesk yerine)", "en": "Remote help (instead of AnyDesk)"},
+      {"ad": "Transmission", "tur": "apt", "kimlik": "transmission-gtk", "tr": "Torrent indirici", "en": "Torrent client"}
+    ]},
+    {"anahtar": "gelistirici", "tr": "Geliştirici ve üretkenlik", "en": "Developer and productivity", "uygulamalar": [
+      {"ad": "VSCodium", "tur": "flatpak", "kimlik": "com.vscodium.codium", "tr": "Kod düzenleyici (telemetrisiz)", "en": "Code editor (no telemetry)"},
+      {"ad": "Godot", "tur": "flatpak", "kimlik": "org.godotengine.Godot", "tr": "Oyun motoru", "en": "Game engine"},
+      {"ad": "FreeCAD", "tur": "flatpak", "kimlik": "org.freecad.FreeCAD", "tr": "Teknik çizim ve CAD", "en": "Technical drawing and CAD"},
+      {"ad": "Joplin", "tur": "flatpak", "kimlik": "net.cozic.joplin_desktop", "tr": "Not alma ve eşitleme", "en": "Notes and sync"},
+      {"ad": "KeePassXC", "tur": "flatpak", "kimlik": "org.keepassxc.KeePassXC", "tr": "Şifre kasası", "en": "Password safe"}
+    ]},
+    {"anahtar": "oyun", "tr": "Hemen oyna", "en": "Play right away", "uygulamalar": [
+      {"ad": "Tavla", "tur": "apt", "kimlik": "gnubg", "tr": "GNU Backgammon: güçlü rakiple tavla", "en": "GNU Backgammon"},
+      {"ad": "Satranç", "tur": "apt", "kimlik": "gnome-chess", "ek": "stockfish", "tr": "Satranç, güçlü motorla", "en": "Chess with a strong engine"},
+      {"ad": "Mahjongg", "tur": "apt", "kimlik": "gnome-mahjongg", "tr": "Taş eşleştirme", "en": "Tile matching"},
+      {"ad": "Solitaire", "tur": "apt", "kimlik": "aisleriot", "tr": "Kart oyunları", "en": "Card games"},
+      {"ad": "SuperTuxKart", "tur": "apt", "kimlik": "supertuxkart", "tr": "Kart yarışı", "en": "Kart racing"},
+      {"ad": "OpenTTD", "tur": "apt", "kimlik": "openttd", "tr": "Taşımacılık şirketi kur", "en": "Build a transport company"},
+      {"ad": "0 A.D.", "tur": "apt", "kimlik": "0ad", "tr": "Tarihî strateji", "en": "Historical strategy"},
+      {"ad": "Battle for Wesnoth", "tur": "apt", "kimlik": "wesnoth", "tr": "Sıra tabanlı strateji", "en": "Turn-based strategy"},
+      {"ad": "Luanti", "tur": "apt", "kimlik": "luanti", "tr": "Blok dünyası kur (Minecraft benzeri)", "en": "Block world builder"}
+    ]}
+  ]
+}
