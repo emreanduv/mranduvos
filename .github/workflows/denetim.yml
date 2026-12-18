@@ -45,3 +45,14 @@ jobs:
               for ad in ('uygulamalar','claude','oyun','sistem','basla'): w.sayfalar.set_visible_child_name(ad)
               Gtk.main_quit()
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"
+
+  oyun-paketi:
+    # Oyun paketi temiz Debian 13'te, MrAnduvOS'un depo ayarlarıyla kurulabiliyor mu?
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Oyun paketi denemesi
+        run: sh belge/oyun-paketi-deneme.sh
+

@@ -104,6 +104,9 @@ METIN = {
         "calisiyor": "Çalışıyor…",
         "bitti": "Tamamlandı.",
         "hata": "Bir sorun çıktı. Ayrıntı aşağıda.",
+        "gunluk_kopyala": "Günlüğü kopyala",
+        "gunluk_dosya": "Günlük kaydedildi:",
+        "kopyalandi": "Günlük panoya kopyalandı.",
         "canli": "Canlı oturumdasın: değişiklikler kurulumdan sonra kalıcı olur.",
         "imza": "Bir Mr. Anduv! yapımıdır.",
     },
@@ -185,6 +188,9 @@ METIN = {
         "calisiyor": "Working…",
         "bitti": "Done.",
         "hata": "Something went wrong. Details below.",
+        "gunluk_kopyala": "Copy log",
+        "gunluk_dosya": "Log saved:",
+        "kopyalandi": "Log copied to clipboard.",
         "canli": "You are in the live session: changes stay only after installing.",
         "imza": "A Mr. Anduv! production.",
     },
@@ -442,7 +448,12 @@ class Karsilama(Gtk.Window):
         self.gunluk_kaydirma.add(gunluk)
         self.gunluk_kutu = Gtk.Revealer()
         ic = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        ic.pack_start(self.durum, False, False, 0)
+        ust = Gtk.Box(spacing=8)
+        ust.pack_start(self.durum, True, True, 0)
+        kopya = Gtk.Button(label=self.m("gunluk_kopyala"), margin_end=24)
+        kopya.connect("clicked", lambda *_: self._gunluk_kopyala())
+        ust.pack_end(kopya, False, False, 0)
+        ic.pack_start(ust, False, False, 0)
         ic.pack_start(self.gunluk_kaydirma, False, False, 0)
         self.gunluk_kutu.add(ic)
         govde.pack_start(self.gunluk_kutu, False, False, 0)
@@ -800,8 +811,33 @@ class Karsilama(Gtk.Window):
         ctx.remove_class("durum-uyari")
         ctx.add_class("durum-iyi" if basarili else "durum-uyari")
         self.durum.set_text(self.m("bitti") if basarili else self.m("hata"))
+        yol = self._gunluk_kaydet()
+        if not basarili:
+            # Hata olursa sayfa yenilenmez: günlük ekranda kalır, dosyada da durur
+            if yol:
+                self._yaz("\n" + self.m("gunluk_dosya") + " " + yol + "\n")
+            return
         if bitince:
             GLib.timeout_add(1200, lambda: bitince(basarili) or False)
+
+    def _gunluk_metni(self):
+        b = self.gunluk_tampon
+        return b.get_text(b.get_start_iter(), b.get_end_iter(), False)
+
+    def _gunluk_kaydet(self):
+        try:
+            dizin = os.path.join(GLib.get_user_state_dir(), "mranduvos")
+            os.makedirs(dizin, exist_ok=True)
+            yol = os.path.join(dizin, "son-islem.log")
+            with open(yol, "w", encoding="utf-8") as f:
+                f.write(self._gunluk_metni())
+            return yol
+        except OSError:
+            return None
+
+    def _gunluk_kopyala(self):
+        Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD).set_text(self._gunluk_metni(), -1)
+        self.durum.set_text(self.m("kopyalandi"))
 
     def _kapanis(self, *_):
         Gtk.main_quit()
