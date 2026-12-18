@@ -37,6 +37,8 @@ METIN = {
         "uyg_baslik": "Uygulama Merkezi",
         "uyg_alt": "Seçilmiş, ücretsiz ve güvenilir uygulamalar. Kurulu olana tıkla açılsın; olmayana tıkla kurulsun.",
         "kur_tikla": "kurmak için tıkla",
+        "studyo_kur": "Stüdyo paketini kur",
+        "studyo_kur_alt": "Oyun ve uygulama geliştirmek için: Blender, Godot, Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, GitHub Desktop, Node.js ve Python araçları birlikte kurulur (10 GB'ı aşar; internet hızına göre 20-60 dk).",
         "ac_tikla": "kurulu · açmak için tıkla",
         "sekme_claude": "Claude",
         "sekme_oyun": "Oyunlar",
@@ -112,6 +114,8 @@ METIN = {
         "uyg_baslik": "App Center",
         "uyg_alt": "Hand-picked, free and trusted apps. Click an installed one to open it, or another to install it.",
         "kur_tikla": "click to install",
+        "studyo_kur": "Install the studio pack",
+        "studyo_kur_alt": "For making games and apps: installs Blender, Godot, Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, GitHub Desktop, Node.js and Python tools together (over 10 GB; 20-60 min depending on your connection).",
         "ac_tikla": "installed · click to open",
         "sekme_claude": "Claude",
         "sekme_oyun": "Games",
@@ -522,7 +526,9 @@ class Karsilama(Gtk.Window):
     def _kurulu_mu(self, u):
         if u["tur"] == "flatpak":
             return flatpak_var_mi(u["kimlik"])
-        if u["tur"] == "apt":
+        if u["tur"] == "menu":
+            return True
+        if u["tur"] in ("apt", "deb"):
             r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", u["kimlik"]], capture_output=True, text=True)
             return "install ok installed" in r.stdout
         if u["tur"] == "depo":
@@ -533,19 +539,22 @@ class Karsilama(Gtk.Window):
         return os.path.join(GLib.get_user_data_dir(), "applications", f"mranduvos-web-{u['kimlik']}.desktop")
 
     def _web_kur(self, u):
-        tarayici = "google-chrome" if var_mi("google-chrome") else ("chromium" if var_mi("chromium") else None)
-        komut = f"{tarayici} --app={u['url']}" if tarayici else f"firefox-esr --new-window {u['url']}"
+        komut = f"mranduvos-web-ac {u['url']}"
         yol = self._web_dosya(u)
         os.makedirs(os.path.dirname(yol), exist_ok=True)
         with open(yol, "w", encoding="utf-8") as f:
             f.write(f"[Desktop Entry]\nType=Application\nName={u['ad']}\nExec={komut}\nIcon=web-browser\n"
                     f"Categories=Network;\nComment={u.get(self.dil, '')}\n")
-        baslat(["sh", "-c", komut])
+        baslat(["mranduvos-web-ac", u["url"]])
         self._sekmeyi_yenile("uygulamalar")
 
     def _uygulama_tikla(self, u, kurulu):
         if u["tur"] == "web":
             return self._web_kur(u)
+        if u["tur"] == "menu":
+            return baslat(["gtk-launch", u["kimlik"]])
+        if kurulu and u.get("calistir") and var_mi(u["calistir"]):
+            return baslat([u["calistir"]])
         if kurulu:
             if u["tur"] == "flatpak":
                 return baslat(["flatpak", "run", u["kimlik"]])
@@ -554,8 +563,19 @@ class Karsilama(Gtk.Window):
         self.calistir(["pkexec", f"{ARACLAR}/uygulama-kur", u["kimlik"]],
                       lambda ok: self._sekmeyi_yenile("uygulamalar"))
 
+    STUDYO = ("org.blender.Blender", "org.godotengine.Godot", "org.kde.krita", "com.google.AndroidStudio")
+
     def sayfa_uygulamalar(self):
         kutu = self._sayfa(self.m("uyg_baslik"), self.m("uyg_alt"))
+        if not all(flatpak_var_mi(k) for k in self.STUDYO):
+            kur = Gtk.Button(label=self.m("studyo_kur"), halign=Gtk.Align.START)
+            kur.get_style_context().add_class("birincil")
+            kur.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/studyo-paketi"],
+                                                            lambda ok: self._sekmeyi_yenile("uygulamalar")))
+            kutu.pack_start(kur, False, False, 0)
+            not_ = Gtk.Label(label=self.m("studyo_kur_alt"), xalign=0, wrap=True)
+            not_.get_style_context().add_class("kart-alt")
+            kutu.pack_start(not_, False, False, 0)
         for kat in self._katalog():
             b = Gtk.Label(label=kat.get(self.dil, kat["tr"]), xalign=0, margin_top=10)
             b.get_style_context().add_class("kart-baslik")
