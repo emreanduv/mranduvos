@@ -21,4 +21,6 @@ bak "Depoda sır yok" "! grep -rIlE '(BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|ghp_[A-
 bak "Sevgi hitabı ve kalp yok" "! grep -rIlE 'sevgilim|♥|❤' --exclude-dir=.git --exclude=kural-denetimi.sh ."
 bak "İki masaüstü sürümü de var (XFCE + Cinnamon)" "[ -f masaustu/xfce.list.chroot ] && [ -f masaustu/cinnamon.list.chroot ]"
 bak "Önyükleyici paketleri ISO havuzunda (internetsiz kurulum)" "grep -q grub-pc config/hooks/live/0600-onyukleyici-havuzu.hook.chroot && grep -q grub-efi-amd64 config/hooks/live/0600-onyukleyici-havuzu.hook.chroot"
+bak "Kendini güncelleme zamanlayıcısı var" "[ -f paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-guncelle.timer ]"
+bak "Windows tuşu menüyü açıyor (XFCE)" "grep -q 'Super_L' paketler/mranduvos-tema/usr/lib/mranduvos/oturum-ilk-ayar"
 exit $hata

@@ -2,8 +2,9 @@ Package: mranduvos-karsilama
 Version: @SURUM@
 Architecture: all
 Maintainer: Mr. Anduv! <emreanduv@users.noreply.github.com>
-Depends: python3, python3-gi, gir1.2-gtk-3.0, pkexec | policykit-1, curl, gnupg, pciutils, mranduvos-tema
-Recommends: flatpak, timeshift
+Depends: python3, python3-gi, gir1.2-gtk-3.0, pkexec | policykit-1, curl, gnupg, pciutils, systemd-timesyncd, unattended-upgrades, mranduvos-tema
+Recommends: flatpak, timeshift, package-update-indicator
+Conflicts: mintupdate
 Section: admin
 Priority: optional
 Description: MrAnduvOS karşılama uygulaması ve ilk açılış servisi

@@ -92,6 +92,20 @@ jobs:
     needs: [surum, iso]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Kendini güncelleme dosyaları (kurulu sistemler bunları günde bir kez çeker)
+        env:
+          SURUM: ${{ needs.surum.outputs.surum }}
+        run: |
+          ./paketler/paketle.sh _paketler "$SURUM"
+          mkdir -p _cikti
+          cp _paketler/mranduvos-tema_*_all.deb _cikti/mranduvos-tema.deb
+          cp _paketler/mranduvos-karsilama_*_all.deb _cikti/mranduvos-karsilama.deb
+          echo "$SURUM" > _cikti/SURUM
+          cp belge/kur.sh _cikti/kur.sh
+          ( cd _cikti && sha256sum mranduvos-tema.deb mranduvos-karsilama.deb > SHA256SUMS )
+
       - uses: actions/download-artifact@v4
         with:
           pattern: iso-*

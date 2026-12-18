@@ -10,6 +10,12 @@ Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv
 - İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
 - Casper'da iyi oturursa Dell Precision de MrAnduvOS'a geçebilir. O zamana kadar Dell Windows'ta kalır; Dell'e dokunulmaz.
 
+## Kullanıcı dostu: kurduğu andan itibaren (Emre, 18 Aralık 2026)
+"Bu ISO'yu indirip kurduğum andan itibaren her şey çok user friendly olmalı ki insanlar için cazip olsun."
+- **Kullanıcıya komut yazdırılmaz.** Her düzeltme ve yeni varsayılan, kurulu sistemlere güncellemeyle kendiliğinden gider: `mranduvos-guncelle.timer` günde bir son Release'teki paketleri çeker; Debian güvenlik güncellemelerini `unattended-upgrades` yapar. Kullanıcı ayarı gerekiyorsa `oturum-ilk-ayar`'a yeni numaralı adım eklenir; eski kurulumlar da alır.
+- **Windows'tan gelen kişinin beklediği her şey hazır:** Windows tuşu menüyü açar, dokunmatik yüzeyde dokunarak tıklama, video/müzik kodekleri, Word/Excel belgeleriyle uyumlu yazı tipleri, internetten saat, Türkçe.
+- Gerçek bilgisayarda çıkan her sorun (Acer Extensa 5630, 18 Aralık 2026: önyükleyici, kilit, saat, Mint güncelleyici, Windows tuşu) ISO'da ve otomatik güncellemede düzeltilir; yalnız o bilgisayara özel çözüm yazılmaz.
+
 ## Evren kuralları bu sistemde nasıl uygulanır
 1. **Dil sorusu atlanmaz.** Kurulum programı ilk ekranda dil sorar; karşılama uygulaması da her ilk açılışta önce dili sorar (sistem dili önceden seçili gelir).
 2. **İmza.** Karşılama uygulamasının ana ekranında, kurulum programının slaytlarında ve "Bu sistem hakkında" sayfasında "Bir Mr. Anduv! yapımıdır." · 1923. Seslendirmede marka adı söylenmez.

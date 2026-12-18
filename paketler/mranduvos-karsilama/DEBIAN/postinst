@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+  systemctl enable mranduvos-guncelle.timer >/dev/null 2>&1 || \
+    ln -sf /lib/systemd/system/mranduvos-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-guncelle.timer
+  systemctl start mranduvos-guncelle.timer >/dev/null 2>&1 || true
   systemctl enable mranduvos-ilk-acilis.service >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-ilk-acilis.service /etc/systemd/system/multi-user.target.wants/mranduvos-ilk-acilis.service
 fi

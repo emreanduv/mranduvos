@@ -1,18 +1,36 @@
 #!/bin/sh
-# Her kullanıcının ilk XFCE oturumunda bir kez: tüm ekranlara Gece Ufku duvar kâğıdı.
-# (XFCE duvar kâğıdını ekran adına göre saklar; adlar bilgisayardan bilgisayara değişir.)
-IZ="${XDG_CONFIG_HOME:-$HOME/.config}/mranduvos/xfce-ilk-ayar"
-[ -e "$IZ" ] && exit 0
-RESIM=/usr/share/backgrounds/mranduvos/gece-ufku.png
+# Her XFCE oturumu açılışında çalışır; her ayar adımı kullanıcı başına yalnız BİR kez uygulanır.
+# Yeni bir varsayılan eklemek için sona yeni bir adım ekle (numarayı bir artır). Güncelleme
+# gelince eski kurulumlar da yeni adımları kendiliğinden alır; kullanıcı komut yazmaz.
+DIZIN="${XDG_CONFIG_HOME:-$HOME/.config}/mranduvos"
+IZ="$DIZIN/oturum-adim"
+mkdir -p "$DIZIN"
+YAPILAN=0
+[ -s "$IZ" ] && YAPILAN="$(cat "$IZ")"
+# Eski sürümün izi: duvar kâğıdı adımı zaten yapılmış
+[ "$YAPILAN" = 0 ] && [ -e "$DIZIN/xfce-ilk-ayar" ] && YAPILAN=1
+
+ayarla() { # kanal yol tür değer
+  xfconf-query -c "$1" -p "$2" -n -t "$3" -s "$4" 2>/dev/null || xfconf-query -c "$1" -p "$2" -s "$4"
+}
+
 sleep 2
-for ekran in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
-  for ws in 0 1 2 3; do
-    yol="/backdrop/screen0/monitor$ekran/workspace$ws"
-    xfconf-query -c xfce4-desktop -p "$yol/last-image" -n -t string -s "$RESIM" 2>/dev/null || \
-      xfconf-query -c xfce4-desktop -p "$yol/last-image" -s "$RESIM"
-    xfconf-query -c xfce4-desktop -p "$yol/image-style" -n -t int -s 5 2>/dev/null || \
-      xfconf-query -c xfce4-desktop -p "$yol/image-style" -s 5
+if [ "$YAPILAN" -lt 1 ]; then
+  # 1: tüm ekranlara Gece Ufku duvar kâğıdı (XFCE ekran adına göre saklar)
+  RESIM=/usr/share/backgrounds/mranduvos/gece-ufku.png
+  for ekran in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
+    for ws in 0 1 2 3; do
+      ayarla xfce4-desktop "/backdrop/screen0/monitor$ekran/workspace$ws/last-image" string "$RESIM"
+      ayarla xfce4-desktop "/backdrop/screen0/monitor$ekran/workspace$ws/image-style" int 5
+    done
   done
-done
-xfconf-query -c xfce4-desktop -p /desktop-icons/file-icons/show-filesystem -n -t bool -s false 2>/dev/null || true
-mkdir -p "$(dirname "$IZ")" && touch "$IZ"
+  ayarla xfce4-desktop /desktop-icons/file-icons/show-filesystem bool false
+  YAPILAN=1
+fi
+if [ "$YAPILAN" -lt 2 ]; then
+  # 2: Windows tuşu menüyü açar (Windows ve Linux Mint'teki gibi)
+  ayarla xfce4-keyboard-shortcuts "/commands/custom/Super_L" string "xfce4-popup-whiskermenu"
+  ayarla xfce4-keyboard-shortcuts "/commands/custom/Super_R" string "xfce4-popup-whiskermenu"
+  YAPILAN=2
+fi
+echo "$YAPILAN" > "$IZ"

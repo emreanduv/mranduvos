@@ -1,0 +1,9 @@
+[Unit]
+Description=MrAnduvOS kendi paketlerini günceller
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/mranduvos/kendini-guncelle
+Nice=10
