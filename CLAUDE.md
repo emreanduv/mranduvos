@@ -26,6 +26,13 @@ Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yaz�
 5. ✅ Windows kısayolları (XFCE, oturum adımı 3): Win+E, Win+D, Win+L, Win+R, Win+I, Win+oklar, Shift+Win+S, Print, Ctrl+Alt+Del, Ctrl+Shift+Esc, Ctrl+Alt+T, Alt+Tab önizlemeli. Cinnamon'un kendi varsayılanları benzer.
 6. ✅ Yazıcı ve telefon: cups-browsed + ipp-usb + gutenprint + HP sürücüleri ISO'da; telefon (KDE Connect) karşılamadan tek tıkla.
 
+## Yerli ve milli (Emre, 18 Aralık 2026: "her zaman her yerde tam destek")
+Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her köşesinde hissettirilir:
+- Önce Türkçe: kurulum, karşılama, menüler, Türkçe yazım denetimi (hunspell-tr), Türkçe Q klavye, İstanbul saati, Türk tarih biçimi.
+- Türkiye'nin dijital hizmetleri elinin altında: tarayıcı yer imlerinde e-Devlet, e-Nabız, MHRS, Mevzuat; Mr. Anduv! oyunları.
+- Gece Ufku görünümü, 1923 imzası, bayrak 2893 sayılı Kanun ölçüleriyle; yerli üretim açık kaynak (Mr. Anduv!) önce.
+- Gizlilik: tarayıcıda telemetri kapalı, varsayılan arama izleme yapmayan bir motor.
+
 ## Kullanıcı dostu: kurduğu andan itibaren (Emre, 18 Aralık 2026)
 "Bu ISO'yu indirip kurduğum andan itibaren her şey çok user friendly olmalı ki insanlar için cazip olsun."
 - **Kullanıcıya komut yazdırılmaz.** Her düzeltme ve yeni varsayılan, kurulu sistemlere güncellemeyle kendiliğinden gider: `mranduvos-guncelle.timer` günde bir son Release'teki paketleri çeker; Debian güvenlik güncellemelerini `unattended-upgrades` yapar. Kullanıcı ayarı gerekiyorsa `oturum-ilk-ayar`'a yeni numaralı adım eklenir; eski kurulumlar da alır.

@@ -25,6 +25,7 @@ calamares-settings-debian
 # Günlük uygulamalar
 firefox-esr
 firefox-esr-l10n-tr
+hunspell-tr
 libreoffice-writer
 libreoffice-calc
 libreoffice-impress
