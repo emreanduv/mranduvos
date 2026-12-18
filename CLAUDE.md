@@ -72,6 +72,13 @@ Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kata
 - **Yerli model:** TÜBİTAK BİLGEM'in BİLGE ailesi (11 Aralık 2026) açık ağırlıklıdır ama her kullanıcının Bilge Topluluk Lisansı'nı kendisi onaylaması gerekir ve 9B modeli sohbet modeli değil temel modeldir; bu yüzden kendiliğinden kurulmaz. Sohbet modeli çıkınca isteğe bağlı "yerel yapay zekâ" olarak değerlendirilir.
 - **Stüdyo paketi (tek tık, Uygulamalar sekmesinin başında):** Blender, Godot, Unity Hub (Flathub topluluk paketi), Krita, Inkscape, GIMP, LibreSprite, Tiled, Audacity, Kdenlive, Android Studio, GitHub Desktop; Node.js, npm, GitHub CLI, Git LFS, Python araçları, ffmpeg. 10 GB'ı aştığı için herkese kendiliğinden kurulmaz. Unreal (Epic hesabı) ve Xcode (yalnız Mac) dışarıda; iOS derlemeleri zaten GitHub Actions'ta.
 
+## Mr. Anduv! oyunları MrAnduvOS'ta tam ve ücretsiz (Emre, 19 Aralık 2026)
+"Mevcut ve gelecekteki tüm oyun ve uygulamalarımız yalnız MrAnduvOS'ta ücretsiz oynanabilmeli; diğer platform ve mağazalarda mevcut kurallarımız geçerli. Amaç işletim sistemimizi kullanmaya teşvik ve kullananlara hediye."
+- `oyunlar/oyunlar.json`: bütün oyun ve uygulamalar (anahtar, depo, web klasörü, gerekirse vite derlemesi, **sabit port**). Yeni ürün listenin sonuna yeni portla eklenir; port hiç değişmez (kayıtlar porta bağlıdır).
+- `.github/workflows/oyunlar.yml`: her gün her ürünün main'deki son web sürümünü alır, gerekeni derler, `oyunlar` Release'ine paketler (SHA256SUMS ile).
+- MrAnduvOS'ta: karşılama → Oyunlar → "Mr. Anduv! oyunları" (tek tek ya da Hepsini kur); `oyun-kur` indirir, denetler, /opt/mranduvos/oyunlar altına kurar, menüye ekler; `hep-guncel` her gün günceller. `mranduvos-oyun-sunucu` her ürünü yalnız 127.0.0.1'de kendi portunda sunar ve sayfaya `window.MRANDUVOS` işaretini ekler; `mranduvos-oyun <anahtar>` kendi penceresinde açar. İnternetsiz çalışır.
+- Tam Sürüm: ortak `tam-surum.js` satışı yalnız iOS/Android mağaza uygulamasında açar; MrAnduvOS'taki yerel sürümler tam açılır. Mağazalardaki fiyat ve 23 kuralı değişmez. Mağaza uygulamalarında ve mağaza metinlerinde MrAnduvOS'taki ücretsiz sürüm anılmaz (mağaza kuralları).
+
 ## Oyun katmanı (Emre'nin özel ricası, 18 Aralık 2026)
 "Bu işletim sistemimizde ben dahil kullanıcılar rahatlıkla hem eski oyunları hem yeni oyunları sorunsuz, zahmetsiz oynayabilsin."
 - **Tek tık "Oyun paketi"** (karşılama → Oyunlar): Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, ProtonUp-Qt; Windows .exe için Bottles ve Wine (.exe çift tıkla açılır); eski oyunlar için RetroArch, DOSBox Staging, ScummVM; GameMode, MangoHud, 32 bit sürücüler.

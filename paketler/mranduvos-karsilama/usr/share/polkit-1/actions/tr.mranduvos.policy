@@ -59,4 +59,12 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/studyo-paketi</annotate>
   </action>
+  <action id="tr.mranduvos.oyun-kur">
+    <description>Install Mr. Anduv! games</description>
+    <description xml:lang="tr">Mr. Anduv! oyunlarını kur</description>
+    <message>Installing games needs your password</message>
+    <message xml:lang="tr">Oyun kurmak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/oyun-kur</annotate>
+  </action>
 </policyconfig>

@@ -1,0 +1,225 @@
+{
+ "aciklama": "MrAnduvOS'a özel: Mr. Anduv! oyun ve uygulamaları bilgisayarda yerel ve internetsiz çalışır. Port bir kez verilir, hiç değişmez (kayıtlar porta bağlıdır). Yeni ürün listenin sonuna, yeni portla eklenir.",
+ "oyunlar": [
+  {
+   "anahtar": "kervan-yolu",
+   "ad": "Kervan Yolu",
+   "repo": "kervan-yolu",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19231,
+   "tr": "Tırla Anadolu'yu dolaş, yük taşı",
+   "en": "Haul cargo across Anatolia"
+  },
+  {
+   "anahtar": "malazgirt",
+   "ad": "Malazgirt Akıncıları",
+   "repo": "malazgirt-akincilari",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19232,
+   "tr": "Akıncılarla destanı yaşa",
+   "en": "Live the epic with the raiders"
+  },
+  {
+   "anahtar": "donen-sofra",
+   "ad": "Dönen Sofra",
+   "repo": "donen-sofra",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19233,
+   "tr": "Dönen bantta lezzet yetiştir",
+   "en": "Serve dishes on the turning belt"
+  },
+  {
+   "anahtar": "kaptan-mecit",
+   "ad": "Kaptan Mecit",
+   "repo": "kaptan-mecit",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19234,
+   "tr": "Futbol: dostluk maçı ve kariyer",
+   "en": "Football: friendly match and career"
+  },
+  {
+   "anahtar": "tamga-yolu",
+   "ad": "Tamga Yolu",
+   "repo": "emreanduv-tamga-yolu",
+   "dizin": "dist",
+   "yapi": "vite",
+   "tur": "oyun",
+   "port": 19235,
+   "tr": "Bitig tamgalarının peşinde macera",
+   "en": "Adventure after the ancient runes"
+  },
+  {
+   "anahtar": "kurt-yolu",
+   "ad": "Kurt Yolu",
+   "repo": "kurt-yolu",
+   "dizin": "dist",
+   "yapi": "vite",
+   "tur": "oyun",
+   "port": 19236,
+   "tr": "Bozbörü ile yola çık",
+   "en": "Hit the road with the grey wolf"
+  },
+  {
+   "anahtar": "yokus-yolu",
+   "ad": "Yokuş Yolu",
+   "repo": "yokus-yolu",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19237,
+   "tr": "Yokuşları aş, serbest sürüş",
+   "en": "Climb the hills, free ride"
+  },
+  {
+   "anahtar": "yel-kanadi",
+   "ad": "Yel Kanadı",
+   "repo": "yel-kanadi",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19238,
+   "tr": "Rüzgârla uç",
+   "en": "Fly with the wind"
+  },
+  {
+   "anahtar": "topcular",
+   "ad": "Topçular",
+   "repo": "topcular",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19239,
+   "tr": "Topçu ocağının nişancısı ol",
+   "en": "Be the gunner of the artillery corps"
+  },
+  {
+   "anahtar": "tulpar",
+   "ad": "Karagöz Hacivat",
+   "repo": "tulpar",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19240,
+   "tr": "Gölge oyunu ile gök yolu",
+   "en": "Shadow play sky road"
+  },
+  {
+   "anahtar": "legend-heads",
+   "ad": "Legend Heads",
+   "repo": "legend-heads",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19241,
+   "tr": "Kafa kafaya futbol",
+   "en": "Head-to-head football"
+  },
+  {
+   "anahtar": "hisar",
+   "ad": "Hisar: Kara Gece",
+   "repo": "hisar-kara-gece",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19242,
+   "tr": "Hisarı karanlık gecede savun",
+   "en": "Defend the fortress on a dark night"
+  },
+  {
+   "anahtar": "demir-kagni",
+   "ad": "Demir Kağnı",
+   "repo": "demir-kagni",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19243,
+   "tr": "Demir kağnıyla cepheye",
+   "en": "To the front with the iron cart"
+  },
+  {
+   "anahtar": "gokalp",
+   "ad": "Gökalp",
+   "repo": "emreanduv-gokalp",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19244,
+   "tr": "Göklerin kahramanı",
+   "en": "Hero of the skies"
+  },
+  {
+   "anahtar": "kirmizi-yali",
+   "ad": "Kırmızı Yalı",
+   "repo": "kirmizi-yali",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19245,
+   "tr": "Boğaz'daki yalının sırrı",
+   "en": "The secret of the Bosphorus mansion"
+  },
+  {
+   "anahtar": "ayaz",
+   "ad": "Ayaz",
+   "repo": "ayaz-noir",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19246,
+   "tr": "İstanbul gecesinde kara bir hikâye",
+   "en": "A noir tale of an Istanbul night"
+  },
+  {
+   "anahtar": "yasam-rehberi",
+   "ad": "Yaşam Rehberi",
+   "repo": "yasam-rehberi",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19247,
+   "tr": "Günlük yol, vakitler, meal ve sağlıklı yaşam",
+   "en": "Daily path, prayer times, meal and healthy living"
+  },
+  {
+   "anahtar": "nutuk-salonu",
+   "ad": "Nutuk Salonu",
+   "repo": "nutuk-akisi",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19248,
+   "tr": "Nutuk'u oku ve dinle",
+   "en": "Read and listen to the Nutuk"
+  },
+  {
+   "anahtar": "denge",
+   "ad": "Denge",
+   "repo": "denge",
+   "dizin": "www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19249,
+   "tr": "Günlük denge ve huzur",
+   "en": "Daily balance and calm"
+  },
+  {
+   "anahtar": "mevzuat-rehberi",
+   "ad": "Mevzuat Rehberi",
+   "repo": "universal-research-platform",
+   "dizin": "web",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19250,
+   "tr": "Sorunu yaz, ilgili kanun maddesi gelsin (45 kanun)",
+   "en": "Ask a question, get the law article (45 laws)"
+  }
+ ]
+}

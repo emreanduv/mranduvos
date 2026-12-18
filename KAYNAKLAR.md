@@ -26,3 +26,6 @@ ISO'ya gömülmez; kullanıcı tıklayınca resmi kaynağından kurulur. ONLYOFF
 
 ## Yapay zekâ yardımcıları ve Stüdyo paketi
 ISO'ya gömülmez. ChatGPT: OpenAI'ın resmî Linux paketi (persistent.oaistatic.com; OpenAI kullanım koşulları). Claude Desktop: Anthropic'in resmî deposu. Gemini, Copilot, Perplexity: yalnız web adreslerine kısayol (kendi koşulları; logoları gömülmez). Stüdyo paketi (Flathub/Debian): Blender (GPL-2.0+), Godot (MIT), Krita (GPL-3.0), Inkscape (GPL-2.0+), GIMP (GPL-3.0), LibreSprite (GPL-2.0), Tiled (GPL-2.0), Audacity (GPL-3.0), Kdenlive (GPL-3.0), Android Studio (Google koşulları), GitHub Desktop (MIT, topluluk paketi), Unity Hub (Unity koşulları, topluluk paketi), Node.js (MIT), GitHub CLI (MIT), Git LFS (MIT).
+
+## Mr. Anduv! oyunları
+Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kaynak listesi kendi deposunda ve oyun içinde Yardım → "Lisanslar ve kaynaklar"dadır.
