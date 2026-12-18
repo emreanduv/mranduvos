@@ -24,7 +24,6 @@ for d in "$PNG"/simge/*/; do
 done
 install -Dm644 "$PNG/simge/256/mranduvos.png" "$T/usr/share/pixmaps/mranduvos.png"
 # Kullanıcı resmi (giriş ve kilit ekranı): Debian logosu yerine mühür
-install -Dm644 "$PNG/simge/256/mranduvos.png" "$T/etc/skel/.face"
 install -Dm644 "$PNG/simge/256/mranduvos.png" "$T/usr/share/mranduvos/kullanici.png"
 echo "$SURUM" > "$T/usr/share/mranduvos/surum"
 

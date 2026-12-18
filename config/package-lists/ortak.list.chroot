@@ -55,5 +55,6 @@ polkitd
 pkexec
 locales
 systemd-timesyncd
+package-update-indicator
 keyboard-configuration
 console-setup

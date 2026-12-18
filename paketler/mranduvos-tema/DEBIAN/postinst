@@ -10,6 +10,8 @@ if [ "$1" = configure ]; then
   ayir $XFX/xsettings.xml /usr/share/mranduvos/xfce/xsettings.xml
   ayir $XFX/xfwm4.xml /usr/share/mranduvos/xfce/xfwm4.xml
   ayir /etc/xdg/xfce4/panel/default.xml /usr/share/mranduvos/xfce/panel-default.xml
+  # Kullanıcı resmi: Debian logosu (desktop-base) yerine mühür
+  ayir /etc/skel/.face /usr/share/mranduvos/kullanici.png
   glib-compile-schemas /usr/share/glib-2.0/schemas || true
   if command -v plymouth-set-default-theme >/dev/null; then
     plymouth-set-default-theme mranduvos || true
