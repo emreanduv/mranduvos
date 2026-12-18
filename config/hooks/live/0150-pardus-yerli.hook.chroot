@@ -4,7 +4,7 @@
 # paketleri alınmaz (MrAnduvOS kimliği korunur); Debian paketleri her zaman önde.
 set -e
 cat > /etc/apt/sources.list.d/pardus.list <<L
-deb [signed-by=/usr/share/keyrings/pardus-archive-keyring.gpg] http://depo.pardus.org.tr/pardus yirmibes main
+deb [signed-by=/usr/share/keyrings/pardus-archive-keyring.gpg] http://depo.pardus.org.tr/pardus yirmibes main non-free
 L
 cat > /etc/apt/preferences.d/pardus.pref <<P
 Package: *

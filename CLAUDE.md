@@ -32,7 +32,7 @@ Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her
 - Türkiye'nin dijital hizmetleri elinin altında: tarayıcı yer imlerinde e-Devlet, e-Nabız, MHRS, Mevzuat; Mr. Anduv! oyunları.
 - Gece Ufku görünümü, 1923 imzası, bayrak 2893 sayılı Kanun ölçüleriyle; yerli üretim açık kaynak (Mr. Anduv!) önce.
 - Gizlilik: tarayıcıda telemetri kapalı, varsayılan arama izleme yapmayan bir motor.
-- **Yerli uygulamalar hazır gelir** (Emre, 18 Aralık 2026): Pardus'un (TÜBİTAK ULAKBİM, Debian 13 "yirmibes") tek başına çalışan açık kaynak araçları ISO'da: USB'ye kalıp yazıcı, USB biçimlendirici, önyükleme onarımı, yazı tipi yöneticisi, kablosuz erişim noktası, iPhone bağlama, ebeveyn denetimi, ekrana çizim kalemi, .deb kurucu, Bilgisayarım. Pardus'un görünüm/masaüstü/kurulum paketleri alınmaz (pin -1).
+- **Yerli uygulamalar hazır gelir** (Emre, 18 Aralık 2026): Pardus'un (TÜBİTAK ULAKBİM, Debian 13 "yirmibes") tek başına çalışan açık kaynak araçları ISO'da: USB'ye kalıp yazıcı, USB biçimlendirici, önyükleme onarımı, yazı tipi yöneticisi, kablosuz erişim noktası, iPhone bağlama, ebeveyn denetimi, ekrana çizim kalemi, .deb kurucu, Bilgisayarım. Pardus'un görünüm/masaüstü/kurulum paketleri alınmaz (pin -1). Pardus deposu `main non-free` ile eklenir: ebeveyn denetiminin `smartdns-rs` bağımlılığı Pardus'ta `non-free` bölümündedir.
 
 ## Çok kullanılan uygulamalar (Emre, 18 Aralık 2026)
 "Google Chrome gibi popüler ve çok kullandığımız uygulamalar da otomatik yüklü gelsin."
@@ -64,7 +64,7 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 - Linux beta'da Computer Use yok; bu yüzden Claude'un bu makinede çalışması Claude Code (terminal ve masaüstü) ve dosya köprüsü üzerinden yürür.
 
 ## Uygulama Merkezi (Emre, 18 Aralık 2026)
-Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kataloğundan seçilmiş, ücretsiz ve güvenilir uygulamalar tek tıkla (Flathub ya da Debian) kurulur; kurulu olan tıklayınca açılır. Ofis (ONLYOFFICE, Microsoft 365 web), Adobe karşılıkları (GIMP, Krita, Inkscape, Scribus, Darktable, Kdenlive, Natron), ses/video, iletişim (WhatsApp/Instagram/Teams web pencereleri), geliştirici araçları ve hemen oynanan oyunlar (tavla, satranç, OpenTTD…). `uygulama-kur` yalnız katalogdaki kimlikleri kurar. Yeni uygulama önce açık kaynakta aranır, kataloğa eklenir, `KAYNAKLAR.md`'ye yazılır.
+Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kataloğundan seçilmiş, ücretsiz ve güvenilir uygulamalar tek tıkla (Flathub ya da Debian) kurulur; kurulu olan tıklayınca açılır. Ofis (ONLYOFFICE, Microsoft 365 web), Adobe karşılıkları (GIMP, Krita, Inkscape, Scribus, Darktable, Kdenlive, Natron), ses/video, iletişim (WhatsApp/Instagram/Teams web pencereleri), geliştirici araçları ve hemen oynanan oyunlar (tavla, satranç, OpenTTD…). `uygulama-kur` yalnız katalogdaki kimlikleri kurar. İlk grup Mr. Anduv! yapımlarıdır (Nutuk Salonu web); Yaşam Rehberi ve Mevzuat Rehberi web sürümleri yayımlanınca aynı gruba eklenir. Yeni uygulama önce açık kaynakta aranır, kataloğa eklenir, `KAYNAKLAR.md`'ye yazılır.
 
 ## Oyun katmanı (Emre'nin özel ricası, 18 Aralık 2026)
 "Bu işletim sistemimizde ben dahil kullanıcılar rahatlıkla hem eski oyunları hem yeni oyunları sorunsuz, zahmetsiz oynayabilsin."
