@@ -453,7 +453,7 @@ class Karsilama(Gtk.Window):
             kutu.pack_start(not_, False, False, 0)
         kartlar = [
             self._kart("system-software-update", self.m("guncelle"), self.m("guncelle_alt"),
-                       lambda: baslat(["mintupdate"] if var_mi("mintupdate") else ["pkexec", f"{ARACLAR}/guncelle"])),
+                       lambda: self.calistir(["pkexec", f"{ARACLAR}/guncelle"])),
             self._kart("system-software-install", self.m("yazilim"), self.m("yazilim_alt"),
                        lambda: baslat(["mintinstall"] if var_mi("mintinstall") else [ayarlar_programi()])),
             self._kart("video-display", self.m("surucu"), self.m("surucu_alt"),

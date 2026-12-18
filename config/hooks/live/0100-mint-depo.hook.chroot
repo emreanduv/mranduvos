@@ -11,7 +11,7 @@ Package: *
 Pin: origin packages.linuxmint.com
 Pin-Priority: 450
 
-Package: mint-artwork mint-backgrounds-* mint-meta-* mint-info-* lmde-*
+Package: mint-artwork mint-backgrounds-* mint-meta-* mint-info-* lmde-* mintupdate mintsources
 Pin: origin packages.linuxmint.com
 Pin-Priority: -1
 PREF
@@ -19,6 +19,7 @@ if ! apt-get update; then
   echo "LMDE deposuna ulaşılamadı; Debian paketleriyle devam"
   rm -f /etc/apt/sources.list.d/lmde.list; apt-get update; exit 0
 fi
-for p in mint-themes mint-y-icons mintupdate mintinstall mint-translations; do
+# mintupdate alınmaz: Mint depo ayarı arar, MrAnduvOS'ta "APT bozuk" der (Acer denemesi, 18 Aralık 2026)
+for p in mint-themes mint-y-icons mintinstall mint-translations; do
   apt-get install -y --no-install-recommends "$p" || echo "atlandı: $p"
 done

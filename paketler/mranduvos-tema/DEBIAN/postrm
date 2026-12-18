@@ -9,5 +9,6 @@ if [ "$1" = remove ] || [ "$1" = purge ]; then
   geri $XFX/xsettings.xml
   geri $XFX/xfwm4.xml
   geri /etc/xdg/xfce4/panel/default.xml
+  geri /etc/skel/.face
   glib-compile-schemas /usr/share/glib-2.0/schemas || true
 fi

@@ -1,0 +1,56 @@
+#!/bin/sh
+# Yalnız canlı USB oturumunda çalışır (live-config): kurulum sürerken ekran kilitlenmez,
+# bilgisayar uykuya geçmez. Kurulu sisteme etkisi yoktur.
+KULLANICI="${LIVE_USERNAME:-anduv}"
+EV="/home/$KULLANICI"
+
+# Uyku ve hazırda bekletme kapalı (yalnız bu oturum için, --runtime)
+systemctl mask --runtime sleep.target suspend.target hibernate.target hybrid-sleep.target >/dev/null 2>&1 || true
+
+# XFCE: ekran koruyucu, kilit ve güç yönetimi
+XF="$EV/.config/xfce4/xfconf/xfce-perchannel-xml"
+mkdir -p "$XF"
+cat > "$XF/xfce4-screensaver.xml" <<X
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-screensaver" version="1.0">
+  <property name="saver" type="empty">
+    <property name="enabled" type="bool" value="false"/>
+    <property name="idle-activation" type="empty"><property name="enabled" type="bool" value="false"/></property>
+  </property>
+  <property name="lock" type="empty"><property name="enabled" type="bool" value="false"/></property>
+</channel>
+X
+cat > "$XF/xfce4-power-manager.xml" <<X
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-power-manager" version="1.0">
+  <property name="xfce4-power-manager" type="empty">
+    <property name="dpms-enabled" type="bool" value="false"/>
+    <property name="blank-on-ac" type="int" value="0"/>
+    <property name="blank-on-battery" type="int" value="0"/>
+    <property name="inactivity-on-ac" type="uint" value="14"/>
+    <property name="inactivity-on-battery" type="uint" value="14"/>
+    <property name="lock-screen-suspend-hibernate" type="bool" value="false"/>
+    <property name="lid-action-on-ac" type="uint" value="0"/>
+    <property name="lid-action-on-battery" type="uint" value="0"/>
+  </property>
+</channel>
+X
+chown -R "$KULLANICI:$KULLANICI" "$EV/.config" 2>/dev/null || true
+
+# Cinnamon: kilit ve uyku kapalı (yalnız canlı oturumda derlenen ek varsayılanlar)
+cat > /usr/share/glib-2.0/schemas/99_mranduvos-canli.gschema.override <<X
+[org.cinnamon.desktop.screensaver]
+lock-enabled=false
+idle-activation-enabled=false
+
+[org.cinnamon.desktop.session]
+idle-delay=uint32 0
+
+[org.cinnamon.settings-daemon.plugins.power]
+sleep-inactive-ac-timeout=0
+sleep-inactive-battery-timeout=0
+sleep-display-ac=0
+sleep-display-battery=0
+lock-on-suspend=false
+X
+glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true

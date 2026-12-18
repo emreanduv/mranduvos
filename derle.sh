@@ -90,6 +90,8 @@ lb build 2>&1 | tee "$CIKTI/derleme-$MASAUSTU.log"
 ISO="$(ls -1 ./*.iso | head -n1)"
 HEDEF="$CIKTI/MrAnduvOS-$SURUM-$MASAUSTU-amd64.iso"
 mv "$ISO" "$HEDEF"
+echo "==> Önyükleyici havuzu (internetsiz kurulum)"
+grep -E "Önyükleyici havuzu:|onyukleyici$" "$CIKTI/derleme-$MASAUSTU.log" | tail -n 2 || true
 ( cd "$CIKTI" && sha256sum "$(basename "$HEDEF")" > "$(basename "$HEDEF").sha256" )
 ls -lh "$CIKTI"
 echo "ISO boyutu: $(( $(stat -c %s "$HEDEF") / 1048576 )) MB (sınır 2048 MB)"

@@ -23,6 +23,8 @@ for d in "$PNG"/simge/*/; do
   install -Dm644 "$d/mranduvos.png" "$T/usr/share/icons/hicolor/${b}x${b}/apps/mranduvos.png"
 done
 install -Dm644 "$PNG/simge/256/mranduvos.png" "$T/usr/share/pixmaps/mranduvos.png"
+# Kullanıcı resmi (giriş ve kilit ekranı): Debian logosu yerine mühür
+install -Dm644 "$PNG/simge/256/mranduvos.png" "$T/usr/share/mranduvos/kullanici.png"
 echo "$SURUM" > "$T/usr/share/mranduvos/surum"
 
 K="$GECICI/mranduvos-karsilama"

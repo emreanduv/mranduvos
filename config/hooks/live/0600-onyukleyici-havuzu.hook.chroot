@@ -1,0 +1,44 @@
+#!/bin/sh
+# Kurulum programı (Calamares) önyükleyiciyi hedef sisteme "apt-get install grub-pc"
+# (BIOS) ya da "grub-efi" (UEFI) ile kurar. İnternet yoksa bu adım düşer
+# ("calamares-bootloader-config 127"). grub-pc ile grub-efi-amd64 aynı anda kurulamadığı
+# için paketleri ve kurulu olmayan bağımlılıklarını sistemin içinde küçük, yerel bir
+# apt deposuna koyuyoruz; hedef sistem canlı sistemin kopyası olduğundan depo orada da var.
+set -e
+DEPO=/usr/share/mranduvos/onyukleyici
+ISTENEN="grub-pc grub-efi grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr os-prober cryptsetup cryptsetup-initramfs keyutils"
+mkdir -p "$DEPO"
+cd "$DEPO"
+apt-get update
+GEREKEN=""
+for p in $(apt-cache depends --recurse --no-recommends --no-suggests --no-conflicts \
+             --no-breaks --no-replaces --no-enhances $ISTENEN | grep -E '^[a-z0-9]' | sort -u); do
+  # yalnız gerçek (sanal olmayan) ve canlı sistemde kurulu olmayan paketler
+  apt-cache show "$p" >/dev/null 2>&1 || continue
+  dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q 'install ok installed' && continue
+  GEREKEN="$GEREKEN $p"
+done
+echo "Önyükleyici havuzu:$GEREKEN"
+# shellcheck disable=SC2086
+apt-get download $GEREKEN
+apt-ftparchive packages . > Packages
+gzip -kf Packages
+for p in grub-pc grub-efi-amd64 shim-signed; do
+  grep -qx "Package: $p" Packages || { echo "HATA: önyükleyici havuzunda $p yok"; exit 1; }
+done
+echo "deb [trusted=yes] file:$DEPO ./" > /etc/apt/sources.list.d/mranduvos-onyukleyici.list
+# İnternetsiz kurulum provası: yalnız bu yerel depo varken grub-pc (BIOS) ve
+# grub-efi (UEFI) bağımlılıklarıyla kurulabiliyor mu?
+YALNIZ=$(mktemp -d)
+cp /etc/apt/sources.list.d/mranduvos-onyukleyici.list "$YALNIZ/"
+APTYALNIZ="-o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts=$YALNIZ -o Dir::State::Lists=$YALNIZ/lists"
+mkdir -p "$YALNIZ/lists/partial"
+# shellcheck disable=SC2086
+apt-get $APTYALNIZ update
+for hedef in grub-pc grub-efi; do
+  # shellcheck disable=SC2086
+  apt-get $APTYALNIZ -s install "$hedef" > "$YALNIZ/prova.txt" || { cat "$YALNIZ/prova.txt"; echo "HATA: $hedef internetsiz kurulamıyor"; exit 1; }
+  echo "Prova tamam: $hedef internetsiz kurulabiliyor"
+done
+rm -rf "$YALNIZ"
+du -sh "$DEPO"
