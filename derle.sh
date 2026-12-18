@@ -6,6 +6,9 @@ set -euo pipefail
 
 KOK="$(cd "$(dirname "$0")" && pwd)"
 SURUM="${MRANDUVOS_SURUM:-$(date -u +%Y.%m.%d)}"
+# Masaüstü sürümü: xfce (varsayılan, eski bilgisayar dostu) ya da cinnamon
+MASAUSTU="${MRANDUVOS_MASAUSTU:-xfce}"
+[ -f "$KOK/masaustu/$MASAUSTU.list.chroot" ] || { echo "bilinmeyen masaüstü: $MASAUSTU"; exit 1; }
 CALISMA="${MRANDUVOS_CALISMA:-$KOK/_derleme}"
 CIKTI="${MRANDUVOS_CIKTI:-$KOK/_cikti}"
 
@@ -23,6 +26,7 @@ echo "==> Kendi paketlerimiz"
 
 rm -rf "$CALISMA"; mkdir -p "$CALISMA" "$CIKTI"
 cp -a "$KOK/config" "$CALISMA/config"
+cp "$KOK/masaustu/$MASAUSTU.list.chroot" "$CALISMA/config/package-lists/masaustu.list.chroot"
 mkdir -p "$CALISMA/config/packages.chroot"
 cp "$KOK"/_paketler/*.deb "$CALISMA/config/packages.chroot/"
 
@@ -51,7 +55,7 @@ rm -rf "$GECICI"
 test -s "$CALISMA/config/includes.chroot/usr/share/keyrings/linuxmint-keyring.gpg"
 
 cd "$CALISMA"
-echo "==> live-build ayarları (sürüm $SURUM)"
+echo "==> live-build ayarları (sürüm $SURUM, $MASAUSTU)"
 lb config \
   --distribution trixie \
   --archive-areas "main contrib non-free non-free-firmware" \
@@ -81,10 +85,10 @@ for d in isolinux syslinux_common syslinux; do
 done
 
 echo "==> ISO derleniyor (20-40 dk)"
-lb build 2>&1 | tee "$CIKTI/derleme.log"
+lb build 2>&1 | tee "$CIKTI/derleme-$MASAUSTU.log"
 
 ISO="$(ls -1 ./*.iso | head -n1)"
-HEDEF="$CIKTI/MrAnduvOS-$SURUM-amd64.iso"
+HEDEF="$CIKTI/MrAnduvOS-$SURUM-$MASAUSTU-amd64.iso"
 mv "$ISO" "$HEDEF"
 ( cd "$CIKTI" && sha256sum "$(basename "$HEDEF")" > "$(basename "$HEDEF").sha256" )
 ls -lh "$CIKTI"

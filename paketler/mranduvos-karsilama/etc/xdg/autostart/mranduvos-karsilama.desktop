@@ -6,5 +6,5 @@ Exec=env MRANDUVOS_OTOMATIK=1 mranduvos-karsilama
 Icon=mranduvos
 Terminal=false
 X-GNOME-Autostart-Delay=3
-OnlyShowIn=X-Cinnamon;GNOME;XFCE;
+OnlyShowIn=XFCE;X-Cinnamon;
 NoDisplay=true

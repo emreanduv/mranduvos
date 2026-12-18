@@ -1,0 +1,16 @@
+#!/bin/sh
+# Ekran kartı sürücüleri: NVIDIA varsa Debian'ın kendi (non-free) sürücüsü; Intel/AMD zaten çekirdekte.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+KART="$(lspci -nn | grep -Ei 'vga|3d|display' || true)"
+echo "$KART"
+if echo "$KART" | grep -qi nvidia; then
+  echo "NVIDIA kartı bulundu; Debian'ın NVIDIA sürücüsü kuruluyor (yeniden başlatma gerekir)."
+  apt-get update
+  apt-get install -y linux-headers-amd64 nvidia-driver firmware-nvidia-graphics
+  echo "Kuruldu. Bilgisayarı yeniden başlat."
+else
+  echo "Ek sürücü gerekmiyor: Intel ve AMD kartları sistemle birlikte çalışır."
+  apt-get update
+  apt-get install -y --only-upgrade firmware-misc-nonfree firmware-amd-graphics firmware-intel-graphics firmware-realtek firmware-iwlwifi || true
+fi

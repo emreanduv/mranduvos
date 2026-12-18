@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=MrAnduvOS ilk oturum ayarı
+Exec=/usr/lib/mranduvos/oturum-ilk-ayar
+OnlyShowIn=XFCE;
+NoDisplay=true

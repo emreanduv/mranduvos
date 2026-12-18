@@ -20,7 +20,8 @@ jobs:
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis} \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur} \
+            paketler/mranduvos-tema/usr/lib/mranduvos/oturum-ilk-ayar \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
         run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py tasarim/uret.py

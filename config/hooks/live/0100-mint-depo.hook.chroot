@@ -19,6 +19,6 @@ if ! apt-get update; then
   echo "LMDE deposuna ulaşılamadı; Debian paketleriyle devam"
   rm -f /etc/apt/sources.list.d/lmde.list; apt-get update; exit 0
 fi
-for p in mint-themes mint-y-icons mintupdate mintinstall mintdrivers mint-translations xed xreader xviewer; do
+for p in mint-themes mint-y-icons mintupdate mintinstall mint-translations; do
   apt-get install -y --no-install-recommends "$p" || echo "atlandı: $p"
 done

@@ -1,0 +1,12 @@
+button-icon=mranduvos
+button-single-row=false
+show-button-title=false
+show-button-icon=true
+launcher-show-name=true
+launcher-show-description=true
+position-search-alternate=true
+position-commands-alternate=false
+position-categories-alternate=true
+menu-width=560
+menu-height=520
+favorites=firefox-esr.desktop,thunar.desktop,claude-desktop.desktop,xfce4-terminal.desktop,mranduvos-karsilama.desktop,libreoffice-writer.desktop

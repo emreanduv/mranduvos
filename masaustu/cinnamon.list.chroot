@@ -1,0 +1,20 @@
+# Masaüstü (Cinnamon, LMDE ile aynı)
+cinnamon-core
+cinnamon-l10n
+lightdm
+slick-greeter
+network-manager-gnome
+blueman
+pipewire-audio
+xdg-user-dirs-gtk
+plymouth
+plymouth-themes
+# Cinnamon sürümünün günlük uygulamaları (Mint Cinnamon'daki gibi)
+nemo
+gnome-terminal
+gnome-text-editor
+gnome-calculator
+gnome-screenshot
+gnome-system-monitor
+eog
+evince

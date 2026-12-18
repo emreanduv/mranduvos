@@ -22,6 +22,7 @@ ARACLAR = os.environ.get("MRANDUVOS_ARACLAR", "/usr/lib/mranduvos")
 AYAR_DIZIN = os.path.join(GLib.get_user_config_dir(), "mranduvos")
 AYAR = os.path.join(AYAR_DIZIN, "karsilama.json")
 OYUNLAR_ADRESI = "https://emreanduv.github.io/"
+MASAUSTU_ADI = "Cinnamon" if shutil.which("cinnamon") else "XFCE"
 CANLI = os.path.isdir("/run/live/medium") or "boot=live" in open("/proc/cmdline").read()
 
 METIN = {
@@ -69,7 +70,7 @@ METIN = {
         "sistem_baslik": "Bu sistem hakkında",
         "surum": "Sürüm",
         "taban": "Taban",
-        "taban_deger": "Debian 13, LMDE çizgisi, Cinnamon",
+        "taban_deger": "Debian 13, LMDE çizgisi, " + MASAUSTU_ADI,
         "cekirdek": "Çekirdek",
         "acilis_goster": "Oturum açınca bu pencereyi göster",
         "dil_degistir": "Dili değiştir",
@@ -123,7 +124,7 @@ METIN = {
         "sistem_baslik": "About this system",
         "surum": "Version",
         "taban": "Base",
-        "taban_deger": "Debian 13, LMDE line, Cinnamon",
+        "taban_deger": "Debian 13, LMDE line, " + MASAUSTU_ADI,
         "cekirdek": "Kernel",
         "acilis_goster": "Show this window when I sign in",
         "dil_degistir": "Change language",
@@ -223,6 +224,10 @@ def surum():
         return open(os.path.join(PAYLASIM, "surum")).read().strip()
     except OSError:
         return "geliştirme"
+
+
+def ayarlar_programi():
+    return "xfce4-settings-manager" if var_mi("xfce4-settings-manager") else "cinnamon-settings"
 
 
 def baslat(komut):
@@ -450,12 +455,12 @@ class Karsilama(Gtk.Window):
             self._kart("system-software-update", self.m("guncelle"), self.m("guncelle_alt"),
                        lambda: baslat(["mintupdate"] if var_mi("mintupdate") else ["pkexec", f"{ARACLAR}/guncelle"])),
             self._kart("system-software-install", self.m("yazilim"), self.m("yazilim_alt"),
-                       lambda: baslat(["mintinstall"] if var_mi("mintinstall") else ["cinnamon-settings"])),
+                       lambda: baslat(["mintinstall"] if var_mi("mintinstall") else [ayarlar_programi()])),
             self._kart("video-display", self.m("surucu"), self.m("surucu_alt"),
-                       lambda: baslat(["mintdrivers"] if var_mi("mintdrivers") else ["cinnamon-settings", "info"])),
+                       lambda: self.calistir(["pkexec", f"{ARACLAR}/surucu-kur"])),
             self._kart("document-save", self.m("yedek"), self.m("yedek_alt"), lambda: baslat(["timeshift-launcher"])),
             self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
-                       lambda: baslat(["cinnamon-settings", "backgrounds"])),
+                       lambda: baslat(["xfdesktop-settings"] if var_mi("xfdesktop-settings") else ["cinnamon-settings", "backgrounds"])),
         ]
         kutu.pack_start(self._izgara(kartlar), False, False, 6)
         return kutu

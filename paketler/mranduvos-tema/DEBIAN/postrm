@@ -1,5 +1,13 @@
 #!/bin/sh
 set -e
+XFX=/etc/xdg/xfce4/xfconf/xfce-perchannel-xml
+geri() {
+  rm -f "$1"
+  dpkg-divert --package mranduvos-tema --rename --remove "$1" >/dev/null || true
+}
 if [ "$1" = remove ] || [ "$1" = purge ]; then
+  geri $XFX/xsettings.xml
+  geri $XFX/xfwm4.xml
+  geri /etc/xdg/xfce4/panel/default.xml
   glib-compile-schemas /usr/share/glib-2.0/schemas || true
 fi
