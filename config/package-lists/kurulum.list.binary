@@ -1,0 +1,14 @@
+# Kurulum programının (Calamares) önyükleyiciyi İNTERNETSİZ kurabilmesi için ISO'nun
+# içindeki paket havuzuna konan paketler. Calamares hedef sisteme
+# "deb file:/run/live/medium trixie main" ekleyip buradan kurar.
+# Bunlar olmadan eski BIOS'lu bilgisayarda "calamares-bootloader-config 127" hatası çıkar.
+grub-pc
+grub-efi-amd64
+grub-efi-amd64-signed
+grub-efi
+shim-signed
+efibootmgr
+os-prober
+cryptsetup
+cryptsetup-initramfs
+keyutils

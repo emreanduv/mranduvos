@@ -90,6 +90,18 @@ lb build 2>&1 | tee "$CIKTI/derleme-$MASAUSTU.log"
 ISO="$(ls -1 ./*.iso | head -n1)"
 HEDEF="$CIKTI/MrAnduvOS-$SURUM-$MASAUSTU-amd64.iso"
 mv "$ISO" "$HEDEF"
+echo "==> ISO içinde internetsiz kurulum havuzu var mı"
+HAVUZ_DIZIN="$(mktemp -d)"
+xorriso -osirrox on -indev "$HEDEF" -extract /dists/trixie/main/binary-amd64 "$HAVUZ_DIZIN/b" >/dev/null 2>&1 || true
+HAVUZ_PAKETLER="$( (zcat "$HAVUZ_DIZIN"/b/Packages.gz 2>/dev/null || cat "$HAVUZ_DIZIN"/b/Packages 2>/dev/null) || true)"
+rm -rf "$HAVUZ_DIZIN"
+xorriso -indev "$HEDEF" -ls /dists /pool 2>/dev/null | head -n 20 || true
+for p in grub-pc grub-efi-amd64 shim-signed; do
+  if ! echo "$HAVUZ_PAKETLER" | grep -qx "Package: $p"; then
+    echo "HATA: ISO havuzunda $p yok; kurulum programı önyükleyiciyi kuramaz."; exit 3
+  fi
+done
+echo "Havuz tamam: grub-pc, grub-efi-amd64, shim-signed"
 ( cd "$CIKTI" && sha256sum "$(basename "$HEDEF")" > "$(basename "$HEDEF").sha256" )
 ls -lh "$CIKTI"
 echo "ISO boyutu: $(( $(stat -c %s "$HEDEF") / 1048576 )) MB (sınır 2048 MB)"
