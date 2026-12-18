@@ -1,0 +1,11 @@
+[Unit]
+Description=MrAnduvOS güncellemesi: açılıştan 5 dk sonra ve günde bir
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1d
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

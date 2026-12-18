@@ -1,0 +1,25 @@
+#!/bin/sh
+# MrAnduvOS'un kendi paketlerini (görünüm, karşılama, düzeltmeler) GitHub'daki son
+# sürümden kendiliğinden günceller. Kullanıcıya iş düşmez; günde bir ve açılıştan
+# birkaç dakika sonra çalışır. Debian güvenlik güncellemelerini unattended-upgrades yapar.
+set -e
+ADRES="https://github.com/emreanduv/mranduvos/releases/latest/download"
+grep -qw 'boot=live' /proc/cmdline && exit 0
+GECICI="$(mktemp -d)"
+trap 'rm -rf "$GECICI"' EXIT
+YENI="$(curl -fsSL --max-time 30 "$ADRES/SURUM" | tr -d '[:space:]')" || { echo "Sürüm bilgisi alınamadı (internet yok olabilir)"; exit 0; }
+[ -n "$YENI" ] || exit 0
+SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo 0)"
+if ! dpkg --compare-versions "$YENI" gt "$SIMDIKI"; then
+  echo "MrAnduvOS güncel ($SIMDIKI)"; exit 0
+fi
+echo "MrAnduvOS $SIMDIKI → $YENI"
+cd "$GECICI"
+for f in SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb; do
+  curl -fsSLo "$f" --max-time 300 "$ADRES/$f"
+done
+sha256sum -c SHA256SUMS
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq || true
+apt-get install -y -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb
+echo "MrAnduvOS $YENI kuruldu."

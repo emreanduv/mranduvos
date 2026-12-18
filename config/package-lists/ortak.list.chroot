@@ -38,7 +38,17 @@ gparted
 cups
 system-config-printer
 flatpak
-# Yazı tipleri
+# Videolar ve müzik kutudan çıkar çıkmaz açılsın (Linux Mint'teki gibi)
+gstreamer1.0-libav
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+# Dokunmatik yüzey
+xserver-xorg-input-libinput
+# Yazı tipleri (Word/Excel belgeleri bozulmadan açılsın: Calibri, Cambria, Arial, Times ölçüsünde)
+fonts-crosextra-carlito
+fonts-crosextra-caladea
+fonts-liberation2
 fonts-inter
 fonts-jetbrains-mono
 fonts-noto-core
