@@ -525,6 +525,8 @@ class Karsilama(Gtk.Window):
         if u["tur"] == "apt":
             r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", u["kimlik"]], capture_output=True, text=True)
             return "install ok installed" in r.stdout
+        if u["tur"] == "depo":
+            return os.path.exists(f"/usr/share/applications/mranduvos-{u['kimlik']}.desktop")
         return os.path.exists(self._web_dosya(u))
 
     def _web_dosya(self, u):
@@ -547,7 +549,8 @@ class Karsilama(Gtk.Window):
         if kurulu:
             if u["tur"] == "flatpak":
                 return baslat(["flatpak", "run", u["kimlik"]])
-            return baslat(["gtk-launch", u["kimlik"]]) if var_mi("gtk-launch") else None
+            ad = f"mranduvos-{u['kimlik']}" if u["tur"] == "depo" else u["kimlik"]
+            return baslat(["gtk-launch", ad]) if var_mi("gtk-launch") else None
         self.calistir(["pkexec", f"{ARACLAR}/uygulama-kur", u["kimlik"]],
                       lambda ok: self._sekmeyi_yenile("uygulamalar"))
 
