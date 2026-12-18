@@ -27,4 +27,18 @@ for p in grub-pc grub-efi-amd64 shim-signed; do
   grep -qx "Package: $p" Packages || { echo "HATA: önyükleyici havuzunda $p yok"; exit 1; }
 done
 echo "deb [trusted=yes] file:$DEPO ./" > /etc/apt/sources.list.d/mranduvos-onyukleyici.list
+# İnternetsiz kurulum provası: yalnız bu yerel depo varken grub-pc (BIOS) ve
+# grub-efi (UEFI) bağımlılıklarıyla kurulabiliyor mu?
+YALNIZ=$(mktemp -d)
+cp /etc/apt/sources.list.d/mranduvos-onyukleyici.list "$YALNIZ/"
+APTYALNIZ="-o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts=$YALNIZ -o Dir::State::Lists=$YALNIZ/lists"
+mkdir -p "$YALNIZ/lists/partial"
+# shellcheck disable=SC2086
+apt-get $APTYALNIZ update
+for hedef in grub-pc grub-efi; do
+  # shellcheck disable=SC2086
+  apt-get $APTYALNIZ -s install "$hedef" > "$YALNIZ/prova.txt" || { cat "$YALNIZ/prova.txt"; echo "HATA: $hedef internetsiz kurulamıyor"; exit 1; }
+  echo "Prova tamam: $hedef internetsiz kurulabiliyor"
+done
+rm -rf "$YALNIZ"
 du -sh "$DEPO"
