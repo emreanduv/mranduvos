@@ -105,6 +105,7 @@ METIN = {
         "bitti": "Tamamlandı.",
         "hata": "Bir sorun çıktı. Ayrıntı aşağıda.",
         "gunluk_kopyala": "Günlüğü kopyala",
+        "sifre_yok": "Şifre penceresi kapatıldı ya da şifre tutmadı; hiçbir şey değişmedi. Tekrar deneyebilirsin.",
         "gunluk_dosya": "Günlük kaydedildi:",
         "kopyalandi": "Günlük panoya kopyalandı.",
         "canli": "Canlı oturumdasın: değişiklikler kurulumdan sonra kalıcı olur.",
@@ -189,6 +190,7 @@ METIN = {
         "bitti": "Done.",
         "hata": "Something went wrong. Details below.",
         "gunluk_kopyala": "Copy log",
+        "sifre_yok": "The password window was closed or the password did not match; nothing changed. You can try again.",
         "gunluk_dosya": "Log saved:",
         "kopyalandi": "Log copied to clipboard.",
         "canli": "You are in the live session: changes stay only after installing.",
@@ -307,6 +309,7 @@ class Karsilama(Gtk.Window):
         self.dil = self.ayar.get("dil") or sistem_dili()
         self.sekme = self.ayar.get("sekme", "basla")
         self.calisan = None
+        self.calisan_komut = None
 
         self._stil()
         self.ust = Gtk.HeaderBar(show_close_button=False)
@@ -781,6 +784,7 @@ class Karsilama(Gtk.Window):
             self.durum.set_text(self.m("hata"))
             return
         self.calisan = pid
+        self.calisan_komut = komut
         for fd in (out, err):
             kanal = GLib.IOChannel.unix_new(fd)
             kanal.set_flags(GLib.IOFlags.NONBLOCK)
@@ -806,7 +810,10 @@ class Karsilama(Gtk.Window):
     def _bitti(self, pid, durum, bitince):
         GLib.spawn_close_pid(pid)
         self.calisan = None
-        basarili = os.waitstatus_to_exitcode(durum) == 0 if durum >= 0 else False
+        kod = os.waitstatus_to_exitcode(durum) if durum >= 0 else -1
+        basarili = kod == 0
+        if kod in (126, 127) and self.calisan_komut and self.calisan_komut[0] == "pkexec":
+            self._yaz(self.m("sifre_yok") + "\n")  # şifre penceresi kapatıldı ya da şifre tutmadı
         ctx = self.durum.get_style_context()
         ctx.remove_class("durum-uyari")
         ctx.add_class("durum-iyi" if basarili else "durum-uyari")
