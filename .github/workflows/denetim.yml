@@ -24,7 +24,7 @@ jobs:
             paketler/mranduvos-tema/usr/lib/mranduvos/* \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
-        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py tasarim/uret.py
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur tasarim/uret.py
       - name: Masaüstü ve polkit dosyaları
         run: |
           desktop-file-validate paketler/mranduvos-karsilama/usr/share/applications/*.desktop paketler/mranduvos-karsilama/etc/xdg/autostart/*.desktop
@@ -42,6 +42,6 @@ jobs:
           m=runpy.run_path('/tmp/kx/usr/lib/mranduvos/karsilama.py', run_name='k'); w=m['Karsilama']()
           def s():
               w.ana_sayfa()
-              for ad in ('claude','oyun','sistem','basla'): w.sayfalar.set_visible_child_name(ad)
+              for ad in ('uygulamalar','claude','oyun','sistem','basla'): w.sayfalar.set_visible_child_name(ad)
               Gtk.main_quit()
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"

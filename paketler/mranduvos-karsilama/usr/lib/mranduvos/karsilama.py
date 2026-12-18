@@ -33,6 +33,11 @@ METIN = {
         "ana": "Ana sayfa",
         "kapat": "Kapat",
         "sekme_basla": "Başla",
+        "sekme_uygulama": "Uygulamalar",
+        "uyg_baslik": "Uygulama Merkezi",
+        "uyg_alt": "Seçilmiş, ücretsiz ve güvenilir uygulamalar. Kurulu olana tıkla açılsın; olmayana tıkla kurulsun.",
+        "kur_tikla": "kurmak için tıkla",
+        "ac_tikla": "kurulu · açmak için tıkla",
         "sekme_claude": "Claude",
         "sekme_oyun": "Oyunlar",
         "sekme_sistem": "Sistem",
@@ -103,6 +108,11 @@ METIN = {
         "ana": "Home",
         "kapat": "Close",
         "sekme_basla": "Start",
+        "sekme_uygulama": "Apps",
+        "uyg_baslik": "App Center",
+        "uyg_alt": "Hand-picked, free and trusted apps. Click an installed one to open it, or another to install it.",
+        "kur_tikla": "click to install",
+        "ac_tikla": "installed · click to open",
         "sekme_claude": "Claude",
         "sekme_oyun": "Games",
         "sekme_sistem": "System",
@@ -401,6 +411,7 @@ class Karsilama(Gtk.Window):
 
         for ad_, baslik, yapici in (
             ("basla", "sekme_basla", self.sayfa_basla),
+            ("uygulamalar", "sekme_uygulama", self.sayfa_uygulamalar),
             ("claude", "sekme_claude", self.sayfa_claude),
             ("oyun", "sekme_oyun", self.sayfa_oyun),
             ("sistem", "sekme_sistem", self.sayfa_sistem),
@@ -499,6 +510,60 @@ class Karsilama(Gtk.Window):
                        lambda: baslat(["xfdesktop-settings"] if var_mi("xfdesktop-settings") else ["cinnamon-settings", "backgrounds"])),
         ]
         kutu.pack_start(self._izgara(kartlar), False, False, 6)
+        return kutu
+
+    def _katalog(self):
+        try:
+            with open(os.path.join(PAYLASIM, "uygulamalar.json"), encoding="utf-8") as f:
+                return json.load(f)["kategoriler"]
+        except (OSError, ValueError, KeyError):
+            return []
+
+    def _kurulu_mu(self, u):
+        if u["tur"] == "flatpak":
+            return flatpak_var_mi(u["kimlik"])
+        if u["tur"] == "apt":
+            r = subprocess.run(["dpkg-query", "-W", "-f=${Status}", u["kimlik"]], capture_output=True, text=True)
+            return "install ok installed" in r.stdout
+        return os.path.exists(self._web_dosya(u))
+
+    def _web_dosya(self, u):
+        return os.path.join(GLib.get_user_data_dir(), "applications", f"mranduvos-web-{u['kimlik']}.desktop")
+
+    def _web_kur(self, u):
+        tarayici = "google-chrome" if var_mi("google-chrome") else ("chromium" if var_mi("chromium") else None)
+        komut = f"{tarayici} --app={u['url']}" if tarayici else f"firefox-esr --new-window {u['url']}"
+        yol = self._web_dosya(u)
+        os.makedirs(os.path.dirname(yol), exist_ok=True)
+        with open(yol, "w", encoding="utf-8") as f:
+            f.write(f"[Desktop Entry]\nType=Application\nName={u['ad']}\nExec={komut}\nIcon=web-browser\n"
+                    f"Categories=Network;\nComment={u.get(self.dil, '')}\n")
+        baslat(["sh", "-c", komut])
+        self._sekmeyi_yenile("uygulamalar")
+
+    def _uygulama_tikla(self, u, kurulu):
+        if u["tur"] == "web":
+            return self._web_kur(u)
+        if kurulu:
+            if u["tur"] == "flatpak":
+                return baslat(["flatpak", "run", u["kimlik"]])
+            return baslat(["gtk-launch", u["kimlik"]]) if var_mi("gtk-launch") else None
+        self.calistir(["pkexec", f"{ARACLAR}/uygulama-kur", u["kimlik"]],
+                      lambda ok: self._sekmeyi_yenile("uygulamalar"))
+
+    def sayfa_uygulamalar(self):
+        kutu = self._sayfa(self.m("uyg_baslik"), self.m("uyg_alt"))
+        for kat in self._katalog():
+            b = Gtk.Label(label=kat.get(self.dil, kat["tr"]), xalign=0, margin_top=10)
+            b.get_style_context().add_class("kart-baslik")
+            kutu.pack_start(b, False, False, 0)
+            kartlar = []
+            for u in kat["uygulamalar"]:
+                kurulu = self._kurulu_mu(u)
+                alt = u.get(self.dil, u["tr"]) + "  ·  " + (self.m("ac_tikla") if kurulu else self.m("kur_tikla"))
+                simge = "web-browser" if u["tur"] == "web" else ("emblem-ok-symbolic" if kurulu else "system-software-install")
+                kartlar.append(self._kart(simge, u["ad"], alt, lambda u=u, k=kurulu: self._uygulama_tikla(u, k)))
+            kutu.pack_start(self._izgara(kartlar), False, False, 0)
         return kutu
 
     def _durum_satiri(self, iyi, iyi_metin, kotu_metin):

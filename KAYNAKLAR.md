@@ -20,3 +20,6 @@
 | Bottles, ProtonUp-Qt, RetroArch, DOSBox Staging, ScummVM | Flathub | GPL-3.0 / GPL-2.0+ | oyun paketi (eski ve Windows oyunları) |
 | Catfish, redshift, Timeshift, KDE Connect | Debian | GPL-2.0+ / GPL-3.0 | hızlı dosya arama, gece ışığı, otomatik yedek, telefon |
 | Yazıcı: cups-browsed, ipp-usb, gutenprint, hpcups | Debian | GPL-2.0+ / Apache-2.0 | yazıcılar kendiliğinden |
+
+## Uygulama Merkezi kataloğu
+ISO'ya gömülmez; kullanıcı tıklayınca resmi kaynağından kurulur. ONLYOFFICE (AGPL-3.0), GIMP (GPL-3.0), Krita (GPL-3.0), Inkscape (GPL-2.0+), Scribus (GPL-2.0+), Darktable (GPL-3.0), Blender (GPL-2.0+), Kdenlive (GPL-3.0), Shotcut (GPL-3.0), Natron (GPL-2.0), Audacity (GPL-3.0), Ardour (GPL-2.0), HandBrake (GPL-2.0), Xournal++ (GPL-2.0), PDF Arranger (GPL-3.0), Thunderbird (MPL-2.0), Calibre (GPL-3.0), RustDesk (AGPL-3.0), Transmission (GPL), VSCodium (MIT), Godot (MIT), FreeCAD (LGPL-2.0+), Joplin (AGPL-3.0), KeePassXC (GPL-3.0), GNU Backgammon (GPL-3.0), GNOME Chess/Mahjongg, Aisleriot, Stockfish (GPL-3.0), SuperTuxKart (GPL-3.0), OpenTTD (GPL-2.0), 0 A.D. (GPL-2.0, sanat CC BY-SA), Battle for Wesnoth (GPL-2.0), Luanti (LGPL-2.1). Microsoft 365, WhatsApp, Instagram, YouTube, Teams yalnız web adresine kısayoldur.
