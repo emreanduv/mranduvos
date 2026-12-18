@@ -9,6 +9,25 @@ import sys
 KATALOG = "/usr/share/mranduvos/uygulamalar.json"
 
 
+def depo_kur(uyg):
+    """Mr. Anduv! açık kaynak uygulaması: /opt altına çekilir, menüye kısayol konur.
+    Yeniden çalıştırılırsa son sürüme günceller."""
+    hedef = f"/opt/mranduvos/{uyg['kimlik']}"
+    if os.path.isdir(os.path.join(hedef, ".git")):
+        r = subprocess.run(["git", "-C", hedef, "pull", "--ff-only", "-q"])
+    else:
+        os.makedirs(os.path.dirname(hedef), exist_ok=True)
+        r = subprocess.run(["git", "clone", "-q", "--depth", "1", uyg["depo"], hedef])
+    if r.returncode != 0:
+        return r
+    with open(f"/usr/share/applications/mranduvos-{uyg['kimlik']}.desktop", "w", encoding="utf-8") as f:
+        f.write("[Desktop Entry]\nType=Application\n"
+                f"Name={uyg['ad']}\nComment={uyg['tr']}\nComment[en]={uyg['en']}\n"
+                f"Exec=python3 {hedef}/{uyg['calistir']}\nTerminal=true\n"
+                "Icon=accessories-dictionary\nCategories=Office;\n")
+    return r
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("Kullanım: uygulama-kur <kimlik>")
@@ -16,7 +35,7 @@ def main():
     with open(KATALOG, encoding="utf-8") as f:
         katalog = json.load(f)
     uyg = next((u for k in katalog["kategoriler"] for u in k["uygulamalar"] if u["kimlik"] == istenen), None)
-    if not uyg or uyg["tur"] not in ("flatpak", "apt"):
+    if not uyg or uyg["tur"] not in ("flatpak", "apt", "depo"):
         sys.exit(f"Katalogda yok: {istenen}")
     ortam = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
     print(f"==> {uyg['ad']} kuruluyor", flush=True)
@@ -24,6 +43,8 @@ def main():
         subprocess.run(["flatpak", "remote-add", "--if-not-exists", "--system", "flathub",
                         "https://dl.flathub.org/repo/flathub.flatpakrepo"], check=False)
         r = subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", "flathub", uyg["kimlik"]])
+    elif uyg["tur"] == "depo":
+        r = depo_kur(uyg)
     else:
         subprocess.run(["apt-get", "update"], env=ortam, check=False)
         paketler = [uyg["kimlik"]] + ([uyg["ek"]] if uyg.get("ek") else [])

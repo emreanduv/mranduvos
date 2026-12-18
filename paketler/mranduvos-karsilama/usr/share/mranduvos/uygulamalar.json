@@ -12,6 +12,23 @@
           "url": "https://emreanduv.github.io/nutuk-salonu/",
           "tr": "Nutuk'u oku ve dinle",
           "en": "Read and listen to the Nutuk"
+        },
+        {
+          "ad": "Yaşam Rehberi",
+          "tur": "web",
+          "kimlik": "yasam-rehberi",
+          "url": "https://emreanduv.github.io/yasam-rehberi/onizleme/",
+          "tr": "Günlük yol, vakitler, meal ve sağlıklı yaşam",
+          "en": "Daily path, prayer times, meal and healthy living"
+        },
+        {
+          "ad": "Mevzuat Rehberi",
+          "tur": "depo",
+          "kimlik": "mevzuat-rehberi",
+          "depo": "https://github.com/emreanduv/universal-research-platform",
+          "calistir": "app/mevzuat_rehberi.py",
+          "tr": "Sorunu yaz, ilgili kanun maddesi gelsin (internetsiz)",
+          "en": "Ask a question, get the law article (offline)"
         }
       ]
     },
