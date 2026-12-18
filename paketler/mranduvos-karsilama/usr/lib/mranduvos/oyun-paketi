@@ -1,12 +1,32 @@
 #!/bin/sh
-# Oyun paketi: Steam (Proton), Lutris, Heroic Flathub'dan; Wine, GameMode, MangoHud Debian'dan.
+# Oyun paketi: yeni ve eski oyunlar tek tıkla.
+#  Yeni oyunlar : Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, ProtonUp-Qt (Proton-GE)
+#  Windows .exe : Bottles ve Wine (çift tıklayınca açılır)
+#  Eski oyunlar : RetroArch (eski konsollar), DOSBox Staging (DOS), ScummVM (klasik macera)
+#  Performans   : GameMode, MangoHud, 32 bit Vulkan/OpenGL sürücüleri; oyun kolları sistemle hazır
 # Steam'in kullanıcı sözleşmesi Steam ilk açıldığında kullanıcıya gösterilir.
 set -e
 export DEBIAN_FRONTEND=noninteractive
+echo "==> 32 bit destek ve sürücüler"
 dpkg --add-architecture i386
 apt-get update
 apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386 \
-  wine wine32:i386 wine64 winetricks gamemode mangohud
+  libglx-mesa0:i386 wine wine32:i386 wine64 winetricks gamemode mangohud
+echo "==> Flathub uygulamaları (biraz sürebilir)"
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install -y --noninteractive flathub com.valvesoftware.Steam net.lutris.Lutris com.heroicgameslauncher.hgl
+for uyg in com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris \
+           com.usebottles.bottles net.davidotek.pupgui2 \
+           org.libretro.RetroArch io.github.dosbox-staging org.scummvm.ScummVM; do
+  echo "--> $uyg"
+  flatpak install -y --noninteractive flathub "$uyg" || echo "atlandı: $uyg"
+done
+# Flatpak oyunları MangoHud ve GameMode'u görebilsin
+flatpak install -y --noninteractive flathub org.freedesktop.Platform.VulkanLayer.MangoHud//24.08 2>/dev/null || true
+echo "==> .exe dosyaları çift tıklayınca Wine ile açılsın"
+for t in application/x-ms-dos-executable application/x-msdownload application/vnd.microsoft.portable-executable application/x-msi; do
+  grep -q "^$t=" /etc/xdg/mimeapps.list 2>/dev/null || \
+    printf '%s=wine.desktop\n' "$t" >> /etc/xdg/mimeapps.list
+done
+grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list || \
+  sed -i '1i [Default Applications]' /etc/xdg/mimeapps.list
 echo "Oyun paketi kuruldu."

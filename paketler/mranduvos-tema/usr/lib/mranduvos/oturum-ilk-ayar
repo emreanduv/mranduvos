@@ -33,4 +33,37 @@ if [ "$YAPILAN" -lt 2 ]; then
   ayarla xfce4-keyboard-shortcuts "/commands/custom/Super_R" string "xfce4-popup-whiskermenu"
   YAPILAN=2
 fi
+if [ "$YAPILAN" -lt 3 ]; then
+  # 3: Windows kısayolları ve hızlı arama
+  K=xfce4-keyboard-shortcuts
+  ayarla $K "/commands/custom/<Super>space" string "xfce4-popup-whiskermenu"
+  ayarla $K "/commands/custom/<Super>e" string "thunar"
+  ayarla $K "/commands/custom/<Super>l" string "xflock4"
+  ayarla $K "/commands/custom/<Super>r" string "xfce4-appfinder --collapsed"
+  ayarla $K "/commands/custom/<Super>i" string "xfce4-settings-manager"
+  ayarla $K "/commands/custom/<Super>f" string "catfish"
+  ayarla $K "/commands/custom/<Shift><Super>s" string "xfce4-screenshooter -r -c"
+  ayarla $K "/commands/custom/Print" string "xfce4-screenshooter -f"
+  ayarla $K "/commands/custom/<Primary><Alt>Delete" string "xfce4-taskmanager"
+  ayarla $K "/commands/custom/<Primary><Shift>Escape" string "xfce4-taskmanager"
+  ayarla $K "/commands/custom/<Primary><Alt>t" string "xfce4-terminal"
+  ayarla $K "/xfwm4/custom/<Super>d" string "show_desktop_key"
+  ayarla $K "/xfwm4/custom/<Super>Left" string "tile_left_key"
+  ayarla $K "/xfwm4/custom/<Super>Right" string "tile_right_key"
+  ayarla $K "/xfwm4/custom/<Super>Up" string "maximize_window_key"
+  ayarla $K "/xfwm4/custom/<Super>Down" string "hide_window_key"
+  ayarla xfwm4 /general/cycle_preview bool true
+  ayarla xfwm4 /general/tile_on_move bool true
+  YAPILAN=3
+fi
+if [ "$YAPILAN" -lt 4 ]; then
+  # 4: gece ışığı (saat dilimine göre konum; internet ya da konum izni gerekmez)
+  /usr/lib/mranduvos/gece-isigi-ayar || true
+  YAPILAN=4
+fi
+if [ "$YAPILAN" -lt 5 ]; then
+  # 5: Thunar'da dosya seçiliyken Boşluk = Hızlı Bak (macOS Quick Look gibi)
+  /usr/lib/mranduvos/hizli-bak-ayar || true
+  YAPILAN=5
+fi
 echo "$YAPILAN" > "$IZ"

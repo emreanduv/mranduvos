@@ -1,0 +1,38 @@
+#!/bin/sh
+# Gece ışığı (XFCE): akşam ekran rengi kendiliğinden ısınır. Konum, sistemin saat
+# diliminden (zone.tab) alınır; internet ya da konum izni gerekmez.
+command -v redshift-gtk >/dev/null || exit 0
+TZ_ADI="$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo Europe/Istanbul)"
+SATIR="$(awk -v t="$TZ_ADI" '$3==t {print $2; exit}' /usr/share/zoneinfo/zone.tab)"
+[ -n "$SATIR" ] || SATIR="+4101+02858"   # İstanbul
+# zone.tab biçimi: ±DDMM±DDDMM ya da ±DDMMSS±DDDMMSS
+KONUM="$(echo "$SATIR" | python3 -c '
+import re,sys
+s=sys.stdin.read().strip()
+m=re.match(r"([+-])(\d{2})(\d{2})(\d{2})?([+-])(\d{3})(\d{2})(\d{2})?$",s)
+def c(sg,d,mi,se): v=int(d)+int(mi)/60+(int(se) if se else 0)/3600; return -v if sg=="-" else v
+print("%.2f:%.2f" % (c(*m.group(1,2,3,4)), c(*m.group(5,6,7,8))))')"
+ENLEM="${KONUM%%:*}"; BOYLAM="${KONUM##*:}"
+mkdir -p "$HOME/.config/autostart"
+cat > "$HOME/.config/redshift.conf" <<C
+[redshift]
+temp-day=6500
+temp-night=4200
+fade=1
+location-provider=manual
+adjustment-method=randr
+
+[manual]
+lat=$ENLEM
+lon=$BOYLAM
+C
+cat > "$HOME/.config/autostart/redshift-gtk.desktop" <<C
+[Desktop Entry]
+Type=Application
+Name=Gece ışığı
+Exec=redshift-gtk
+Icon=redshift-status-on
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+C
+pgrep -x redshift-gtk >/dev/null || (redshift-gtk >/dev/null 2>&1 &)

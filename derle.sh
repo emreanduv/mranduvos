@@ -41,6 +41,20 @@ if [ "$PARMAK" != "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE" ]; then
   echo "Anthropic anahtarının parmak izi tutmadı: $PARMAK"; exit 1
 fi
 
+echo "==> Google Chrome depo anahtarı (uygulama ilk açılışta resmi depodan kurulur)"
+curl -fsSLo "$ANAHTAR_DIZIN/google-chrome.asc" https://dl.google.com/linux/linux_signing_key.pub
+gpg --show-keys --with-colons "$ANAHTAR_DIZIN/google-chrome.asc" | grep -q 'EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796' || {
+  echo "Google anahtarının parmak izi tutmadı"; exit 1; }
+
+echo "==> Pardus (yerli) depo anahtarı"
+PHAVUZ="http://depo.pardus.org.tr/pardus/pool/main/p/pardus-archive-keyring/"
+PDEB="$(curl -fsSL "$PHAVUZ" | grep -o 'pardus-archive-keyring_[^"]*_all\.deb' | sort -uV | tail -n1)"
+PGECICI="$(mktemp -d)"
+curl -fsSLo "$PGECICI/k.deb" "$PHAVUZ$PDEB"
+dpkg-deb -x "$PGECICI/k.deb" "$PGECICI/x"
+cp "$PGECICI/x/usr/share/keyrings/pardus-archive-keyring.gpg" "$ANAHTAR_DIZIN/pardus-archive-keyring.gpg"
+rm -rf "$PGECICI"
+
 echo "==> Linux Mint (LMDE) depo anahtarı"
 # linuxmint-keyring paketini havuzdan alır, içindeki anahtarı chroot'a koyar.
 HAVUZ="http://packages.linuxmint.com/pool/main/l/linuxmint-keyring/"

@@ -19,12 +19,24 @@ Her yeni özellik bu üç ölçüyle tartılır:
 Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yazılmaz).
 
 ### Yol haritası (Claude yürütür, önem sırasıyla)
-1. Hızlı arama: Windows+Boşluk ile uygulama/dosya arama (macOS Spotlight gibi).
-2. Dosyaya göz atma: dosya seçiliyken Boşluk ile önizleme (macOS Quick Look gibi).
-3. Otomatik yedek: Timeshift ilk kurulumda kendiliğinden günlük anlık görüntü (Time Machine gibi).
-4. Gece ışığı: akşam ekran rengi kendiliğinden ısınır.
-5. Windows kısayolları: Win+E dosyalar, Win+D masaüstü, Win+L kilit, Alt+Tab önizlemeli, Ekran Görüntüsü tuşu, Win+ok tuşlarıyla pencere yaslama.
-6. Yazıcı ve telefon: yazıcılar kendiliğinden bulunur; telefonla dosya/bildirim paylaşımı (KDE Connect uyumlu).
+1. ✅ Hızlı arama: Windows+Boşluk ile uygulama arama, Windows+F ile dosya arama (Catfish) (macOS Spotlight gibi).
+2. ✅ Dosyaya göz atma: XFCE'de dosya seçiliyken Boşluk = Hızlı Bak (`mranduvos-hizli-bak`); Cinnamon'da sağ tık → Hızlı Bak.
+3. ✅ Otomatik yedek: `mranduvos-yedek.timer` Timeshift'i ilk açılışta ayarlar (sistem dosyaları; günlük 5, haftalık 2, açılış 3; /home hariç; 20 GB boş yer şartı).
+4. ✅ Gece ışığı: XFCE'de redshift (konum saat diliminden, internetsiz), Cinnamon'da kendi gece ışığı.
+5. ✅ Windows kısayolları (XFCE, oturum adımı 3): Win+E, Win+D, Win+L, Win+R, Win+I, Win+oklar, Shift+Win+S, Print, Ctrl+Alt+Del, Ctrl+Shift+Esc, Ctrl+Alt+T, Alt+Tab önizlemeli. Cinnamon'un kendi varsayılanları benzer.
+6. ✅ Yazıcı ve telefon: cups-browsed + ipp-usb + gutenprint + HP sürücüleri ISO'da; telefon (KDE Connect) karşılamadan tek tıkla.
+
+## Yerli ve milli (Emre, 18 Aralık 2026: "her zaman her yerde tam destek")
+Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her köşesinde hissettirilir:
+- Önce Türkçe: kurulum, karşılama, menüler, Türkçe yazım denetimi (hunspell-tr), Türkçe Q klavye, İstanbul saati, Türk tarih biçimi.
+- Türkiye'nin dijital hizmetleri elinin altında: tarayıcı yer imlerinde e-Devlet, e-Nabız, MHRS, Mevzuat; Mr. Anduv! oyunları.
+- Gece Ufku görünümü, 1923 imzası, bayrak 2893 sayılı Kanun ölçüleriyle; yerli üretim açık kaynak (Mr. Anduv!) önce.
+- Gizlilik: tarayıcıda telemetri kapalı, varsayılan arama izleme yapmayan bir motor.
+- **Yerli uygulamalar hazır gelir** (Emre, 18 Aralık 2026): Pardus'un (TÜBİTAK ULAKBİM, Debian 13 "yirmibes") tek başına çalışan açık kaynak araçları ISO'da: USB'ye kalıp yazıcı, USB biçimlendirici, önyükleme onarımı, yazı tipi yöneticisi, kablosuz erişim noktası, iPhone bağlama, ebeveyn denetimi, ekrana çizim kalemi, .deb kurucu, Bilgisayarım. Pardus'un görünüm/masaüstü/kurulum paketleri alınmaz (pin -1).
+
+## Çok kullanılan uygulamalar (Emre, 18 Aralık 2026)
+"Google Chrome gibi popüler ve çok kullandığımız uygulamalar da otomatik yüklü gelsin."
+Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu sistemin ilk açılışında internet varsa resmi kaynaklarından kendiliğinden kurulur (`populer-uygulamalar`): Google Chrome (Google'ın imzalı deposu, parmak izi denetimli), Spotify, Telegram, Discord, Zoom, VS Code, OBS Studio (Flathub). Her biri kendi kullanım koşullarıyla gelir.
 
 ## Kullanıcı dostu: kurduğu andan itibaren (Emre, 18 Aralık 2026)
 "Bu ISO'yu indirip kurduğum andan itibaren her şey çok user friendly olmalı ki insanlar için cazip olsun."
@@ -51,8 +63,12 @@ Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yaz�
 - Cowork için: kullanıcı `kvm` grubuna eklenir, `vhost_vsock` açılışta yüklenir, QEMU/OVMF/virtiofsd kurulur. Casper'ın BIOS'unda sanallaştırma (VT-x / AMD-V) açık olmalı.
 - Linux beta'da Computer Use yok; bu yüzden Claude'un bu makinede çalışması Claude Code (terminal ve masaüstü) ve dosya köprüsü üzerinden yürür.
 
-## Oyun katmanı
-Steam (Proton), Wine, Lutris ve Heroic tek tıkla "Oyun paketi" olarak kurulur (ISO'yu 2 GB sınırının altında tutmak için ISO'ya gömülmez). Mr. Anduv! oyunlarının web sürümleri karşılama uygulamasından açılır.
+## Oyun katmanı (Emre'nin özel ricası, 18 Aralık 2026)
+"Bu işletim sistemimizde ben dahil kullanıcılar rahatlıkla hem eski oyunları hem yeni oyunları sorunsuz, zahmetsiz oynayabilsin."
+- **Tek tık "Oyun paketi"** (karşılama → Oyunlar): Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, ProtonUp-Qt; Windows .exe için Bottles ve Wine (.exe çift tıkla açılır); eski oyunlar için RetroArch, DOSBox Staging, ScummVM; GameMode, MangoHud, 32 bit sürücüler.
+- ISO'da hazır: oyun kolları için `steam-devices`, Vulkan sürücüleri. Büyük uygulamalar ISO'ya gömülmez (2 GB sınırı), tek tıkla kurulur.
+- Eski bilgisayar notu: Vulkan desteklemeyen eski ekran kartlarında (ör. Acer Extensa 5630) DirectX 10-12 oyunları çalışmaz; DirectX 9 ve öncesi, DOS ve konsol klasikleri çalışır.
+- Mr. Anduv! oyunlarının web sürümleri karşılama uygulamasından açılır.
 
 ## Derleme
 - `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo MRANDUVOS_MASAUSTU=xfce ./derle.sh` (ya da `cinnamon`).

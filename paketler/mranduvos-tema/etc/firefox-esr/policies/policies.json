@@ -1,0 +1,21 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DontCheckDefaultBrowser": true,
+    "RequestedLocales": ["tr", "en-US"],
+    "SearchEngines": {
+      "Default": "DuckDuckGo"
+    },
+    "DisplayBookmarksToolbar": "always",
+    "ManagedBookmarks": [
+      { "toplevel_name": "MrAnduvOS" },
+      { "name": "e-Devlet", "url": "https://www.turkiye.gov.tr" },
+      { "name": "e-Nabız", "url": "https://enabiz.gov.tr" },
+      { "name": "MHRS", "url": "https://www.mhrs.gov.tr" },
+      { "name": "Mevzuat", "url": "https://www.mevzuat.gov.tr" },
+      { "name": "Mr. Anduv! oyunları", "url": "https://emreanduv.github.io/" },
+      { "name": "MrAnduvOS", "url": "https://github.com/emreanduv/mranduvos" }
+    ]
+  }
+}

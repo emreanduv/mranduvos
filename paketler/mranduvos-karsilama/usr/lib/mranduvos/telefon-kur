@@ -1,0 +1,8 @@
+#!/bin/sh
+# Telefonla dosya, bildirim ve pano paylaşımı (KDE Connect; Android'de "KDE Connect",
+# iPhone'da "KDE Connect" uygulamasıyla eşleşir). İsteyene tek tıkla kurulur.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y kdeconnect
+echo "Kuruldu. Telefonuna KDE Connect uygulamasını yükle; aynı Wi-Fi'de bilgisayarı görürsün."

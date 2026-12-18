@@ -5,11 +5,16 @@ grep -qw 'boot=live' /proc/cmdline && exit 0
 IZ=/var/lib/mranduvos/claude-kuruldu
 mkdir -p /var/lib/mranduvos
 /usr/lib/mranduvos/cowork-hazirla
-[ -e "$IZ" ] && exit 0
-if command -v claude-desktop >/dev/null 2>&1; then touch "$IZ"; exit 0; fi
+if [ -e "$IZ" ] || command -v claude-desktop >/dev/null 2>&1; then
+  touch "$IZ"
+  /usr/lib/mranduvos/populer-uygulamalar || true
+  exit 0
+fi
 for _ in $(seq 1 30); do
   curl -fsS --max-time 5 -o /dev/null https://downloads.claude.ai/claude-desktop/key.asc && break
   sleep 10
 done
 if /usr/lib/mranduvos/claude-kur; then touch "$IZ"; fi
+# Çok kullanılan uygulamalar (Chrome, Spotify, Telegram, Discord, Zoom, VS Code, OBS)
+/usr/lib/mranduvos/populer-uygulamalar || true
 exit 0

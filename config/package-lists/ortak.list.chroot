@@ -25,6 +25,7 @@ calamares-settings-debian
 # Günlük uygulamalar
 firefox-esr
 firefox-esr-l10n-tr
+hunspell-tr
 libreoffice-writer
 libreoffice-calc
 libreoffice-impress
@@ -36,6 +37,10 @@ vlc
 timeshift
 gparted
 cups
+cups-browsed
+ipp-usb
+printer-driver-gutenprint
+printer-driver-hpcups
 system-config-printer
 flatpak
 # Videolar ve müzik kutudan çıkar çıkmaz açılsın (Linux Mint'teki gibi)
@@ -54,7 +59,14 @@ fonts-jetbrains-mono
 fonts-noto-core
 fonts-noto-color-emoji
 # Araçlar
+catfish
+cron
+tumbler
+ffmpegthumbnailer
+poppler-utils
+steam-devices
 curl
+wget
 gnupg
 apt-utils
 ca-certificates

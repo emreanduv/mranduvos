@@ -1,0 +1,9 @@
+[Unit]
+Description=MrAnduvOS otomatik yedek (Timeshift)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/mranduvos/yedek-ayar
+Nice=19
+IOSchedulingClass=idle
