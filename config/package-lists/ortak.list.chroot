@@ -66,6 +66,7 @@ ffmpegthumbnailer
 poppler-utils
 steam-devices
 curl
+wget
 gnupg
 apt-utils
 ca-certificates

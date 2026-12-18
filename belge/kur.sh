@@ -1,6 +1,7 @@
 #!/bin/sh
 # Daha önce kurulmuş bir MrAnduvOS'a otomatik güncelleyiciyi bir kez getirir.
-# Kullanım: wget -qO- https://github.com/emreanduv/mranduvos/releases/latest/download/kur.sh | sudo sh
+# Kullanım: curl -fsSL https://github.com/emreanduv/mranduvos/releases/latest/download/kur.sh | sudo sh
+#      (ya da wget -qO- … | sudo sh)
 # Bundan sonra her şey (görünüm, karşılama, düzeltmeler) günde bir kendiliğinden güncellenir.
 set -e
 [ "$(id -u)" -eq 0 ] || { echo "sudo ile çalıştır"; exit 1; }
@@ -9,7 +10,7 @@ GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
 cd "$GECICI"
 for f in SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb; do
-  wget -q -O "$f" "$ADRES/$f"
+  if command -v curl >/dev/null; then curl -fsSLo "$f" "$ADRES/$f"; else wget -q -O "$f" "$ADRES/$f"; fi
 done
 sha256sum -c SHA256SUMS
 export DEBIAN_FRONTEND=noninteractive
