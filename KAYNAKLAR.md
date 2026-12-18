@@ -17,3 +17,6 @@
 | Steam | Flathub `com.valvesoftware.Steam` | Valve Steam Subscriber Agreement | oyun paketi; sözleşme ilk açılışta kullanıcıya gösterilir |
 | Lutris, Heroic | Flathub | GPL-3.0 | oyun paketi |
 | Wine, GameMode, MangoHud | Debian | LGPL-2.1+ / BSD-3 / MIT | oyun paketi |
+| Bottles, ProtonUp-Qt, RetroArch, DOSBox Staging, ScummVM | Flathub | GPL-3.0 / GPL-2.0+ | oyun paketi (eski ve Windows oyunları) |
+| Catfish, redshift, Timeshift, KDE Connect | Debian | GPL-2.0+ / GPL-3.0 | hızlı dosya arama, gece ışığı, otomatik yedek, telefon |
+| Yazıcı: cups-browsed, ipp-usb, gutenprint, hpcups | Debian | GPL-2.0+ / Apache-2.0 | yazıcılar kendiliğinden |

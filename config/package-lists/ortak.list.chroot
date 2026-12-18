@@ -36,6 +36,10 @@ vlc
 timeshift
 gparted
 cups
+cups-browsed
+ipp-usb
+printer-driver-gutenprint
+printer-driver-hpcups
 system-config-printer
 flatpak
 # Videolar ve müzik kutudan çıkar çıkmaz açılsın (Linux Mint'teki gibi)
@@ -54,6 +58,12 @@ fonts-jetbrains-mono
 fonts-noto-core
 fonts-noto-color-emoji
 # Araçlar
+catfish
+cron
+tumbler
+ffmpegthumbnailer
+poppler-utils
+steam-devices
 curl
 gnupg
 apt-utils

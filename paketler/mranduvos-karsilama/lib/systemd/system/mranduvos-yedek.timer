@@ -1,0 +1,10 @@
+[Unit]
+Description=MrAnduvOS otomatik yedek: açılıştan 10 dk sonra ve saatte bir kontrol
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,34 @@
+#!/bin/sh
+# Thunar'a "Hızlı Bak" özel eylemini ekler ve Boşluk tuşuna bağlar.
+D="$HOME/.config/Thunar"
+mkdir -p "$D"
+[ -f "$D/uca.xml" ] || cp /etc/xdg/Thunar/uca.xml "$D/uca.xml" 2>/dev/null || \
+  printf '<?xml version="1.0" encoding="UTF-8"?>\n<actions>\n</actions>\n' > "$D/uca.xml"
+if ! grep -q mranduvos-hizli-bak "$D/uca.xml"; then
+  python3 - "$D/uca.xml" <<'P'
+import sys
+p=sys.argv[1]; s=open(p,encoding="utf-8").read()
+eylem="""<action>
+	<icon>view-preview</icon>
+	<name>Hızlı Bak</name>
+	<submenu></submenu>
+	<unique-id>mranduvos-hizli-bak</unique-id>
+	<command>mranduvos-hizli-bak %f</command>
+	<description>Dosyayı açmadan önizle (Boşluk)</description>
+	<range>1-1</range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+"""
+s=s.replace("</actions>", eylem+"</actions>")
+open(p,"w",encoding="utf-8").write(s)
+P
+fi
+touch "$D/accels.scm"
+grep -q 'uca-action-mranduvos-hizli-bak' "$D/accels.scm" || \
+  echo '(gtk_accel_path "<Actions>/ThunarActions/uca-action-mranduvos-hizli-bak" "space")' >> "$D/accels.scm"

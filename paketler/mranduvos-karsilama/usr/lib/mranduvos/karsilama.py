@@ -48,6 +48,10 @@ METIN = {
         "surucu_alt": "Ekran kartı ve kablosuz",
         "yedek": "Yedekleme",
         "yedek_alt": "Timeshift ile sistem anlık görüntüsü",
+        "telefon": "Telefon",
+        "telefon_alt": "Dosya, bildirim ve pano paylaşımı",
+        "yazici": "Yazıcılar",
+        "yazici_alt": "Ağdaki ve USB yazıcılar kendiliğinden bulunur",
         "gorunum": "Görünüm",
         "gorunum_alt": "Duvar kağıdı ve tema",
         "claude_baslik": "Claude bu bilgisayarda",
@@ -61,7 +65,19 @@ METIN = {
         "claude_kur": "Claude'u şimdi kur",
         "claude_ac": "Claude'u aç",
         "oyun_baslik": "Oyun köşesi",
-        "oyun_alt": "Windows oyunları için Steam (Proton) ve Wine; Lutris ve Heroic ile diğer mağazalar.",
+        "oyun_alt": "Yeni oyunlar, Windows oyunları ve eski klasikler; hepsi tek tıkla.",
+        "oyun_kur_alt": "Steam, Heroic, Lutris, Bottles, RetroArch, DOSBox ve ScummVM birlikte kurulur (birkaç GB; internet hızına göre 10-30 dk).",
+        "oyun_yeni": "Yeni oyunlar",
+        "oyun_windows": "Windows oyunları ve programları (.exe)",
+        "oyun_eski": "Eski oyunlar ve klasikler",
+        "aciklama_steam": "Steam kütüphanen; Windows oyunları Proton ile",
+        "aciklama_heroic": "Epic, GOG ve Amazon oyunların",
+        "aciklama_lutris": "Battle.net, EA, Ubisoft ve diğerleri",
+        "aciklama_protonup": "En yeni Proton sürümleri (zor oyunlar için)",
+        "aciklama_bottles": ".exe oyun ve programları kendi kutusunda çalıştır",
+        "aciklama_retroarch": "Atari, Sega, Nintendo, PlayStation klasikleri",
+        "aciklama_dosbox": "DOS dönemi PC oyunları",
+        "aciklama_scummvm": "Klasik macera oyunları",
         "oyun_kur": "Oyun paketini kur",
         "oyun_bizim": "Mr. Anduv! oyunları",
         "oyun_bizim_alt": "Tarayıcıda oyna, mağazalardan indir",
@@ -102,6 +118,10 @@ METIN = {
         "surucu_alt": "Graphics and wireless",
         "yedek": "Backup",
         "yedek_alt": "System snapshots with Timeshift",
+        "telefon": "Phone",
+        "telefon_alt": "Share files, notifications and clipboard",
+        "yazici": "Printers",
+        "yazici_alt": "Network and USB printers are found automatically",
         "gorunum": "Appearance",
         "gorunum_alt": "Wallpaper and theme",
         "claude_baslik": "Claude on this computer",
@@ -115,7 +135,19 @@ METIN = {
         "claude_kur": "Install Claude now",
         "claude_ac": "Open Claude",
         "oyun_baslik": "Games corner",
-        "oyun_alt": "Steam (Proton) and Wine for Windows games; Lutris and Heroic for other stores.",
+        "oyun_alt": "New games, Windows games and old classics; all in one click.",
+        "oyun_kur_alt": "Installs Steam, Heroic, Lutris, Bottles, RetroArch, DOSBox and ScummVM together (a few GB; 10-30 min depending on your connection).",
+        "oyun_yeni": "New games",
+        "oyun_windows": "Windows games and programs (.exe)",
+        "oyun_eski": "Old games and classics",
+        "aciklama_steam": "Your Steam library; Windows games via Proton",
+        "aciklama_heroic": "Your Epic, GOG and Amazon games",
+        "aciklama_lutris": "Battle.net, EA, Ubisoft and more",
+        "aciklama_protonup": "Latest Proton versions (for tricky games)",
+        "aciklama_bottles": "Run .exe games and programs in their own box",
+        "aciklama_retroarch": "Atari, Sega, Nintendo, PlayStation classics",
+        "aciklama_dosbox": "DOS-era PC games",
+        "aciklama_scummvm": "Classic adventure games",
         "oyun_kur": "Install the games pack",
         "oyun_bizim": "Mr. Anduv! games",
         "oyun_bizim_alt": "Play in the browser, download from the stores",
@@ -459,6 +491,10 @@ class Karsilama(Gtk.Window):
             self._kart("video-display", self.m("surucu"), self.m("surucu_alt"),
                        lambda: self.calistir(["pkexec", f"{ARACLAR}/surucu-kur"])),
             self._kart("document-save", self.m("yedek"), self.m("yedek_alt"), lambda: baslat(["timeshift-launcher"])),
+            self._kart("phone", self.m("telefon"), self.m("telefon_alt"),
+                       lambda: baslat(["kdeconnect-app"]) if var_mi("kdeconnect-app")
+                       else self.calistir(["pkexec", f"{ARACLAR}/telefon-kur"])),
+            self._kart("printer", self.m("yazici"), self.m("yazici_alt"), lambda: baslat(["system-config-printer"])),
             self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
                        lambda: baslat(["xfdesktop-settings"] if var_mi("xfdesktop-settings") else ["cinnamon-settings", "backgrounds"])),
         ]
@@ -494,29 +530,42 @@ class Karsilama(Gtk.Window):
         if basarili:
             self._sekmeyi_yenile("claude")
 
+    OYUNLAR = [
+        # (bölüm anahtarı, ad, flatpak kimliği ya da komut, açıklama anahtarı)
+        ("oyun_yeni", "Steam", "com.valvesoftware.Steam", "aciklama_steam"),
+        ("oyun_yeni", "Heroic", "com.heroicgameslauncher.hgl", "aciklama_heroic"),
+        ("oyun_yeni", "Lutris", "net.lutris.Lutris", "aciklama_lutris"),
+        ("oyun_yeni", "ProtonUp-Qt", "net.davidotek.pupgui2", "aciklama_protonup"),
+        ("oyun_windows", "Bottles", "com.usebottles.bottles", "aciklama_bottles"),
+        ("oyun_eski", "RetroArch", "org.libretro.RetroArch", "aciklama_retroarch"),
+        ("oyun_eski", "DOSBox Staging", "io.github.dosbox-staging", "aciklama_dosbox"),
+        ("oyun_eski", "ScummVM", "org.scummvm.ScummVM", "aciklama_scummvm"),
+    ]
+
     def sayfa_oyun(self):
         kutu = self._sayfa(self.m("oyun_baslik"), self.m("oyun_alt"))
-        durumlar = [
-            ("Steam", var_mi("steam") or flatpak_var_mi("com.valvesoftware.Steam")),
-            ("Wine", var_mi("wine")),
-            ("Lutris", flatpak_var_mi("net.lutris.Lutris")),
-            ("Heroic", flatpak_var_mi("com.heroicgameslauncher.hgl")),
-        ]
-        izgara = Gtk.Grid(column_spacing=24, row_spacing=6)
-        for i, (ad, var) in enumerate(durumlar):
-            a = Gtk.Label(label=ad, xalign=0)
-            a.get_style_context().add_class("kart-baslik")
-            d = Gtk.Label(label=self.m("kurulu") if var else self.m("yok"), xalign=0)
-            d.get_style_context().add_class("durum-iyi" if var else "durum-uyari")
-            izgara.attach(a, 0, i, 1, 1)
-            izgara.attach(d, 1, i, 1, 1)
-        kutu.pack_start(izgara, False, False, 0)
-        if not all(v for _, v in durumlar):
-            kur = Gtk.Button(label=self.m("oyun_kur"), halign=Gtk.Align.START, margin_top=6)
+        durumlar = [(b, ad, kimlik, ac, flatpak_var_mi(kimlik)) for b, ad, kimlik, ac in self.OYUNLAR]
+        if not all(d[4] for d in durumlar) or not var_mi("wine"):
+            kur = Gtk.Button(label=self.m("oyun_kur"), halign=Gtk.Align.START)
             kur.get_style_context().add_class("birincil")
             kur.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/oyun-paketi"],
                                                             lambda ok: self._sekmeyi_yenile("oyun")))
             kutu.pack_start(kur, False, False, 0)
+            not_ = Gtk.Label(label=self.m("oyun_kur_alt"), xalign=0, wrap=True)
+            not_.get_style_context().add_class("kart-alt")
+            kutu.pack_start(not_, False, False, 0)
+        for bolum in ("oyun_yeni", "oyun_windows", "oyun_eski"):
+            b = Gtk.Label(label=self.m(bolum), xalign=0, margin_top=10)
+            b.get_style_context().add_class("kart-baslik")
+            kutu.pack_start(b, False, False, 0)
+            kartlar = []
+            for bb, ad, kimlik, ac, var in durumlar:
+                if bb != bolum:
+                    continue
+                alt = self.m(ac) + ("" if var else "  ·  " + self.m("yok"))
+                kartlar.append(self._kart("applications-games", ad, alt,
+                                          (lambda k=kimlik: baslat(["flatpak", "run", k])) if var else (lambda: None)))
+            kutu.pack_start(self._izgara(kartlar), False, False, 0)
         kutu.pack_start(self._izgara([
             self._kart("applications-games", self.m("oyun_bizim"), self.m("oyun_bizim_alt"),
                        lambda: baslat(["xdg-open", OYUNLAR_ADRESI])),

@@ -1,0 +1,7 @@
+[Nemo Action]
+Name=Hızlı Bak
+Comment=Dosyayı açmadan önizle
+Exec=mranduvos-hizli-bak %F
+Icon-Name=view-preview
+Selection=s
+Extensions=any;
