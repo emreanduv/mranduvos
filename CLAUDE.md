@@ -10,6 +10,22 @@ Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv
 - İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
 - Casper'da iyi oturursa Dell Precision de MrAnduvOS'a geçebilir. O zamana kadar Dell Windows'ta kalır; Dell'e dokunulmaz.
 
+## Motto (Emre, 18 Aralık 2026)
+**Linux tabanlı, Windows kolaylığı, macOS rahatlığı.**
+Her yeni özellik bu üç ölçüyle tartılır:
+- **Linux tabanlı:** açık kaynak, ücretsiz, güvenli, eski bilgisayarda da hızlı; kendini günceller.
+- **Windows kolaylığı:** Windows'tan gelen kişi hiçbir şey öğrenmeden kullanır: altta görev çubuğu, Windows tuşu menü, alışık olduğu kısayollar, Word/Excel belgeleri, oyunlar.
+- **macOS rahatlığı:** komut yok, ayar derdi yok, her şey kendiliğinden ve şık: hızlı arama, dosyaya göz atma, otomatik yedek, gece ışığı, düzgün yazı tipleri, sessiz güncelleme.
+Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yazılmaz).
+
+### Yol haritası (Claude yürütür, önem sırasıyla)
+1. Hızlı arama: Windows+Boşluk ile uygulama/dosya arama (macOS Spotlight gibi).
+2. Dosyaya göz atma: dosya seçiliyken Boşluk ile önizleme (macOS Quick Look gibi).
+3. Otomatik yedek: Timeshift ilk kurulumda kendiliğinden günlük anlık görüntü (Time Machine gibi).
+4. Gece ışığı: akşam ekran rengi kendiliğinden ısınır.
+5. Windows kısayolları: Win+E dosyalar, Win+D masaüstü, Win+L kilit, Alt+Tab önizlemeli, Ekran Görüntüsü tuşu, Win+ok tuşlarıyla pencere yaslama.
+6. Yazıcı ve telefon: yazıcılar kendiliğinden bulunur; telefonla dosya/bildirim paylaşımı (KDE Connect uyumlu).
+
 ## Kullanıcı dostu: kurduğu andan itibaren (Emre, 18 Aralık 2026)
 "Bu ISO'yu indirip kurduğum andan itibaren her şey çok user friendly olmalı ki insanlar için cazip olsun."
 - **Kullanıcıya komut yazdırılmaz.** Her düzeltme ve yeni varsayılan, kurulu sistemlere güncellemeyle kendiliğinden gider: `mranduvos-guncelle.timer` günde bir son Release'teki paketleri çeker; Debian güvenlik güncellemelerini `unattended-upgrades` yapar. Kullanıcı ayarı gerekiyorsa `oturum-ilk-ayar`'a yeni numaralı adım eklenir; eski kurulumlar da alır.

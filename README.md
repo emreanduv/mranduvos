@@ -1,5 +1,7 @@
 # MrAnduvOS
 
+**Linux tabanlı, Windows kolaylığı, macOS rahatlığı.**
+
 Debian 13 tabanlı, Linux Mint Debian Edition (LMDE) çizgisinde işletim sistemi. İki sürümü var: **XFCE** (hafif, eski bilgisayarlarda da rahat; önerilen) ve **Cinnamon** (Linux Mint Cinnamon gibi, daha gösterişli). Gece Ufku görünümüyle, Claude'la ve oyunlarla hazır gelir.
 
 ![Açılış](tasarim/png/acilis-menusu.png)
