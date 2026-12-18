@@ -1,0 +1,17 @@
+// MrAnduvOS: kendiliğinden güncellenecek kaynaklar (günde bir, kullanıcıya iş bırakmadan).
+// Debian'ın varsayılanı yalnız güvenlik yamalarıdır; buna Debian'ın kararlı sürüm düzeltmeleri
+// (çekirdek, Mesa ve NVIDIA sürücüleri, donanım yazılımı paketleri, mikrokod dahil) ve sistemle
+// gelen yazılımların resmî depoları eklenir. Sabitleme (pin) kuralları geçerliliğini korur.
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Debian,codename=${distro_codename},label=Debian";
+        "origin=Debian,codename=${distro_codename}-updates";
+        "origin=Debian,codename=${distro_codename},label=Debian-Security";
+        "origin=Debian,codename=${distro_codename}-security,label=Debian-Security";
+        "site=dl.google.com";
+        "site=downloads.claude.ai";
+        "site=packages.linuxmint.com";
+        "site=depo.pardus.org.tr";
+};
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "false";
