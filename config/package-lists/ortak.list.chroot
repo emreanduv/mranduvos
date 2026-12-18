@@ -19,6 +19,7 @@ firmware-brcm80211
 firmware-sof-signed
 intel-microcode
 amd64-microcode
+fwupd
 # Kurulum programı
 calamares
 calamares-settings-debian

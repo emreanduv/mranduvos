@@ -1,0 +1,26 @@
+#!/bin/sh
+# Günlük sessiz güncelleme (kendini-guncelle'den sonra çalışır; kullanıcıya iş düşmez):
+#  - resmî paketleriyle gelen uygulamalar (ChatGPT'nin deposu kurulunca eklenir, adresi
+#    değişebileceği için adla güncellenir)
+#  - Flathub uygulamaları ve artık kullanılmayan çalışma ortamları
+#  - donanım yazılımı (BIOS, SSD, dokunmatik yüzey…) bilgisi tazelenir; uygulamak için
+#    kullanıcı karşılamadaki "Güncellemeler"e dokunur (yanlış anda BIOS yazılmasın diye)
+# Debian ve diğer depolar unattended-upgrades ile güncellenir (52mranduvos-kaynaklar).
+grep -qw 'boot=live' /proc/cmdline && exit 0
+curl -fsS --max-time 10 -o /dev/null https://deb.debian.org/ || exit 0
+export DEBIAN_FRONTEND=noninteractive
+kurulu=""
+for p in chatgpt claude-desktop google-chrome-stable; do
+  dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" && kurulu="$kurulu $p"
+done
+if [ -n "$kurulu" ]; then
+  apt-get update -qq || true
+  # shellcheck disable=SC2086
+  apt-get install -y --only-upgrade -o Dpkg::Options::=--force-confold $kurulu || true
+fi
+if command -v flatpak >/dev/null 2>&1; then
+  flatpak update -y --noninteractive --system || true
+  flatpak uninstall -y --noninteractive --unused --system || true
+fi
+command -v fwupdmgr >/dev/null 2>&1 && fwupdmgr refresh --force >/dev/null 2>&1 || true
+exit 0

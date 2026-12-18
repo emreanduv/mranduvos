@@ -23,12 +23,11 @@
         },
         {
           "ad": "Mevzuat Rehberi",
-          "tur": "depo",
+          "tur": "web",
           "kimlik": "mevzuat-rehberi",
-          "depo": "https://github.com/emreanduv/universal-research-platform",
-          "calistir": "app/mevzuat_rehberi.py",
-          "tr": "Sorunu yaz, ilgili kanun maddesi gelsin (internetsiz)",
-          "en": "Ask a question, get the law article (offline)"
+          "url": "https://emreanduv.github.io/mevzuat-rehberi/",
+          "tr": "Sorunu yaz, ilgili kanun maddesi gelsin (45 kanun)",
+          "en": "Ask a question, get the Turkish law article (45 laws)"
         }
       ]
     },
