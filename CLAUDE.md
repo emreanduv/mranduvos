@@ -32,6 +32,11 @@ Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her
 - Türkiye'nin dijital hizmetleri elinin altında: tarayıcı yer imlerinde e-Devlet, e-Nabız, MHRS, Mevzuat; Mr. Anduv! oyunları.
 - Gece Ufku görünümü, 1923 imzası, bayrak 2893 sayılı Kanun ölçüleriyle; yerli üretim açık kaynak (Mr. Anduv!) önce.
 - Gizlilik: tarayıcıda telemetri kapalı, varsayılan arama izleme yapmayan bir motor.
+- **Yerli uygulamalar hazır gelir** (Emre, 18 Aralık 2026): Pardus'un (TÜBİTAK ULAKBİM, Debian 13 "yirmibes") tek başına çalışan açık kaynak araçları ISO'da: USB'ye kalıp yazıcı, USB biçimlendirici, önyükleme onarımı, yazı tipi yöneticisi, kablosuz erişim noktası, iPhone bağlama, ebeveyn denetimi, ekrana çizim kalemi, .deb kurucu, Bilgisayarım. Pardus'un görünüm/masaüstü/kurulum paketleri alınmaz (pin -1).
+
+## Çok kullanılan uygulamalar (Emre, 18 Aralık 2026)
+"Google Chrome gibi popüler ve çok kullandığımız uygulamalar da otomatik yüklü gelsin."
+Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu sistemin ilk açılışında internet varsa resmi kaynaklarından kendiliğinden kurulur (`populer-uygulamalar`): Google Chrome (Google'ın imzalı deposu, parmak izi denetimli), Spotify, Telegram, Discord, Zoom, VS Code, OBS Studio (Flathub). Her biri kendi kullanım koşullarıyla gelir.
 
 ## Kullanıcı dostu: kurduğu andan itibaren (Emre, 18 Aralık 2026)
 "Bu ISO'yu indirip kurduğum andan itibaren her şey çok user friendly olmalı ki insanlar için cazip olsun."

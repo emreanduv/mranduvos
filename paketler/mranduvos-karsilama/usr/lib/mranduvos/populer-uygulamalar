@@ -1,0 +1,27 @@
+#!/bin/sh
+# Çok kullanılan uygulamalar, kurulu sistemin ilk açılışında internet varsa kendiliğinden
+# ve resmi kaynaklarından kurulur (her biri bir kez; başaramazsa sonraki açılışta dener).
+# Hepsi kendi şirketinin kullanım koşullarıyla gelir; MrAnduvOS ISO'suna gömülmez.
+grep -qw 'boot=live' /proc/cmdline && exit 0
+IZ=/var/lib/mranduvos/uygulamalar
+mkdir -p "$IZ"
+curl -fsS --max-time 10 -o /dev/null https://dl.flathub.org/repo/flathub.flatpakrepo || exit 0
+export DEBIAN_FRONTEND=noninteractive
+# Daha önce kurulmuş sistemlerde depo kayıtları yoksa ekle (ISO'dan kurulanlarda zaten var)
+if [ ! -s /etc/apt/sources.list.d/google-chrome.list ]; then
+  curl -fsSLo /usr/share/keyrings/google-chrome.asc https://dl.google.com/linux/linux_signing_key.pub &&
+  gpg --show-keys --with-colons /usr/share/keyrings/google-chrome.asc | grep -q EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 &&
+  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.asc] https://dl.google.com/linux/chrome/deb/ stable main" \
+    > /etc/apt/sources.list.d/google-chrome.list
+fi
+if [ ! -e "$IZ/google-chrome" ]; then
+  apt-get update -qq || true
+  apt-get install -y google-chrome-stable && touch "$IZ/google-chrome"
+fi
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+for uyg in com.spotify.Client org.telegram.desktop com.discordapp.Discord us.zoom.Zoom \
+           com.visualstudio.code com.obsproject.Studio; do
+  [ -e "$IZ/$uyg" ] && continue
+  flatpak install -y --noninteractive --system flathub "$uyg" && touch "$IZ/$uyg"
+done
+exit 0

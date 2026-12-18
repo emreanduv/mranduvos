@@ -1,0 +1,26 @@
+#!/bin/sh
+# Yerli açık kaynak uygulamalar: Pardus (TÜBİTAK ULAKBİM) Debian 13 tabanlı "yirmibes"
+# deposundan, yalnız tek başına çalışan araçlar. Pardus'un görünüm, masaüstü ve kurulum
+# paketleri alınmaz (MrAnduvOS kimliği korunur); Debian paketleri her zaman önde.
+set -e
+cat > /etc/apt/sources.list.d/pardus.list <<L
+deb [signed-by=/usr/share/keyrings/pardus-archive-keyring.gpg] http://depo.pardus.org.tr/pardus yirmibes main
+L
+cat > /etc/apt/preferences.d/pardus.pref <<P
+Package: *
+Pin: origin depo.pardus.org.tr
+Pin-Priority: 100
+
+Package: pardus-*desktop* pardus-*greeter* pardus-backgrounds pardus-wallpaper-* pardus-about pardus-installer pardus-locales pardus-menus pardus-*-settings pardus-*-tweaks pardus-*-icon-theme pardus-*-grub-theme pardus-update pardus-software
+Pin: origin depo.pardus.org.tr
+Pin-Priority: -1
+P
+if ! apt-get update; then
+  echo "Pardus deposuna ulaşılamadı; yerli uygulamalar atlandı"
+  rm -f /etc/apt/sources.list.d/pardus.list; apt-get update; exit 0
+fi
+for p in pardus-image-writer pardus-usb-formatter pardus-boot-repair pardus-font-manager \
+         pardus-hotspot pardus-idevice-mounter pardus-parental-control pardus-pen \
+         pardus-package-installer pardus-mycomputer; do
+  apt-get install -y --no-install-recommends "$p" || echo "atlandı: $p"
+done

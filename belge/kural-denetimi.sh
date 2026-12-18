@@ -26,4 +26,7 @@ bak "Windows tuşu menüyü açıyor (XFCE)" "grep -q 'Super_L' paketler/mranduv
 bak "Hızlı Bak (Boşluk) var" "[ -f paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py ]"
 bak "Otomatik yedek zamanlayıcısı var" "[ -f paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-yedek.timer ]"
 bak "Oyun paketinde eski oyunlar (RetroArch, DOSBox, ScummVM)" "grep -q RetroArch paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-paketi && grep -q dosbox paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-paketi && grep -q ScummVM paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-paketi"
+bak "Yerli uygulamalar (Pardus araçları) var" "grep -q pardus-image-writer config/hooks/live/0150-pardus-yerli.hook.chroot"
+bak "Pardus görünüm paketleri engelli" "grep -q 'pardus-backgrounds' config/hooks/live/0150-pardus-yerli.hook.chroot"
+bak "Chrome ISO'ya gömülmüyor, anahtarı denetleniyor" "! grep -rqx 'google-chrome-stable' config/package-lists masaustu && grep -q EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 derle.sh"
 exit $hata
