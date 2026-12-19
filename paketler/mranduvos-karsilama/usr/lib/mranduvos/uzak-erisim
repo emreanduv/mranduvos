@@ -12,6 +12,9 @@ import hashlib
 import json
 import os
 import platform
+import re
+import fcntl
+from urllib.parse import quote
 import subprocess
 import sys
 import tempfile
@@ -40,60 +43,98 @@ def paket_sec():
         sys.exit("RustDesk'in son sürümünde bu bilgisayara uygun .deb bulunamadı.")
     a = adaylar[0]
     adres = a["browser_download_url"]
-    if not adres.startswith("https://github.com/rustdesk/rustdesk/releases/download/"):
+    etiket = surum.get("tag_name", "")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*", etiket) or not re.fullmatch(
+            rf"rustdesk-[A-Za-z0-9._+-]+-{mim}\.deb", a["name"]):
+        sys.exit("Beklenmeyen sürüm veya paket adı.")
+    if adres != f"https://github.com/rustdesk/rustdesk/releases/download/{quote(etiket)}/{quote(a['name'])}":
         sys.exit("Beklenmeyen indirme adresi; kurulum durduruldu.")
     return surum, a, adres
 
 
 def rustdesk_kur():
     surum, a, adres = paket_sec()
-    beklenen = (a.get("digest") or "").removeprefix("sha256:")
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", a.get("digest") or ""):
+        sys.exit("GitHub geçerli SHA-256 özeti sağlamadı. Kurulum durduruldu.")
+    beklenen = a["digest"][7:]
     print(f"==> RustDesk {surum.get('tag_name', '')} indiriliyor", flush=True)
     with tempfile.TemporaryDirectory() as d:
         os.chmod(d, 0o755)
         yol = os.path.join(d, "rustdesk.deb")
-        r = subprocess.run(["curl", "-fL", "--proto", "=https", "--retry", "3", "-o", yol, adres])
+        r = subprocess.run(["curl", "-q", "-fL", "--proto-redir", "=https", "--proto", "=https", "--retry", "3", "-o", yol, adres])
         if r.returncode != 0:
             sys.exit("İndirme olmadı; internet bağlantısını kontrol et.")
         with open(yol, "rb") as f:
-            ozet = hashlib.sha256(f.read()).hexdigest()
-        if beklenen and ozet != beklenen:
+            ozet = hashlib.file_digest(f, "sha256").hexdigest()
+        if ozet != beklenen:
             sys.exit("İndirilen dosyanın SHA-256 özeti tutmadı; kurulum durduruldu.")
-        if not beklenen:
-            print("Uyarı: GitHub bu dosya için özet vermedi; yalnız resmî adresten indirildi.", flush=True)
         os.chmod(yol, 0o644)
         ortam = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
         r = subprocess.run(["apt-get", "install", "-y", yol], env=ortam)
         if r.returncode != 0:
             sys.exit("RustDesk kurulamadı.")
-    # Uygulama Merkezi'nden kurulmuş Flathub kopyası varsa kaldır: iki RustDesk birbirini karıştırır
-    subprocess.run(["flatpak", "uninstall", "-y", "--noninteractive", "--system", "com.rustdesk.RustDesk"],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
+def maskeler():
+    if not os.path.exists(ISARET):
+        return None
+    with open(ISARET, encoding="utf-8") as f:
+        eski = f.read().strip()
+    if eski == "acik":
+        print("Eski kayıt: önceki maskeler bilinmiyor. Uyku hedeflerini elle kontrol et.", file=sys.stderr)
+        return []
+    liste = json.loads(eski)
+    if not isinstance(liste, list) or any(x not in UYKU for x in liste):
+        sys.exit("Uyku kaydı geçersiz.")
+    return liste
 
 
 def ac():
+    liste = maskeler()
+    if liste is None:
+        liste = []
+        for hedef in UYKU:
+            durum = subprocess.run(["systemctl", "show", "-p", "LoadState", "--value", hedef],
+                                   capture_output=True, text=True, check=True).stdout.strip()
+            if durum == "loaded":
+                liste.append(hedef)
+            elif durum != "masked":
+                sys.exit(f"Uyku hedefi denetlenemedi: {hedef}")
     if subprocess.run(["dpkg-query", "-W", "-f=${Status}", "rustdesk"], capture_output=True,
                       text=True).stdout.strip() != "install ok installed":
         rustdesk_kur()
-    subprocess.run(["systemctl", "enable", "--now", "rustdesk.service"], check=False)
-    subprocess.run(["systemctl", "mask"] + UYKU, check=False)
-    os.makedirs(os.path.dirname(ISARET), exist_ok=True)
-    with open(ISARET, "w", encoding="utf-8") as f:
-        f.write("acik\n")
-    print("Uzaktan erişim açık. RustDesk'i aç, kimlik numarasını not et ve kalıcı şifreni oradan belirle.")
-    print("Bu bilgisayar artık kendiliğinden uykuya geçmez; yeniden başlasa da bağlanabilirsin.")
+    try:
+        with tempfile.NamedTemporaryFile("w", dir=os.path.dirname(ISARET), delete=False) as f:
+            json.dump(liste, f)
+        os.replace(f.name, ISARET)
+        subprocess.run(["systemctl", "enable", "--now", "rustdesk.service"], check=True)
+        if liste:
+            subprocess.run(["systemctl", "mask", *liste], check=True)
+        subprocess.run(["systemctl", "is-active", "--quiet", "rustdesk.service"], check=True)
+    except (OSError, subprocess.CalledProcessError):
+        kapat()
+        raise
+    print("Uzaktan erişim açık. RustDesk sistem uygulamasından kalıcı şifre belirle.")
 
 
 def kapat():
-    subprocess.run(["systemctl", "unmask"] + UYKU, check=False)
-    subprocess.run(["systemctl", "disable", "--now", "rustdesk.service"], check=False)
-    if os.path.exists(ISARET):
-        os.remove(ISARET)
-    print("Uzaktan erişim kapatıldı; uyku ayarları eski hâline döndü.")
+    liste = maskeler()
+    if liste is None:
+        print("Yönetilen bir uzaktan erişim kaydı yok.")
+        return
+    subprocess.run(["systemctl", "disable", "--now", "rustdesk.service"], check=True)
+    if liste:
+        subprocess.run(["systemctl", "unmask", *liste], check=True)
+    os.remove(ISARET)
+    print("Sistem servisi kapatıldı. Diğer RustDesk oturumlarını ayrıca kontrol et.")
 
 
 def main():
     is_ = sys.argv[1] if len(sys.argv) == 2 else ""
+    if is_ in ("ac", "kapat"):
+        os.makedirs(os.path.dirname(ISARET), exist_ok=True)
+        kilit = open(ISARET + ".lock", "a", encoding="utf-8")
+        fcntl.flock(kilit, fcntl.LOCK_EX)
     if is_ == "ac":
         ac()
     elif is_ == "kapat":
