@@ -81,3 +81,10 @@ systemd-timesyncd
 package-update-indicator
 keyboard-configuration
 console-setup
+
+# Ekran ve ses: açıkça listede (bağımlılıkla gelmeleri yerine)
+mesa-vulkan-drivers
+mesa-va-drivers
+vulkan-tools
+pipewire-pulse
+wireplumber
