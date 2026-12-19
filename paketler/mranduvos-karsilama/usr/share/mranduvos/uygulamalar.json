@@ -320,6 +320,42 @@
       ]
     },
     {
+      "anahtar": "uzak",
+      "tr": "Uzaktan bağlantı",
+      "en": "Remote access",
+      "uygulamalar": [
+        {
+          "ad": "RustDesk",
+          "tur": "flatpak",
+          "kimlik": "com.rustdesk.RustDesk",
+          "tr": "Açık kaynak uzak masaüstü: Mac'ten, telefondan bu bilgisayarın ekranına bağlan",
+          "en": "Open-source remote desktop: reach this screen from a Mac or phone"
+        },
+        {
+          "ad": "Sunshine",
+          "tur": "flatpak",
+          "kimlik": "dev.lizardbyte.app.Sunshine",
+          "tr": "Oyun yayın sunucusu: bu bilgisayardaki oyunları başka cihazda akıcı oyna",
+          "en": "Game streaming host: play this computer's games smoothly on another device"
+        },
+        {
+          "ad": "Moonlight",
+          "tur": "flatpak",
+          "kimlik": "com.moonlight_stream.Moonlight",
+          "tr": "Sunshine'a bağlanan oyun yayın istemcisi",
+          "en": "Game streaming client for Sunshine"
+        },
+        {
+          "ad": "Chrome Uzak Masaüstü",
+          "tur": "deb",
+          "kimlik": "chrome-remote-desktop",
+          "url": "https://dl.google.com/linux/direct/chrome-remote-desktop_current_amd64.deb",
+          "tr": "Google'ın uzak masaüstü (Linux'ta ayrı bir masaüstü oturumu açar; kurduktan sonra remotedesktop.google.com/access)",
+          "en": "Google's remote desktop (opens a separate desktop session on Linux; then remotedesktop.google.com/access)"
+        }
+      ]
+    },
+    {
       "anahtar": "oyun",
       "tr": "Hemen oyna",
       "en": "Play right away",
@@ -387,6 +423,13 @@
           "kimlik": "luanti",
           "tr": "Blok dünyası kur (Minecraft benzeri)",
           "en": "Block world builder"
+        },
+        {
+          "ad": "mGBA",
+          "tur": "flatpak",
+          "kimlik": "io.mgba.mGBA",
+          "tr": "Game Boy, Game Boy Color ve Advance öykünücüsü (kendi kartuşunun kopyasıyla)",
+          "en": "Game Boy, Color and Advance emulator (with a copy of your own cartridge)"
         }
       ]
     }

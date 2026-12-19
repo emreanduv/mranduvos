@@ -29,3 +29,9 @@ ISO'ya gömülmez. ChatGPT: OpenAI'ın resmî Linux paketi (persistent.oaistatic
 
 ## Mr. Anduv! oyunları
 Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kaynak listesi kendi deposunda ve oyun içinde Yardım → "Lisanslar ve kaynaklar"dadır.
+
+## Uzaktan bağlantı ve Game Boy (19 Aralık 2026)
+- RustDesk (AGPL-3.0, Flathub com.rustdesk.RustDesk): açık kaynak uzak masaüstü; XFCE (X11) oturumunda ekrandaki masaüstüne bağlanır.
+- Sunshine (GPL-3.0, Flathub dev.lizardbyte.app.Sunshine) + Moonlight (GPL-3.0, Flathub com.moonlight_stream.Moonlight): oyun yayını.
+- Chrome Uzak Masaüstü: Google'ın resmî .deb'i (dl.google.com), kendi koşullarıyla; ISO'ya gömülmez, istenince kurulur.
+- mGBA (MPL-2.0, Flathub io.mgba.mGBA): Game Boy / Color / Advance öykünücüsü; oyun dosyası verilmez, kullanıcı kendi kartuşunun kopyasını kullanır.

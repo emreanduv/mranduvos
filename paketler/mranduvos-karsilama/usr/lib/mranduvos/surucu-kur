@@ -4,7 +4,15 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 KART="$(lspci -nn | grep -Ei 'vga|3d|display' || true)"
 echo "$KART"
-if echo "$KART" | grep -qi nvidia; then
+# İki kartlı bilgisayar (ör. AMD + NVIDIA): ekranın bağlı olduğu AMD/Intel kartı kendi açık sürücüsüyle çalışır;
+# NVIDIA'nın kapalı sürücüsü onunla çakışabildiği için kendiliğinden kurulmaz, NVIDIA kartı açık sürücüyle (nouveau) kalır.
+if echo "$KART" | grep -qi nvidia && echo "$KART" | grep -qiE 'amd|ati|radeon|intel' && [ "${1:-}" != "--nvidia" ]; then
+  echo "Bu bilgisayarda NVIDIA'nın yanında AMD/Intel ekran kartı da var."
+  echo "Ekran kartları açık sürücüleriyle (Mesa: OpenGL, Vulkan, video hızlandırma) çalışıyor; NVIDIA'nın kapalı sürücüsü"
+  echo "çakışma yapabileceği için kurulmadı. Yalnız NVIDIA kartını kullanacaksan: surucu-kur --nvidia"
+  apt-get update
+  apt-get install -y --only-upgrade firmware-misc-nonfree firmware-amd-graphics firmware-intel-graphics firmware-nvidia-graphics firmware-realtek firmware-sof-signed mesa-vulkan-drivers mesa-va-drivers || true
+elif echo "$KART" | grep -qi nvidia; then
   echo "NVIDIA kartı bulundu; Debian'ın NVIDIA sürücüsü kuruluyor (yeniden başlatma gerekir)."
   apt-get update
   apt-get install -y linux-headers-amd64 nvidia-driver firmware-nvidia-graphics
