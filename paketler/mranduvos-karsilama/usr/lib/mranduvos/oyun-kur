@@ -18,7 +18,7 @@ import urllib.request
 LISTE = "/usr/share/mranduvos/oyunlar.json"
 KOK = "/opt/mranduvos/oyunlar"
 ADRES = "https://github.com/emreanduv/mranduvos/releases/download/oyunlar/"
-SIMGELER = ("simge-512.png", "icon-512.png", "simge-192.png", "icon-192.png", "icons/icon-512.webp",
+SIMGELER = ("mranduvos-simge.png", "simge-512.png", "icon-512.png", "simge-192.png", "icon-192.png", "icons/icon-512.webp",
             "icons/icon-512.png", "assets/icon.png", "icon.png", "simge.png", "favicon.png")
 
 
