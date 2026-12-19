@@ -101,6 +101,11 @@ def main():
     if not a:
         sys.exit(__doc__)
     if a[0] == "--kaldir":
+        # kaldırılan ürün ertesi gün "hepsi" işaretiyle geri gelmesin
+        try:
+            os.remove(os.path.join(KOK, ".hepsi"))
+        except OSError:
+            pass
         for k in a[1:]:
             if k in oyunlar:
                 shutil.rmtree(os.path.join(KOK, k), ignore_errors=True)
@@ -111,8 +116,12 @@ def main():
         secilen, guncelle = [], False
     elif a[0] == "--hepsi":
         secilen, guncelle = list(oyunlar), False
+        # "Hepsini kur" diyen kişiye sonradan listeye giren yeni ürünler de günlük güncellemeyle gelir
+        os.makedirs(KOK, exist_ok=True)
+        open(os.path.join(KOK, ".hepsi"), "w").close()
     elif a[0] == "--guncelle":
-        secilen = [k for k in oyunlar if os.path.isdir(os.path.join(KOK, k))]
+        hepsi = os.path.isfile(os.path.join(KOK, ".hepsi"))
+        secilen = [k for k in oyunlar if hepsi or os.path.isdir(os.path.join(KOK, k))]
         guncelle = True
     else:
         bilinmeyen = [k for k in a if k not in oyunlar]

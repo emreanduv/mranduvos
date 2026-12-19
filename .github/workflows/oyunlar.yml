@@ -33,13 +33,25 @@ jobs:
           python3 - <<'PY' > is/liste.tsv
           import json
           for o in json.load(open('oyunlar/oyunlar.json'))['oyunlar']:
-              print('\t'.join([o['anahtar'], o['repo'], o['dizin'], o['yapi']]))
+              # boş alan "-" yazılır: sekme IFS'de boş alanlar birleşip kayardı
+              print('\t'.join([o['anahtar'], o['repo'], o['dizin'], o['yapi'] or '-',
+                               o.get('dal') or '-', 'km3' if o.get('km3') else '-']))
           PY
           printf '{\n' > cikti/oyunlar-surum.json
           ilk=1
-          while IFS=$'\t' read -r anahtar repo dizin yapi; do
-            echo "::group::$anahtar ($repo)"
-            if ! git clone -q --depth 1 "https://github.com/emreanduv/$repo" "is/$anahtar"; then
+          # Kaptan Mecit 3 (Godot) web derlemesi: KM ve CBM'in "Modern" maç görünümü (<dizin>/modern/)
+          km3_hazirla() {
+            [ -s is/_km3web/index.pck ] && return 0
+            [ -f is/_km3hata ] && return 1
+            git clone -q --depth 1 https://github.com/emreanduv/kaptan-mecit is/_km3src \
+              && ( cd is/_km3src && { [ -f .gitattributes ] && grep -q 'filter=lfs' .gitattributes && git lfs pull || true; } ) \
+              && bash is/_km3src/araclar/km3-web-disa.sh "$PWD/is/_km3web" && return 0
+            touch is/_km3hata; return 1
+          }
+          while IFS=$'\t' read -r anahtar repo dizin yapi dal km3; do
+            echo "::group::$anahtar ($repo${dal:+ @$dal})"
+            [ "$dal" = - ] && dal=""
+            if ! git clone -q --depth 1 ${dal:+--branch "$dal"} "https://github.com/emreanduv/$repo" "is/$anahtar"; then
               echo "::warning::$repo alınamadı, atlandı"; echo "::endgroup::"; continue
             fi
             ( cd "is/$anahtar"; [ -f .gitattributes ] && grep -q 'filter=lfs' .gitattributes && git lfs pull || true )
@@ -48,6 +60,10 @@ jobs:
             fi
             if [ ! -f "is/$anahtar/$dizin/index.html" ]; then
               echo "::warning::$anahtar: $dizin/index.html yok, atlandı"; echo "::endgroup::"; continue
+            fi
+            if [ "$km3" = km3 ] && [ ! -f "is/$anahtar/$dizin/modern/index.html" ]; then
+              if km3_hazirla; then cp -r is/_km3web "is/$anahtar/$dizin/modern"
+              else echo "::warning::$anahtar: Modern görünüm (KM3) derlenemedi, klasik görünümle paketlendi"; fi
             fi
             # mağaza derlemesinde gizli değerden üretilen iletisim.js yoksa boş yedeği (istek hatası olmasın)
             if grep -q 'src="iletisim.js"' "is/$anahtar/$dizin/index.html" && [ ! -f "is/$anahtar/$dizin/iletisim.js" ]; then
