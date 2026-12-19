@@ -15,7 +15,8 @@ import tarfile
 import tempfile
 import urllib.request
 
-LISTE = "/usr/share/mranduvos/oyunlar.json"
+SISTEM_LISTE = "/usr/share/mranduvos/oyunlar.json"
+GUNCEL_LISTE = "/var/lib/mranduvos/oyunlar.json"  # Release'teki son liste (SHA256SUMS ile denetlenir)
 KOK = "/opt/mranduvos/oyunlar"
 ADRES = "https://github.com/emreanduv/mranduvos/releases/download/oyunlar/"
 SIMGELER = ("mranduvos-simge.png", "simge-512.png", "icon-512.png", "simge-192.png", "icon-192.png", "icons/icon-512.webp",
@@ -94,12 +95,45 @@ def kur(o, oz, guncelle=False):
     return True
 
 
+def liste_tazele(oz):
+    """Yeni eklenen oyun ve uygulamalar, sistem paketi güncellenmeden de gelsin:
+    Release'teki oyunlar.json SHA256SUMS ile denetlenip /var/lib/mranduvos'a yazılır."""
+    if "oyunlar.json" not in oz:
+        return
+    veri = indir("oyunlar.json")
+    if hashlib.sha256(veri).hexdigest() != oz["oyunlar.json"]:
+        print("Oyun listesi denetimi tutmadı, eski liste kullanılıyor", flush=True)
+        return
+    yeni = json.loads(veri)
+    if not isinstance(yeni.get("oyunlar"), list) or not yeni["oyunlar"]:
+        return
+    os.makedirs(os.path.dirname(GUNCEL_LISTE), exist_ok=True)
+    gecici = GUNCEL_LISTE + ".yeni"
+    with open(gecici, "wb") as f:
+        f.write(veri)
+    os.chmod(gecici, 0o644)
+    os.replace(gecici, GUNCEL_LISTE)
+
+
+def liste_oku():
+    yol = GUNCEL_LISTE if os.path.isfile(GUNCEL_LISTE) else SISTEM_LISTE
+    with open(yol, encoding="utf-8") as f:
+        return {o["anahtar"]: o for o in json.load(f)["oyunlar"]}
+
+
 def main():
-    with open(LISTE, encoding="utf-8") as f:
-        oyunlar = {o["anahtar"]: o for o in json.load(f)["oyunlar"]}
+    oyunlar = liste_oku()
     a = sys.argv[1:]
     if not a:
         sys.exit(__doc__)
+    oz = None
+    if a[0] != "--kaldir":
+        try:
+            oz = ozetler()
+            liste_tazele(oz)
+            oyunlar = liste_oku()
+        except (OSError, ValueError) as e:
+            sys.exit(f"Oyun listesine ulaşılamadı (internet?): {e}")
     if a[0] == "--kaldir":
         # kaldırılan ürün ertesi gün "hepsi" işaretiyle geri gelmesin
         try:
@@ -130,10 +164,6 @@ def main():
         secilen, guncelle = a, False
     degisti = a[0] == "--kaldir"
     if secilen:
-        try:
-            oz = ozetler()
-        except OSError as e:
-            sys.exit(f"Oyun listesine ulaşılamadı (internet?): {e}")
         for k in secilen:
             try:
                 degisti = kur(oyunlar[k], oz, guncelle) or degisti

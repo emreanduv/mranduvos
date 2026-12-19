@@ -234,6 +234,30 @@
    "port": 19251,
    "tr": "Kulübünü seç, sezonu yönet",
    "en": "Pick your club and run the season"
+  },
+  {
+   "anahtar": "uc-yurdu",
+   "ad": "Uç Yurdu",
+   "repo": "uc-yurdu",
+   "dal": "webgl",
+   "dizin": ".",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19252,
+   "tr": "Sınır boyunda obanı kur, akınlara dayan",
+   "en": "Build your frontier camp, hold off the raids"
+  },
+  {
+   "anahtar": "kervansaray",
+   "ad": "Kervansaray",
+   "repo": "kervansaray",
+   "dal": "webgl",
+   "dizin": ".",
+   "yapi": "",
+   "tur": "oyun",
+   "port": 19253,
+   "tr": "Kapadokya'da hanını işlet",
+   "en": "Run your inn in Cappadocia"
   }
  ]
 }

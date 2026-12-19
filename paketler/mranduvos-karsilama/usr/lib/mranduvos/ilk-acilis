@@ -3,11 +3,20 @@
 # Canlı USB oturumunda çalışmaz. Başarınca bir daha uğraşmaz.
 grep -qw 'boot=live' /proc/cmdline && exit 0
 IZ=/var/lib/mranduvos/claude-kuruldu
+# Mr. Anduv! oyun ve uygulamaları (MrAnduvOS'ta tam ve ücretsiz): ilk internet bağlantısında bir kez
+# hepsi kurulur; ".hepsi" işaretiyle sonradan listeye girenler de günlük güncellemeyle gelir.
+# Kişi bir ürünü kaldırırsa geri getirilmez (işaret bir kez konur).
+oyunlar_kur() {
+  OI=/var/lib/mranduvos/oyunlar-kuruldu
+  [ -e "$OI" ] && return 0
+  /usr/lib/mranduvos/oyun-kur --hepsi && touch "$OI"
+}
 mkdir -p /var/lib/mranduvos
 /usr/lib/mranduvos/cowork-hazirla
 if [ -e "$IZ" ] || command -v claude-desktop >/dev/null 2>&1; then
   touch "$IZ"
   /usr/lib/mranduvos/populer-uygulamalar || true
+  oyunlar_kur || true
   exit 0
 fi
 for _ in $(seq 1 30); do
@@ -17,4 +26,5 @@ done
 if /usr/lib/mranduvos/claude-kur; then touch "$IZ"; fi
 # Çok kullanılan uygulamalar (Chrome, Spotify, Telegram, Discord, Zoom, VS Code, OBS)
 /usr/lib/mranduvos/populer-uygulamalar || true
+oyunlar_kur || true
 exit 0
