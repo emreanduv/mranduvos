@@ -1,0 +1,7 @@
+--- a/www/index.html
++++ b/www/index.html
+@@ -612,3 +612,3 @@
+  $('cNow').textContent=t('now')+stop(Math.min(unlocked,1923));
+- $('bFull').classList.toggle('hide',full());$('bFull').textContent=t('pT')+' · '+PRICE;
++ $('bFull').classList.toggle('hide',WEBK()||full());$('bFull').textContent=t('pT')+' · '+PRICE;
+  setTab(tab);$('home').classList.remove('hide')}

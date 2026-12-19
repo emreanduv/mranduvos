@@ -1,0 +1,7 @@
+--- a/www/index.html
++++ b/www/index.html
+@@ -1130,3 +1130,3 @@
+ function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'));blip(523,1046,.4,'triangle',.1);}drawFullChip();if(document.getElementById('fullp').classList.contains('on')){if(fullFor)startBolum(fullFor);else{state='menu';show('menu');renderMenu();}}}
+-function drawFullChip(){const show_=PAID()&&!SAVE.full;$('bFull').hidden=!show_;$('bFull').textContent='★ '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!show_;}
++function drawFullChip(){const show_=PAID()&&!WEBKILIT()&&!SAVE.full;$('bFull').hidden=!show_;$('bFull').textContent='★ '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!show_;}
+ $('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>{state='menu';show('menu');renderMenu();};

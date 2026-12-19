@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 import zipfile
+import tempfile
+from pathlib import Path
 
 EV = os.path.expanduser("~")
 KOK = os.path.join(EV, ".local/share/mranduvos/cm0102")
@@ -29,11 +31,10 @@ def ortam():
 
 
 def oyun_exe():
-    for desen in ("drive_c/Program Files*/*hampionship*/cm0102.exe", "drive_c/Program Files*/*/*/cm0102.exe",
-                  "drive_c/**/cm0102.exe"):
-        bul = glob.glob(os.path.join(ONEK, desen), recursive=True)
-        if bul:
-            return bul[0]
+    for kok, _, dosyalar in os.walk(os.path.join(ONEK, "drive_c")):
+        for ad in dosyalar:
+            if ad.lower() == "cm0102.exe" and not os.path.islink(os.path.join(kok, ad)):
+                return os.path.join(kok, ad)
     return None
 
 
@@ -42,7 +43,7 @@ def kisayol_yaz(exe):
     with open(KISAYOL, "w", encoding="utf-8") as f:
         f.write("[Desktop Entry]\nType=Application\nName=Championship Manager 01/02\n"
                 "Comment=Futbol menajerlik klasiği (ücretsiz sürüm)\nComment[en]=Classic football management (freeware)\n"
-                f"Exec=env WINEPREFIX={ONEK} WINEDEBUG=-all wine \"{exe}\"\nPath={os.path.dirname(exe)}\n"
+                "Exec=/usr/lib/mranduvos/cm0102-kur\n"
                 "Icon=applications-games\nCategories=Game;SportsGame;\nTerminal=false\n")
     print("Menüye eklendi: Oyunlar → Championship Manager 01/02", flush=True)
 
@@ -59,24 +60,38 @@ def indirilen():
 
 
 def kalip_ac(dosya):
+    with tempfile.TemporaryDirectory(dir=KOK) as tmp:
+        yeni = os.path.join(tmp, "cd")
+        setup = ayikla(dosya, yeni)
+        onceki = os.path.join(tmp, "onceki")
+        if os.path.lexists(CD):
+            os.rename(CD, onceki)
+        try:
+            os.rename(yeni, CD)
+        except OSError:
+            if os.path.exists(onceki):
+                os.rename(onceki, CD)
+            raise
+        return os.path.join(CD, os.path.relpath(setup, yeni))
+
+
+def ayikla(dosya, CD):
     """Zip'i ve içindeki CD kalıbını KOK/cd altına açar; setup.exe'nin yolunu döndürür."""
-    if os.path.isdir(CD):
-        shutil.rmtree(CD)
     os.makedirs(CD)
-    gecici = os.path.join(KOK, "zip")
+    gecici = os.path.join(os.path.dirname(CD), "zip")
     kalip = dosya
     if dosya.lower().endswith(".zip"):
-        if os.path.isdir(gecici):
-            shutil.rmtree(gecici)
         with zipfile.ZipFile(dosya) as z:
-            for ad in z.namelist():   # zip içinden dışarı yazma (..) engellenir
-                if ad.startswith("/") or ".." in ad.split("/"):
-                    sys.exit("Zip içinde güvensiz yol var; kurulum durduruldu.")
+            if len(z.filelist) > 30000 or sum(a.file_size for a in z.filelist) > 2 * 1024**3:
+                sys.exit("Arşiv boyutu sınırı aşıldı.")
+            for ad in z.namelist():
+                if ad.startswith("/") or ".." in ad.split("/") or "\\" in ad or ":" in ad:
+                    sys.exit("Güvensiz arşiv yolu.")
             z.extractall(gecici)
         kaliplar = [p for p in glob.glob(os.path.join(gecici, "**/*"), recursive=True)
                     if p.lower().endswith((".iso", ".mdf", ".bin"))]
-        setup = [p for p in glob.glob(os.path.join(gecici, "**/setup.exe"), recursive=True)]
-        if setup:   # zip doğrudan CD içeriğiyse
+        setup = [str(p) for p in Path(gecici).rglob("*") if p.name.lower() == "setup.exe" and p.is_file()]
+        if setup and not kaliplar:   # zip doğrudan CD içeriğiyse
             shutil.rmtree(CD)
             shutil.copytree(os.path.dirname(setup[0]), CD)
             return os.path.join(CD, os.path.basename(setup[0]))
@@ -92,7 +107,11 @@ def kalip_ac(dosya):
         sys.exit("CD kalıbını açacak araç yok (7zip). Güncellemeler'e dokunup yeniden dene.")
     if r.returncode != 0:
         sys.exit("CD kalıbı açılamadı.")
+    for p in Path(CD).rglob("*"):
+        if p.is_symlink() or not (p.is_dir() or p.is_file()):
+            sys.exit("CD içinde desteklenmeyen bağlantı veya dosya.")
     setup = glob.glob(os.path.join(CD, "**/[Ss][Ee][Tt][Uu][Pp].[Ee][Xx][Ee]"), recursive=True)
+    setup = [p for p in setup if os.path.isfile(p)]
     if not setup:
         sys.exit("CD kalıbında kurulum programı (setup.exe) bulunamadı.")
     return setup[0]
@@ -107,7 +126,7 @@ def cd_surucusu():
         os.remove(hedef)
     os.symlink(CD, hedef)
     subprocess.run(["wine", "reg", "add", r"HKLM\Software\Wine\Drives", "/v", "d:", "/t", "REG_SZ", "/d", "cdrom", "/f"],
-                   env=ortam(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                   env=ortam(), check=True, stdout=subprocess.DEVNULL)
 
 
 def kur():
@@ -123,12 +142,27 @@ def kur():
         return 0
     print(f"==> Bulundu: {os.path.basename(dosya)}", flush=True)
     os.makedirs(KOK, exist_ok=True)
+    if not os.path.isfile(dosya) or os.path.islink(dosya):
+        sys.exit("Geçersiz kurulum dosyası.")
+    import gi
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import Gtk
+    soru = Gtk.MessageDialog(message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.YES_NO,
+                             text="Bu dosyadaki program hesabınızla çalışacak. Kaynağına güveniyor musunuz?")
+    soru.format_secondary_text(dosya)
+    soru.set_default_response(Gtk.ResponseType.NO)
+    yanit = soru.run()
+    soru.destroy()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    if yanit != Gtk.ResponseType.YES:
+        return 1
     setup = kalip_ac(dosya)
     print("==> Wine hazırlanıyor (ilk seferde biraz sürer)", flush=True)
-    subprocess.run(["wineboot", "-u"], env=ortam(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(["wineboot", "-u"], env=ortam(), check=True, stdout=subprocess.DEVNULL)
     cd_surucusu()
     print("==> Kurulum programı açılıyor: 'Next / İleri' ile tamamla (varsayılan klasör kalsın)", flush=True)
-    subprocess.run(["wine", setup], env=ortam(), cwd=os.path.dirname(setup))
+    subprocess.run(["wine", setup], env=ortam(), cwd=os.path.dirname(setup), check=True)
     exe = oyun_exe()
     if not exe:
         sys.exit("Kurulum tamamlanmadı ya da oyun bulunamadı. Kartı yeniden açarak tekrar deneyebilirsin.")
@@ -142,6 +176,7 @@ def main():
         exe = oyun_exe()
         if exe and os.path.exists(KISAYOL):
             cd_surucusu()
+            os.chdir(os.path.dirname(exe))
             os.execvpe("wine", ["wine", exe], dict(ortam(), PWD=os.path.dirname(exe)))
     sys.exit(kur())
 

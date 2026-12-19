@@ -1,0 +1,12 @@
+--- a/www/js/oyun.js
++++ b/www/js/oyun.js
+@@ -1418,3 +1418,3 @@
+   $('setFsRow').hidden = !(HOST || document.fullscreenEnabled) || D.platform === 'android' || D.platform === 'ios';
+-  $('setFullRow').hidden = !PAID;
++  $('setFullRow').hidden = !PAID || WEBK;
+   $('setBuy').hidden = !!S.full;
+@@ -1517,3 +1517,3 @@
+ $('bFull').addEventListener('click', () => { SFX.click(); openFull(); });
+-function drawFullChip() { $('bFull').hidden = !PAID || !!S.full || freeLim() >= NL; }
++function drawFullChip() { $('bFull').hidden = !PAID || WEBK || !!S.full || freeLim() >= NL; }
+ drawFullChip();

@@ -67,6 +67,8 @@ METIN = {
         "telefon_alt": "Dosya, bildirim ve pano paylaşımı",
         "uzak": "Uzaktan erişim",
         "uzak_alt": "Bu bilgisayara her yerden bağlan (yeniden başlasa da)",
+        "uzak_kapat": "Uzaktan erişimi kapat",
+        "uzak_uyari": "Sistem servisini durdurur. Bu bağlantı kesilebilir.",
         "uzak_acik": "Uzaktan erişim açık: RustDesk",
         "yazici": "Yazıcılar",
         "yazici_alt": "Ağdaki ve USB yazıcılar kendiliğinden bulunur",
@@ -159,6 +161,8 @@ METIN = {
         "telefon_alt": "Share files, notifications and clipboard",
         "uzak": "Remote access",
         "uzak_alt": "Reach this computer from anywhere (even after a restart)",
+        "uzak_kapat": "Turn off remote access",
+        "uzak_uyari": "Stops the system service. This session may disconnect.",
         "uzak_acik": "Remote access is on: RustDesk",
         "yazici": "Printers",
         "yazici_alt": "Network and USB printers are found automatically",
@@ -553,6 +557,9 @@ class Karsilama(Gtk.Window):
             self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
                        lambda: baslat(["xfdesktop-settings"] if var_mi("xfdesktop-settings") else ["cinnamon-settings", "backgrounds"])),
         ]
+        if os.path.exists("/etc/mranduvos/uzak-erisim"):
+            kartlar.append(self._kart("network-offline", self.m("uzak_kapat"), self.m("uzak_uyari"),
+                                     lambda: self.calistir(["pkexec", f"{ARACLAR}/uzak-erisim", "kapat"])))
         kutu.pack_start(self._izgara(kartlar), False, False, 6)
         return kutu
 

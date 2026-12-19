@@ -1,0 +1,7 @@
+--- a/www/index.html
++++ b/www/index.html
+@@ -1942,3 +1942,3 @@
+ function grantFull(){if(!SAVE.full){SAVE.full=1;save();toast(T('fullOk'),'#8ff0a4',2.2);blip(523,1046,.4)}drawFullChip();if($('fullp').classList.contains('on')){if(fullFor)startGame('career',fullFor);else toMenu()}}
+-function drawFullChip(){const s=PAID()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
++function drawFullChip(){const s=PAID()&&!WEBKILIT()&&!SAVE.full;$('bFull').hidden=!s;$('bFull').innerHTML='&#x2605;&#xFE0E; '+T('fullT');const r=$('setFullRow');if(r)r.hidden=!s}
+ $('fBuy').onclick=()=>buyFull();$('fRestore').onclick=()=>restorePurchases(true);$('fLater').onclick=()=>toMenu();$('bFull').onclick=()=>openFull(null);
