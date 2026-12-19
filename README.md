@@ -20,7 +20,7 @@ Ayrıntılı adımlar: [belge/KURULUM.md](belge/KURULUM.md).
 
 | | |
 |---|---|
-| Masaüstü | XFCE (altta tek panel, Whisker menü) ya da Cinnamon; ikisinde de Gece Ufku duvar kâğıtları, Mint-Y koyu kırmızı tema, Inter yazı tipi |
+| Masaüstü | XFCE (altta tek panel, Whisker menü) ya da Cinnamon; ikisinde de 30 duvar kâğıdı (Gece Ufku ile açılır, her dakika sıradaki gelir; Masaüstü ayarlarından kapatılabilir), al klasörlü simge teması, Mint-Y koyu kırmızı tema, Inter yazı tipi |
 | Açılış | Açılış ilerledikçe ufuktan doğan güneş (Plymouth), Gece Ufku GRUB menüsü |
 | Karşılama | İlk ekranda dil sorusu; güncellemeler, yazılım, yedekleme, Claude, oyunlar tek yerde |
 | Claude | Anthropic'in resmi deposu hazır; ilk açılışta Claude Desktop kurulur, Cowork için sanallaştırma ayarlanır |
