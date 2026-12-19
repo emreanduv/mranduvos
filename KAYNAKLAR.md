@@ -38,3 +38,13 @@ Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kayn
 
 ## Uzaktan erişim servisi (19 Aralık 2026)
 - RustDesk (AGPL-3.0): Flathub kopyası yerine resmî .deb (github.com/rustdesk/rustdesk/releases, son sürüm, GitHub'ın verdiği SHA-256 özetiyle denetlenir); systemd servisi giriş ekranında da çalışır.
+
+## Yayın ve konsol/bulut oyun (19 Aralık 2026)
+- OBS Studio (GPL-2.0) + obs-vkcapture (GPL-2.0) + OBS GStreamer eklentisi, GPU Screen Recorder (GPL-3.0), EasyEffects (GPL-3.0), qpwgraph (GPL-2.0), AntiMicroX (GPL-3.0), Protontricks (GPL-3.0): Flathub.
+- chiaki-ng (AGPL-3.0, PlayStation Remote Play), Greenlight (MIT, Xbox uzaktan oynatma/bulut), PCSX2 (GPL-3.0), PPSSPP (GPL-2.0), RPCS3 (GPL-2.0), Dolphin (GPL-2.0+): Flathub. BIOS/yazılım/oyun dosyası verilmez.
+- GeForce NOW (play.geforcenow.com) ve Xbox Cloud Gaming (xbox.com/play): web uygulaması olarak kendi penceresinde; hesap ve üyelik kullanıcınındır.
+- Alınmayan: DuckStation (lisansı ticari olmayan/türetilemez, kuralımıza aykırı).
+
+## Championship Manager 01/02 (19 Aralık 2026)
+- Oyun: Eidos'un 2008 sonunda ücretsiz indirilebilir yaptığı sürüm (freeware). Dosyası dağıtılmaz; kullanıcı kendisi indirir (fmscout.com ücretsiz indirme sayfası, topluluk: champman0102.co.uk). MrAnduvOS yalnız indirilen dosyayı Wine ile kurar.
+- 7zip (LGPL-2.1+, Debian): CD kalıbını açmak için.

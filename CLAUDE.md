@@ -8,7 +8,7 @@ Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv
 - **İki sürüm** (Emre'nin kararları, 16 Aralık 2026): **XFCE** ("eski PC dostu olması için XFCE olmalı"; varsayılan, önerilen) ve **Cinnamon** ("var olanı da bozmayalım, hem XFCE olsun hem de bir önceki"). Ortak paketler `config/package-lists/ortak.list.chroot`, masaüstüne özgü olanlar `masaustu/<xfce|cinnamon>.list.chroot`. Bir sürüme eklenen özellik öbürünü bozmamalı; iki ISO da her derlemede üretilir ve Ventoy'la denenir.
 - **Ventoy'la kurulabilmeli** (Emre'nin kararı, 16 Aralık 2026): ISO, Ventoy'lu USB'ye dosya olarak atılıp oradan açılır ve kurulur; Linux Mint ve Pardus'taki gibi. Her önemli değişiklikte Ventoy açılışı denenir (`belge/ventoy-deneme.sh`).
 - İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
-- Casper'da iyi oturursa Dell Precision de MrAnduvOS'a geçebilir. O zamana kadar Dell Windows'ta kalır; Dell'e dokunulmaz.
+- **Dell Precision da MrAnduvOS'a geçiyor** (Emre'nin kararı, 19 Aralık 2026): Windows kaldırılır, diskin tamamına XFCE kurulur. Dell'de RX 580 + Quadro K620 iki ekran kartı birlikte: AMD açık sürücüyle çalışır, NVIDIA kapalı sürücüsü kendiliğinden kurulmaz (`surucu-kur`). Mac'ten RustDesk (Uzaktan erişim kartı) ile bağlanılır.
 
 ## Motto (Emre, 18 Aralık 2026)
 **Linux tabanlı, Windows kolaylığı, macOS rahatlığı.**
@@ -83,7 +83,7 @@ Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kata
 - `oyunlar/oyunlar.json`: bütün oyun ve uygulamalar (anahtar, depo, web klasörü, gerekirse vite derlemesi, **sabit port**). Yeni ürün listenin sonuna yeni portla eklenir; port hiç değişmez (kayıtlar porta bağlıdır).
 - `.github/workflows/oyunlar.yml`: her gün her ürünün main'deki son web sürümünü alır, gerekeni derler, `oyunlar` Release'ine paketler (SHA256SUMS ile).
 - MrAnduvOS'ta: karşılama → Oyunlar → "Mr. Anduv! oyunları" (tek tek ya da Hepsini kur); `oyun-kur` indirir, denetler, /opt/mranduvos/oyunlar altına kurar, menüye ekler; `hep-guncel` her gün günceller. `mranduvos-oyun-sunucu` her ürünü yalnız 127.0.0.1'de kendi portunda sunar ve sayfaya `window.MRANDUVOS` işaretini ekler; `mranduvos-oyun <anahtar>` kendi penceresinde açar. İnternetsiz çalışır.
-- Tam Sürüm: ortak `tam-surum.js` satışı yalnız iOS/Android mağaza uygulamasında açar; MrAnduvOS'taki yerel sürümler tam açılır. Mağazalardaki fiyat ve 23 kuralı değişmez. Mağaza uygulamalarında ve mağaza metinlerinde MrAnduvOS'taki ücretsiz sürüm anılmaz (mağaza kuralları).
+- Tam Sürüm: ortak `tam-surum.js` satışı yalnız iOS/Android mağaza uygulamasında açar; başka bilgisayardaki web sürümleri 23. bölümde durur (kilit ekranı mağaza ve MrAnduvOS bağlantılı; kendi kilidi olan oyunlarda `ortak/web-kilit.js`); MrAnduvOS'taki yerel sürümler tam açılır. Mağazalardaki fiyat ve 23 kuralı değişmez. Mağaza uygulamalarında ve mağaza metinlerinde MrAnduvOS'taki ücretsiz sürüm anılmaz (mağaza kuralları).
 
 ## Oyun katmanı (Emre'nin özel ricası, 18 Aralık 2026)
 "Bu işletim sistemimizde ben dahil kullanıcılar rahatlıkla hem eski oyunları hem yeni oyunları sorunsuz, zahmetsiz oynayabilsin."
@@ -91,6 +91,8 @@ Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kata
 - ISO'da hazır: oyun kolları için `steam-devices`, Vulkan sürücüleri. Büyük uygulamalar ISO'ya gömülmez (2 GB sınırı), tek tıkla kurulur.
 - Eski bilgisayar notu: Vulkan desteklemeyen eski ekran kartlarında (ör. Acer Extensa 5630) DirectX 10-12 oyunları çalışmaz; DirectX 9 ve öncesi, DOS ve konsol klasikleri çalışır.
 - Mr. Anduv! oyunlarının web sürümleri karşılama uygulamasından açılır.
+- **Yayıncı ve oyuncu dostu (Emre, 19 Aralık 2026):** Oyunlar sekmesinde tek tık **Yayın paketi** (`yayin-paketi`): OBS Studio + oyun yakalama eklentisi (Steam'in çalışma ortamına uygun Vulkan katmanıyla) + GStreamer eklentisi, GPU Screen Recorder, EasyEffects, qpwgraph, Discord, AntiMicroX. Uygulama Merkezi'nde "Yayın ve kayıt" ve "Konsol ve bulut oyun" grupları: chiaki-ng (PlayStation 4/5 Remote Play), Greenlight (Xbox uzaktan oynatma ve bulut), GeForce NOW ve Xbox Cloud Gaming (kendi penceresinde), PCSX2, PPSSPP, RPCS3, Dolphin, Game Boy için mGBA. Öykünücülere BIOS, yazılım ya da oyun dosyası verilmez; kullanıcı kendi konsolunun ve oyunlarının kopyasını kullanır. NC/ND lisanslı öykünücüler (ör. DuckStation) alınmaz.
+- **Championship Manager 01/02 (Emre, 19 Aralık 2026):** Eidos 2008 sonunda ücretsiz indirilebilir yaptı (freeware; açık kaynak değil, dağıtım hakkı hak sahibinde), bu yüzden oyun dosyası ISO'ya ya da depoya konmaz. Oyunlar sekmesindeki kart `cm0102-kur`'u çalıştırır: İndirilenler'de dosya yoksa ücretsiz indirme sayfasını ve topluluk sitesini (champman0102.co.uk) açar; dosya varsa zip'i ve CD kalıbını (7zip) açar, ayrı bir Wine önekinde kurulumu başlatır, kalıbı Wine'da D: CD sürücüsü yapar, menüye kısayol koyar; kuruluysa oyunu açar. Topluluğun GPL-3.0 yerel bağlantı noktası (CM 01/02 Bosman Edition) olgunlaşınca Wine'sız seçenek olarak değerlendirilir. GeForce NOW'ın yerel Linux uygulaması NVIDIA'nın kendi Flatpak deposunda; Flathub'a girerse kataloğa yerel uygulama olarak alınır.
 
 ## Derleme
 - `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo MRANDUVOS_MASAUSTU=xfce ./derle.sh` (ya da `cinnamon`).
