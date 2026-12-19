@@ -11,7 +11,8 @@ import json
 import os
 import threading
 
-LISTE = "/usr/share/mranduvos/oyunlar.json"
+GUNCEL_LISTE = "/var/lib/mranduvos/oyunlar.json"   # oyun-kur Release'ten denetleyip yazar
+LISTE = GUNCEL_LISTE if os.path.isfile(GUNCEL_LISTE) else "/usr/share/mranduvos/oyunlar.json"
 KOK = "/opt/mranduvos/oyunlar"
 ISARET = b'<script>window.MRANDUVOS={surum:1};</script>'
 

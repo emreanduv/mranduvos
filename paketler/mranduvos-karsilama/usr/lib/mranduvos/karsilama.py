@@ -614,7 +614,9 @@ class Karsilama(Gtk.Window):
 
     def _bizimkiler(self, tur=None):
         try:
-            with open(os.path.join(PAYLASIM, "oyunlar.json"), encoding="utf-8") as f:
+            guncel = "/var/lib/mranduvos/oyunlar.json"
+            yol = guncel if os.path.isfile(guncel) else os.path.join(PAYLASIM, "oyunlar.json")
+            with open(yol, encoding="utf-8") as f:
                 liste = json.load(f)["oyunlar"]
         except (OSError, ValueError, KeyError):
             return []
