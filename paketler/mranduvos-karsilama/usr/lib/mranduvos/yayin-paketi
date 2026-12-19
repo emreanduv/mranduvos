@@ -6,21 +6,27 @@
 #  Sohbet        : Discord
 #  Kumanda       : AntiMicroX (oyun kolunu klavye/fareye eşleme)
 # Hepsi açık kaynak ve ücretsiz (Discord hariç; kendi koşullarıyla gelir). Twitch, YouTube, Kick hesapları kullanıcınındır.
-set -e
+set -eu
+hata=0
 echo "==> Flathub uygulamaları (biraz sürebilir)"
 flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 for uyg in com.obsproject.Studio com.obsproject.Studio.Plugin.OBSVkCapture com.obsproject.Studio.Plugin.Gstreamer \
            com.dec05eba.gpu_screen_recorder com.github.wwmm.easyeffects org.rncbc.qpwgraph com.discordapp.Discord \
            io.github.antimicrox.antimicrox; do
   echo "--> $uyg"
-  flatpak install -y --noninteractive --system flathub "$uyg" || echo "atlandı: $uyg"
+  flatpak install -y --noninteractive --system flathub "$uyg" || { echo "atlandı: $uyg" >&2; hata=1; }
 done
 # Steam (Flathub) içindeki Vulkan oyunlarını OBS'nin yakalayabilmesi için Steam'in çalışma ortamına uygun katman
 if flatpak info --system com.valvesoftware.Steam >/dev/null 2>&1; then
-  dal=$(flatpak info --system com.valvesoftware.Steam | awk -F': *' '/^ *Runtime:/{print $2}' | sed 's|.*/||')
-  if [ -n "$dal" ]; then
+  runtime=$(flatpak info --system --show-runtime com.valvesoftware.Steam)
+  dal=${runtime##*/}
+  if [ -n "$dal" ] && [ "$dal" != "$runtime" ]; then
     echo "--> Steam oyunları için yakalama katmanı ($dal)"
-    flatpak install -y --noninteractive --system flathub "org.freedesktop.Platform.VulkanLayer.OBSVkCapture//$dal" || echo "atlandı: yakalama katmanı"
+    flatpak install -y --noninteractive --system flathub "org.freedesktop.Platform.VulkanLayer.OBSVkCapture//$dal" || { echo "atlandı: yakalama katmanı" >&2; hata=1; }
+  else
+    echo "Steam çalışma ortamı belirlenemedi." >&2
+    hata=1
   fi
 fi
+[ "$hata" = 0 ] || exit 1
 echo "Yayın paketi kuruldu. OBS'yi açınca 'Oyun Yakalama' ya da 'Pencere Yakalama' kaynağı eklemen yeterli."
