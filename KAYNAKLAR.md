@@ -35,3 +35,6 @@ Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kayn
 - Sunshine (GPL-3.0, Flathub dev.lizardbyte.app.Sunshine) + Moonlight (GPL-3.0, Flathub com.moonlight_stream.Moonlight): oyun yayını.
 - Chrome Uzak Masaüstü: Google'ın resmî .deb'i (dl.google.com), kendi koşullarıyla; ISO'ya gömülmez, istenince kurulur.
 - mGBA (MPL-2.0, Flathub io.mgba.mGBA): Game Boy / Color / Advance öykünücüsü; oyun dosyası verilmez, kullanıcı kendi kartuşunun kopyasını kullanır.
+
+## Uzaktan erişim servisi (19 Aralık 2026)
+- RustDesk (AGPL-3.0): Flathub kopyası yerine resmî .deb (github.com/rustdesk/rustdesk/releases, son sürüm, GitHub'ın verdiği SHA-256 özetiyle denetlenir); systemd servisi giriş ekranında da çalışır.

@@ -60,10 +60,15 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 11. **Yüzde yüz otomasyon, full remote.** ISO GitHub Actions'ta derlenir ve Release'e konur; Emre telefonundan indirir. Emre'ye kalan tek iş: USB'ye yazmak, Casper'ı USB'den açıp kurulumu onaylamak, Claude'a giriş yapmak.
 12. **Sır yok.** Depo public; anahtar, şifre, .env asla girmez.
 
+## Uzaktan erişim (Emre, 19 Aralık 2026: "full remote")
+- Karşılama → Sistem → **Uzaktan erişim** kartı: `uzak-erisim ac` RustDesk'in resmî .deb'ini (GitHub son sürüm, SHA-256 denetimli) kurar, servisini açar (yeniden başlasa da giriş ekranı dahil bağlanılır), uyku/askıya almayı kapatır. `uzak-erisim kapat` geri alır. Kalıcı şifreyi kullanıcı RustDesk penceresinden kendisi belirler; araç şifre koymaz.
+- Mac'ten ve telefondan RustDesk istemcisiyle bağlanılır. Oyun yayını için Sunshine + Moonlight (Uygulama Merkezi → Uzaktan bağlantı). Chrome Uzak Masaüstü Linux'ta ayrı bir sanal oturum açar; ekrandaki masaüstü için RustDesk.
+
 ## Claude bu sistemde
 - Claude Desktop (Linux beta, Debian 12+) Anthropic'in resmi apt deposundan gelir. Uygulamanın kendisi ISO'ya **gömülmez** (lisans: dağıtımı Anthropic'e ait); depo kaydı ve imza anahtarı sistemle gelir, `mranduvos-ilk-acilis` servisi internet bağlanınca `claude-desktop`'ı kendiliğinden kurar.
 - Cowork için: kullanıcı `kvm` grubuna eklenir, `vhost_vsock` açılışta yüklenir, QEMU/OVMF/virtiofsd kurulur. Casper'ın BIOS'unda sanallaştırma (VT-x / AMD-V) açık olmalı.
 - Linux beta'da Computer Use yok; bu yüzden Claude'un bu makinede çalışması Claude Code (terminal ve masaüstü) ve dosya köprüsü üzerinden yürür.
+- Blender: `mranduvos-blender dosya.blend -P betik.py -- [argümanlar]` Blender'ı ekransız çalıştırır (Flathub ya da apt kurulumunu kendisi bulur). Claude sahne kurma, model düzenleme, görüntü/animasyon alma işlerini Python betiğiyle buradan yürütür; ekrana bakılması gereken iş Mac'te yapılır.
 
 ## Uygulama Merkezi (Emre, 18 Aralık 2026)
 Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kataloğundan seçilmiş, ücretsiz ve güvenilir uygulamalar tek tıkla (Flathub ya da Debian) kurulur; kurulu olan tıklayınca açılır. Ofis (ONLYOFFICE, Microsoft 365 web), Adobe karşılıkları (GIMP, Krita, Inkscape, Scribus, Darktable, Kdenlive, Natron), ses/video, iletişim (WhatsApp/Instagram/Teams web pencereleri), geliştirici araçları ve hemen oynanan oyunlar (tavla, satranç, OpenTTD…). `uygulama-kur` yalnız katalogdaki kimlikleri kurar. İlk grup Mr. Anduv! yapımlarıdır: Nutuk Salonu, Yaşam Rehberi ve Mevzuat Rehberi (45 kanun) vitrindeki web sürümleriyle. "depo" türü (GitHub'dan /opt/mranduvos altına çekip uçbirim kısayolu koyma) ileride uçbirim araçları için kalır. Yeni uygulama önce açık kaynakta aranır, kataloğa eklenir, `KAYNAKLAR.md`'ye yazılır.

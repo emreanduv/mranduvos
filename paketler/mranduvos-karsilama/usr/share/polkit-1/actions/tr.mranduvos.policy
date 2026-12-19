@@ -35,6 +35,14 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/surucu-kur</annotate>
   </action>
+  <action id="tr.mranduvos.uzak-erisim">
+    <description>Turn remote access on or off</description>
+    <description xml:lang="tr">Uzaktan erişimi aç ya da kapat</description>
+    <message>Changing remote access needs your password</message>
+    <message xml:lang="tr">Uzaktan erişim için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/uzak-erisim</annotate>
+  </action>
   <action id="tr.mranduvos.telefon-kur">
     <description>Set up phone connection</description>
     <description xml:lang="tr">Telefon bağlantısını kur</description>
