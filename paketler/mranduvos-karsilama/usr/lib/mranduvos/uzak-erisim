@@ -80,9 +80,8 @@ def maskeler():
         return None
     with open(ISARET, encoding="utf-8") as f:
         eski = f.read().strip()
-    if eski == "acik":
-        print("Eski kayıt: önceki maskeler bilinmiyor. Uyku hedeflerini elle kontrol et.", file=sys.stderr)
-        return []
+    if eski == "acik":   # ilk sürüm (#18) beş hedefin hepsini maskeliyordu
+        return list(UYKU)
     liste = json.loads(eski)
     if not isinstance(liste, list) or any(x not in UYKU for x in liste):
         sys.exit("Uyku kaydı geçersiz.")
@@ -98,7 +97,7 @@ def ac():
                                    capture_output=True, text=True, check=True).stdout.strip()
             if durum == "loaded":
                 liste.append(hedef)
-            elif durum != "masked":
+            elif durum not in ("masked", "not-found"):   # bu sistemde olmayan hedef atlanır
                 sys.exit(f"Uyku hedefi denetlenemedi: {hedef}")
     if subprocess.run(["dpkg-query", "-W", "-f=${Status}", "rustdesk"], capture_output=True,
                       text=True).stdout.strip() != "install ok installed":
