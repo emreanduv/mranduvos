@@ -2,3 +2,5 @@ _derleme/
 _cikti/
 _paketler/
 *.iso
+__pycache__/
+*.pyc
