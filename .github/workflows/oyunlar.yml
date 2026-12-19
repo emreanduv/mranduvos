@@ -54,7 +54,7 @@ jobs:
               echo "window.FEEDBACK_MAIL=window.FEEDBACK_MAIL||'';" > "is/$anahtar/$dizin/iletisim.js"
             fi
             # menü simgesi: deponun kendi uygulama simgesi (ilk bulunan) paketin içine mranduvos-simge.png olarak girer
-            for s in resources/icon.png assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \
+            for s in resources/icon.png resources/icon-1024.png assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \
                      android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png \
                      "$dizin/simge-512.png" "$dizin/icon-512.png" "$dizin/icons/icon-512.png"; do
               if [ -f "is/$anahtar/$s" ] && file -b "is/$anahtar/$s" | grep -q PNG; then
