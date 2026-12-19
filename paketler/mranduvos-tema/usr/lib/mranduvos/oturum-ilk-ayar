@@ -74,4 +74,30 @@ if [ "$YAPILAN" -lt 6 ]; then
   fi
   YAPILAN=6
 fi
+if [ "$YAPILAN" -lt 7 ]; then
+  # 7: duvar kâğıdı gösterisi: Gece Ufku ile başlar, her dakika sıradaki görsel gelir.
+  # Kullanıcı kendi resmini seçtiyse dokunulmaz; Masaüstü ayarlarından kapatılabilir.
+  for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do
+    case "$(xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null)" in
+      /usr/share/backgrounds/mranduvos/*) ;;
+      *) continue ;;
+    esac
+    b="${p%/last-image}"
+    ayarla xfce4-desktop "$b/backdrop-cycle-enable" bool true
+    ayarla xfce4-desktop "$b/backdrop-cycle-period" int 1
+    ayarla xfce4-desktop "$b/backdrop-cycle-timer" uint 1
+    ayarla xfce4-desktop "$b/backdrop-cycle-random-order" bool false
+  done
+  YAPILAN=7
+fi
 echo "$YAPILAN" > "$IZ"
+
+# Her oturum: gösteri açıksa ve görsel bizim kümedense gün Gece Ufku ile başlar
+for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do
+  b="${p%/last-image}"
+  [ "$(xfconf-query -c xfce4-desktop -p "$b/backdrop-cycle-enable" 2>/dev/null)" = true ] || continue
+  case "$(xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null)" in
+    /usr/share/backgrounds/mranduvos/gece-ufku.png) ;;
+    /usr/share/backgrounds/mranduvos/*) xfconf-query -c xfce4-desktop -p "$p" -s /usr/share/backgrounds/mranduvos/gece-ufku.png ;;
+  esac
+done

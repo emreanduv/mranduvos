@@ -4,6 +4,14 @@ picture-uri='file:///usr/share/backgrounds/mranduvos/gece-ufku.png'
 picture-options='zoom'
 primary-color='#0E1428'
 
+# Duvar kâğıdı gösterisi: listedeki ilk görsel Gece Ufku, her dakika sıradaki gelir.
+# Kullanıcı kendi resmini seçince Cinnamon gösteriyi kendiliğinden kapatır.
+[org.cinnamon.desktop.background.slideshow]
+slideshow-enabled=true
+delay=1
+random-order=false
+image-source='xml:///usr/share/cinnamon-background-properties/mranduvos.xml'
+
 [org.cinnamon.desktop.interface]
 gtk-theme='Mint-Y-Dark-Red'
 icon-theme='MrAnduvOS-Dark'
