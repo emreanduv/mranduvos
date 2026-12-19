@@ -49,6 +49,18 @@ jobs:
             if [ ! -f "is/$anahtar/$dizin/index.html" ]; then
               echo "::warning::$anahtar: $dizin/index.html yok, atlandı"; echo "::endgroup::"; continue
             fi
+            # mağaza derlemesinde gizli değerden üretilen iletisim.js yoksa boş yedeği (istek hatası olmasın)
+            if grep -q 'src="iletisim.js"' "is/$anahtar/$dizin/index.html" && [ ! -f "is/$anahtar/$dizin/iletisim.js" ]; then
+              echo "window.FEEDBACK_MAIL=window.FEEDBACK_MAIL||'';" > "is/$anahtar/$dizin/iletisim.js"
+            fi
+            # menü simgesi: deponun kendi uygulama simgesi (ilk bulunan) paketin içine mranduvos-simge.png olarak girer
+            for s in resources/icon.png assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \
+                     android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png \
+                     "$dizin/simge-512.png" "$dizin/icon-512.png" "$dizin/icons/icon-512.png"; do
+              if [ -f "is/$anahtar/$s" ] && file -b "is/$anahtar/$s" | grep -q PNG; then
+                cp "is/$anahtar/$s" "is/$anahtar/$dizin/mranduvos-simge.png"; break
+              fi
+            done
             tar -czf "cikti/oyun-$anahtar.tar.gz" --exclude='.git' -C "is/$anahtar/$dizin" .
             surum=$(git -C "is/$anahtar" rev-parse --short=12 HEAD)
             [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
