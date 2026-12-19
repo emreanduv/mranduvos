@@ -8,6 +8,7 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 echo "==> Geliştirici araçları (Debian)"
+/usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
 apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3
 echo "==> Flathub uygulamaları (biraz sürebilir)"

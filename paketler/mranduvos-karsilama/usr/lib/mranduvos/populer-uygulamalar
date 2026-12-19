@@ -15,6 +15,7 @@ if [ ! -s /etc/apt/sources.list.d/google-chrome.list ]; then
     > /etc/apt/sources.list.d/google-chrome.list
 fi
 if [ ! -e "$IZ/google-chrome" ]; then
+  /usr/lib/mranduvos/canli-kaynak-temizle || true
   apt-get update -qq || true
   apt-get install -y google-chrome-stable && touch "$IZ/google-chrome"
 fi

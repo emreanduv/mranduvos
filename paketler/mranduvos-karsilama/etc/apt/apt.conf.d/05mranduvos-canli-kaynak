@@ -1,0 +1,2 @@
+// Kurulumdan kalan canlı USB kaynağı apt'yi bozmasın (bkz. /usr/lib/mranduvos/canli-kaynak-temizle)
+APT::Update::Pre-Invoke { "[ -x /usr/lib/mranduvos/canli-kaynak-temizle ] && /usr/lib/mranduvos/canli-kaynak-temizle || true"; };

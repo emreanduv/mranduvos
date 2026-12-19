@@ -3,6 +3,7 @@
 # iPhone'da "KDE Connect" uygulamasıyla eşleşir). İsteyene tek tıkla kurulur.
 set -e
 export DEBIAN_FRONTEND=noninteractive
+/usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
 apt-get install -y kdeconnect
 echo "Kuruldu. Telefonuna KDE Connect uygulamasını yükle; aynı Wi-Fi'de bilgisayarı görürsün."

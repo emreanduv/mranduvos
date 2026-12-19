@@ -1,6 +1,7 @@
 #!/bin/sh
 set -e
 if [ "$1" = configure ]; then
+  /usr/lib/mranduvos/canli-kaynak-temizle || true
   systemctl enable mranduvos-guncelle.timer >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-guncelle.timer
   systemctl start mranduvos-guncelle.timer >/dev/null 2>&1 || true
