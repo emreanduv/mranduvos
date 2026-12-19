@@ -9,6 +9,8 @@ ayir() { # MrAnduvOS varsayılanı Debian'ın dosyasının yerine geçer; Debian
 if [ "$1" = configure ]; then
   ayir $XFX/xsettings.xml /usr/share/mranduvos/xfce/xsettings.xml
   ayir $XFX/xfwm4.xml /usr/share/mranduvos/xfce/xfwm4.xml
+  ayir $XFX/xfce4-power-manager.xml /usr/share/mranduvos/xfce/xfce4-power-manager.xml
+  ayir $XFX/xfce4-screensaver.xml /usr/share/mranduvos/xfce/xfce4-screensaver.xml
   ayir /etc/xdg/xfce4/panel/default.xml /usr/share/mranduvos/xfce/panel-default.xml
   # Kullanıcı resmi: Debian logosu (desktop-base) yerine mühür
   ayir /etc/skel/.face /usr/share/mranduvos/kullanici.png

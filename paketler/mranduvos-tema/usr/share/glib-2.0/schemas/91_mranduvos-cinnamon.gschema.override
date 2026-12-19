@@ -36,3 +36,26 @@ favorite-apps=['firefox-esr.desktop', 'nemo.desktop', 'claude-desktop.desktop', 
 night-light-enabled=true
 night-light-schedule-automatic=true
 night-light-temperature=uint32 4200
+
+# Ekran kapanma, karartma, uyku ve kilit kapalı gelir; güç düğmesi ve kapak bir şey yapmaz.
+# Kullanıcı Güç Yönetimi ve Ekran Koruyucu ayarlarından dilediğini açar. Kritik pil koruması kalır.
+[org.cinnamon.settings-daemon.plugins.power]
+button-power='nothing'
+button-suspend='nothing'
+button-hibernate='nothing'
+lid-close-ac-action='nothing'
+lid-close-battery-action='nothing'
+sleep-inactive-ac-timeout=0
+sleep-inactive-battery-timeout=0
+sleep-display-ac=0
+sleep-display-battery=0
+idle-dim-ac=false
+idle-dim-battery=false
+lock-on-suspend=false
+
+[org.cinnamon.desktop.screensaver]
+lock-enabled=false
+idle-activation-enabled=false
+
+[org.cinnamon.desktop.session]
+idle-delay=uint32 0

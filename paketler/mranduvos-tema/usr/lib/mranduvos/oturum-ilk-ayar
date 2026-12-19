@@ -90,6 +90,27 @@ if [ "$YAPILAN" -lt 7 ]; then
   done
   YAPILAN=7
 fi
+if [ "$YAPILAN" -lt 8 ]; then
+  # 8: ekran kapanma, karartma, uyku, kilit kapalı; güç düğmesi ve kapak bir şey yapmaz.
+  # Yeni kurulumlar bunu sistem varsayılanından alır; eski kurulumlara bir kez uygulanır.
+  G=xfce4-power-manager; P=/xfce4-power-manager
+  for k in power-button-action sleep-button-action hibernate-button-action lid-action-on-ac lid-action-on-battery \
+           dpms-on-ac-sleep dpms-on-ac-off dpms-on-battery-sleep dpms-on-battery-off; do
+    ayarla $G "$P/$k" uint 0
+  done
+  ayarla $G "$P/dpms-enabled" bool false
+  ayarla $G "$P/blank-on-ac" int 0
+  ayarla $G "$P/blank-on-battery" int 0
+  ayarla $G "$P/brightness-on-ac" uint 9
+  ayarla $G "$P/brightness-on-battery" uint 9
+  ayarla $G "$P/inactivity-on-ac" uint 14
+  ayarla $G "$P/inactivity-on-battery" uint 14
+  ayarla $G "$P/lock-screen-suspend-hibernate" bool false
+  ayarla xfce4-screensaver /saver/enabled bool false
+  ayarla xfce4-screensaver /saver/idle-activation/enabled bool false
+  ayarla xfce4-screensaver /lock/enabled bool false
+  YAPILAN=8
+fi
 echo "$YAPILAN" > "$IZ"
 
 # Her oturum: gösteri açıksa ve görsel bizim kümedense gün Gece Ufku ile başlar
