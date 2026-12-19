@@ -6,7 +6,7 @@ primary-color='#0E1428'
 
 [org.cinnamon.desktop.interface]
 gtk-theme='Mint-Y-Dark-Red'
-icon-theme='Mint-Y-Red'
+icon-theme='MrAnduvOS-Dark'
 font-name='Inter 10'
 clock-show-date=true
 

@@ -2,8 +2,8 @@ Package: mranduvos-tema
 Version: @SURUM@
 Architecture: all
 Maintainer: Mr. Anduv! <emreanduv@users.noreply.github.com>
-Depends: plymouth, plymouth-themes, xfconf, x11-xserver-utils
-Recommends: mint-themes, mint-y-icons, fonts-inter
+Depends: python3, plymouth, plymouth-themes, xfconf, x11-xserver-utils
+Recommends: papirus-icon-theme, mint-themes, mint-y-icons, fonts-inter
 Section: x11
 Priority: optional
 Description: MrAnduvOS görünümü (Gece Ufku)

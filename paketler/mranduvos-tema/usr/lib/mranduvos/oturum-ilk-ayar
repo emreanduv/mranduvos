@@ -66,4 +66,12 @@ if [ "$YAPILAN" -lt 5 ]; then
   /usr/lib/mranduvos/hizli-bak-ayar || true
   YAPILAN=5
 fi
+if [ "$YAPILAN" -lt 6 ]; then
+  # 6: yeni simge teması (Papirus üstüne al klasörler); kullanıcı başka tema seçtiyse dokunulmaz
+  if [ -f /usr/share/icons/MrAnduvOS-Dark/index.theme ] &&
+     [ "$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)" = Mint-Y-Red ]; then
+    ayarla xsettings /Net/IconThemeName string MrAnduvOS-Dark
+  fi
+  YAPILAN=6
+fi
 echo "$YAPILAN" > "$IZ"

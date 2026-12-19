@@ -56,6 +56,8 @@ fonts-crosextra-carlito
 fonts-crosextra-caladea
 fonts-liberation2
 fonts-inter
+# Simge teması tabanı (MrAnduvOS simge teması Papirus üstüne kurulur)
+papirus-icon-theme
 fonts-jetbrains-mono
 fonts-noto-core
 fonts-noto-color-emoji
