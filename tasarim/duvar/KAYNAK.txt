@@ -12,3 +12,11 @@ osmangazi-koprusu, selime, tuz-golu, yuksek-kilise-sis (.jpg)
   Fotoğrafçılar: Zeki Seferoğlu, Volkan Gülle, Ali Rıza Keskin, Fevzi Fırat Tatar,
   Mehmet Zahid Berktaş. Koleksiyon: Mert Çelik, Samet Taşçı.
   Değişiklik: WebP'den 2560×1440 JPEG'e dönüştürüldü, kırpıldı.
+
+kapadokya-safak, van-golu-gece, halfeti, bozboru-ay, pamukkale, otuken, uzungol,
+nemrut-safak, salda, yayla-bulut (.jpg)
+  Gerçekçi görseller; yapay zekâyla üretildi: ElevenLabs (Seedream 5 Pro), 19 Aralık 2026,
+  Mr. Anduv! hesabından. İstem özeti: "fotoğraf gerçekliğinde manzara, <yer> <saat>, insan,
+  yazı, logo ve bayrak yok". Gerçek fotoğraf değildir; yerlerin görünüşü yorumdur.
+  otuken: taştaki uydurma işaretler yazıt sanılmasın diye yumuşatıldı.
+  Lisans: Mr. Anduv! (ElevenLabs kullanım koşullarıyla), depo lisansıyla dağıtılır.
