@@ -48,3 +48,9 @@ Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kayn
 ## Championship Manager 01/02 (19 Aralık 2026)
 - Oyun: Eidos'un 2008 sonunda ücretsiz indirilebilir yaptığı sürüm (freeware). Dosyası dağıtılmaz; kullanıcı kendisi indirir (fmscout.com ücretsiz indirme sayfası, topluluk: champman0102.co.uk). MrAnduvOS yalnız indirilen dosyayı Wine ile kurar.
 - 7zip (LGPL-2.1+, Debian): CD kalıbını açmak için.
+
+## Görünüm zenginleştirme: duvar kâğıtları ve simgeler (19 Aralık 2026)
+İlham listesi (öncelik Pardus 23 ve Pardus 25; sonra Pisi Linux 2.4 "Karagül" ve Türkmen Linux). Pardus'un görünüm paketleri yine kurulmaz (pin -1); yalnız açık lisanslı içerik alınır.
+- **Çizim serisi** (`tasarim/duvar_uret.py`, kendi kodumuz, GPL-3.0+): Bozbörü, Tulpar · Kapadokya, Karagül · Halfeti, Gök Ada, Van Gölü, Ötüken (Orhun harfleriyle "Türük"), Kilim, Türkmen Gölü, Dalga; her biri koyu ve aydınlık. Pardus 25'in çizim dağ serisinden, Pardus 23'ün gök ada ve kilim mozaiğinden, Pisi Linux 2.4'ün kara gülünden, Türkmen halısı göllerinden ilham; bayrak ve ay-yıldız yok.
+- **Türkiye fotoğrafları** (15 adet): [pardus/pardus-wallpaper-25-0](https://github.com/pardus/pardus-wallpaper-25-0), GPL-3.0+ (fotoğraflar açık lisansla; CC BY-SA 3.0). Fotoğrafçılar: Zeki Seferoğlu, Volkan Gülle, Ali Rıza Keskin, Fevzi Fırat Tatar, Mehmet Zahid Berktaş. Bayrak (Artvin), kutsal mekân iç görüntüsü (Cami, Marmara İlahiyat), insan ve maskot görselleri alınmadı. Pardus 23 fotoğraflarının lisansı yazılı olmadığı için alınmadı. Ayrıntı: `/usr/share/backgrounds/mranduvos/KAYNAK.txt`.
+- **Simge teması** MrAnduvOS / MrAnduvOS Koyu: [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL-3.0, Debian paketi `papirus-icon-theme`) üstüne kırmızı klasörler (Papirus'un kendi `-red` simgelerine bağ) ve mühür (başlat, dağıtım logosu, sembolik). `/usr/lib/mranduvos/ikon-temasi-kur` kurar; Papirus güncellenince dpkg tetikleyicisiyle yenilenir.

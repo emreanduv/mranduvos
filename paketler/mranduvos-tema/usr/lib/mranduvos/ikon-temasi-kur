@@ -1,0 +1,105 @@
+#!/usr/bin/python3 -I
+"""MrAnduvOS simge teması: Papirus üstüne al klasörler ve mühür (MrAnduvOS, MrAnduvOS-Dark).
+
+Papirus'un kendi kırmızı klasörleri kullanılır (Papirus'u kopyalamaz, bağ kurar).
+Papirus yoksa tema yine kurulur, Mint-Y-Red'e düşer. Paket kurulunca ve Papirus
+güncellenince (dpkg tetikleyicisi) kendiliğinden yeniden kurulur.
+Kullanım: ikon-temasi-kur [kur|kaldir]
+"""
+import configparser
+import os
+import shutil
+import sys
+
+ICONS = "/usr/share/icons"
+HICOLOR = f"{ICONS}/hicolor"
+SEMBOL = "/usr/share/mranduvos/ikon/mranduvos-symbolic.svg"
+TEMALAR = {  # tema: (taban, adı, miras zinciri)
+    "MrAnduvOS": ("Papirus", "MrAnduvOS", "Papirus,Mint-Y-Red,Adwaita,hicolor"),
+    "MrAnduvOS-Dark": ("Papirus-Dark", "MrAnduvOS Koyu", "Papirus-Dark,Papirus,Mint-Y-Red,Adwaita,hicolor"),
+}
+LOGO_ADLARI = ("start-here", "distributor-logo", "distributor-logo-mranduvos", "mranduvos")
+
+
+def oku(yol):
+    c = configparser.ConfigParser(interpolation=None, strict=False)
+    c.optionxform = str
+    try:
+        c.read(yol, encoding="utf-8")
+    except (configparser.Error, OSError):
+        pass
+    return c
+
+
+def bagla(hedef, bag):
+    os.makedirs(os.path.dirname(bag), exist_ok=True)
+    if os.path.lexists(bag):
+        os.remove(bag)
+    os.symlink(hedef, bag)
+
+
+def kur_tema(ad, taban, gorunen, miras):
+    kok = f"{ICONS}/{ad}"
+    gecici = f"{kok}.yeni"
+    shutil.rmtree(gecici, ignore_errors=True)
+    os.makedirs(gecici)
+    dizinler = {}  # dizin -> index.theme bölümü
+    tindex = oku(f"{ICONS}/{taban}/index.theme")
+    for bolum in tindex.sections():
+        if not bolum.endswith("/places"):
+            continue
+        kaynak = os.path.realpath(f"{ICONS}/{taban}/{bolum}")
+        if not os.path.isdir(kaynak):
+            continue
+        sayi = 0
+        for dosya in sorted(os.listdir(kaynak)):
+            yol = os.path.join(kaynak, dosya)
+            if not os.path.islink(yol):
+                continue
+            hedef = os.readlink(yol)
+            if "/" in hedef or "-blue" not in hedef:
+                continue
+            kirmizi = hedef.replace("-blue", "-red", 1)
+            if os.path.exists(os.path.join(kaynak, kirmizi)):
+                bagla(os.path.join(kaynak, kirmizi), f"{gecici}/{bolum}/{dosya}")
+                sayi += 1
+        if sayi:
+            dizinler[bolum] = dict(tindex[bolum])
+    for b in sorted(os.listdir(HICOLOR)) if os.path.isdir(HICOLOR) else []:
+        png = f"{HICOLOR}/{b}/apps/mranduvos.png"
+        if not os.path.isfile(png) or "x" not in b:
+            continue
+        boy = b.split("x")[0]
+        for isim in LOGO_ADLARI:
+            bagla(png, f"{gecici}/{b}/apps/{isim}.png")
+        dizinler[f"{b}/apps"] = {"Context": "Applications", "Size": boy, "Type": "Fixed"}
+    if os.path.isfile(SEMBOL):
+        for isim in LOGO_ADLARI:
+            bagla(SEMBOL, f"{gecici}/symbolic/apps/{isim}-symbolic.svg")
+        dizinler["symbolic/apps"] = {"Context": "Applications", "Size": "16", "MinSize": "16",
+                                     "MaxSize": "512", "Type": "Scalable"}
+    satirlar = ["[Icon Theme]", f"Name={gorunen}", "Comment=Papirus üstüne MrAnduvOS",
+                f"Inherits={miras}", "Example=folder", "Directories=" + ",".join(dizinler), ""]
+    for d, alanlar in dizinler.items():
+        satirlar.append(f"[{d}]")
+        satirlar += [f"{k}={v}" for k, v in alanlar.items()]
+        satirlar.append("")
+    with open(f"{gecici}/index.theme", "w", encoding="utf-8") as f:
+        f.write("\n".join(satirlar))
+    shutil.rmtree(kok, ignore_errors=True)
+    os.rename(gecici, kok)
+    if shutil.which("gtk-update-icon-cache"):
+        os.system(f"gtk-update-icon-cache -qf '{kok}' >/dev/null 2>&1")
+
+
+def main():
+    is_ = sys.argv[1] if len(sys.argv) > 1 else "kur"
+    for ad, (taban, gorunen, miras) in TEMALAR.items():
+        if is_ == "kaldir":
+            shutil.rmtree(f"{ICONS}/{ad}", ignore_errors=True)
+        else:
+            kur_tema(ad, taban, gorunen, miras)
+
+
+if __name__ == "__main__":
+    main()

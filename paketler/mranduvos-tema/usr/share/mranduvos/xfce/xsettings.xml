@@ -2,7 +2,7 @@
 <channel name="xsettings" version="1.0">
   <property name="Net" type="empty">
     <property name="ThemeName" type="string" value="Mint-Y-Dark-Red"/>
-    <property name="IconThemeName" type="string" value="Mint-Y-Red"/>
+    <property name="IconThemeName" type="string" value="MrAnduvOS-Dark"/>
     <property name="EnableEventSounds" type="bool" value="false"/>
     <property name="EnableInputFeedbackSounds" type="bool" value="false"/>
   </property>

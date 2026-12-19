@@ -15,7 +15,8 @@ done
 
 T="$GECICI/mranduvos-tema"
 install -d "$T/usr/share/backgrounds/mranduvos" "$T/usr/share/mranduvos"
-install -m644 "$KOK"/tasarim/duvar/*.png "$T/usr/share/backgrounds/mranduvos/"
+install -m644 "$KOK"/tasarim/duvar/*.png "$KOK"/tasarim/duvar/cizim/*.jpg "$KOK"/tasarim/duvar/foto/*.jpg \
+  "$KOK"/tasarim/duvar/KAYNAK.txt "$T/usr/share/backgrounds/mranduvos/"
 install -m644 "$PNG"/plymouth/*.png "$T/usr/share/plymouth/themes/mranduvos/"
 install -m644 "$PNG"/grub/*.png "$T/usr/share/grub/themes/mranduvos/"
 for d in "$PNG"/simge/*/; do

@@ -1,6 +1,6 @@
 [org.gnome.desktop.interface]
 gtk-theme='Mint-Y-Dark-Red'
-icon-theme='Mint-Y-Red'
+icon-theme='MrAnduvOS-Dark'
 font-name='Inter 10'
 monospace-font-name='JetBrains Mono 10'
 color-scheme='prefer-dark'
@@ -11,5 +11,5 @@ background-color='#0E1428'
 draw-user-backgrounds=false
 draw-grid=false
 theme-name='Mint-Y-Dark-Red'
-icon-theme-name='Mint-Y-Red'
+icon-theme-name='MrAnduvOS-Dark'
 font-name='Inter 11'
