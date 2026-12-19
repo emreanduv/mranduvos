@@ -1,0 +1,111 @@
+#!/usr/bin/python3
+"""Uzaktan erişim (pkexec ile root). "Bu bilgisayara her yerden bağlanacağım" seçeneği.
+
+  uzak-erisim ac     RustDesk'in resmî .deb paketini kurar (GitHub'daki son sürüm, SHA-256 denetimli),
+                     servisini açar: bilgisayar yeniden başlasa da giriş ekranı dahil bağlanılabilir.
+                     Uyku, askıya alma ve hazırda bekletme kapatılır: uzaktaki kişi bağlantıyı kaybetmez.
+  uzak-erisim kapat  Uyku ayarlarını geri açar, RustDesk servisini durdurur (uygulama kalır).
+  uzak-erisim durum  Açık mı kapalı mı yazar.
+
+Kalıcı şifreyi kullanıcı RustDesk'in kendi penceresinden belirler; bu araç şifre koymaz, okumaz."""
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import sys
+import tempfile
+import urllib.request
+
+ISARET = "/etc/mranduvos/uzak-erisim"
+UYKU = ["sleep.target", "suspend.target", "hibernate.target", "hybrid-sleep.target", "suspend-then-hibernate.target"]
+API = "https://api.github.com/repos/rustdesk/rustdesk/releases/latest"
+
+
+def mimari():
+    m = platform.machine()
+    return {"x86_64": "x86_64", "aarch64": "aarch64"}.get(m)
+
+
+def paket_sec():
+    mim = mimari()
+    if not mim:
+        sys.exit(f"Bu işlemci için RustDesk paketi yok: {platform.machine()}")
+    istek = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "mranduvos"})
+    with urllib.request.urlopen(istek, timeout=60) as y:
+        surum = json.load(y)
+    adaylar = [a for a in surum.get("assets", [])
+               if a["name"].endswith(f"-{mim}.deb") and "sciter" not in a["name"] and "unattended" not in a["name"]]
+    if not adaylar:
+        sys.exit("RustDesk'in son sürümünde bu bilgisayara uygun .deb bulunamadı.")
+    a = adaylar[0]
+    adres = a["browser_download_url"]
+    if not adres.startswith("https://github.com/rustdesk/rustdesk/releases/download/"):
+        sys.exit("Beklenmeyen indirme adresi; kurulum durduruldu.")
+    return surum, a, adres
+
+
+def rustdesk_kur():
+    surum, a, adres = paket_sec()
+    beklenen = (a.get("digest") or "").removeprefix("sha256:")
+    print(f"==> RustDesk {surum.get('tag_name', '')} indiriliyor", flush=True)
+    with tempfile.TemporaryDirectory() as d:
+        os.chmod(d, 0o755)
+        yol = os.path.join(d, "rustdesk.deb")
+        r = subprocess.run(["curl", "-fL", "--proto", "=https", "--retry", "3", "-o", yol, adres])
+        if r.returncode != 0:
+            sys.exit("İndirme olmadı; internet bağlantısını kontrol et.")
+        with open(yol, "rb") as f:
+            ozet = hashlib.sha256(f.read()).hexdigest()
+        if beklenen and ozet != beklenen:
+            sys.exit("İndirilen dosyanın SHA-256 özeti tutmadı; kurulum durduruldu.")
+        if not beklenen:
+            print("Uyarı: GitHub bu dosya için özet vermedi; yalnız resmî adresten indirildi.", flush=True)
+        os.chmod(yol, 0o644)
+        ortam = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
+        r = subprocess.run(["apt-get", "install", "-y", yol], env=ortam)
+        if r.returncode != 0:
+            sys.exit("RustDesk kurulamadı.")
+    # Uygulama Merkezi'nden kurulmuş Flathub kopyası varsa kaldır: iki RustDesk birbirini karıştırır
+    subprocess.run(["flatpak", "uninstall", "-y", "--noninteractive", "--system", "com.rustdesk.RustDesk"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
+def ac():
+    if subprocess.run(["dpkg-query", "-W", "-f=${Status}", "rustdesk"], capture_output=True,
+                      text=True).stdout.strip() != "install ok installed":
+        rustdesk_kur()
+    subprocess.run(["systemctl", "enable", "--now", "rustdesk.service"], check=False)
+    subprocess.run(["systemctl", "mask"] + UYKU, check=False)
+    os.makedirs(os.path.dirname(ISARET), exist_ok=True)
+    with open(ISARET, "w", encoding="utf-8") as f:
+        f.write("acik\n")
+    print("Uzaktan erişim açık. RustDesk'i aç, kimlik numarasını not et ve kalıcı şifreni oradan belirle.")
+    print("Bu bilgisayar artık kendiliğinden uykuya geçmez; yeniden başlasa da bağlanabilirsin.")
+
+
+def kapat():
+    subprocess.run(["systemctl", "unmask"] + UYKU, check=False)
+    subprocess.run(["systemctl", "disable", "--now", "rustdesk.service"], check=False)
+    if os.path.exists(ISARET):
+        os.remove(ISARET)
+    print("Uzaktan erişim kapatıldı; uyku ayarları eski hâline döndü.")
+
+
+def main():
+    is_ = sys.argv[1] if len(sys.argv) == 2 else ""
+    if is_ == "ac":
+        ac()
+    elif is_ == "kapat":
+        kapat()
+    elif is_ == "dene":  # denetim: yalnız son sürümü ve paketi seçer, hiçbir şey kurmaz
+        surum, a, adres = paket_sec()
+        print(surum.get("tag_name"), a["name"], "ozet-var" if a.get("digest") else "ozet-yok", adres)
+    elif is_ == "durum":
+        print("acik" if os.path.exists(ISARET) else "kapali")
+    else:
+        sys.exit("Kullanım: uzak-erisim ac | kapat | durum")
+
+
+if __name__ == "__main__":
+    main()

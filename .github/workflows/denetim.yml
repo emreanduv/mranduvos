@@ -20,11 +20,15 @@ jobs:
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun belge/kur.sh \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender belge/kur.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/* \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
-        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu tasarim/uret.py
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim tasarim/uret.py
+      - name: Uzaktan erişim paket seçimi (RustDesk son sürüm, kurulum yok)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim dene
       - name: Masaüstü ve polkit dosyaları
         run: |
           desktop-file-validate paketler/mranduvos-karsilama/usr/share/applications/*.desktop paketler/mranduvos-karsilama/etc/xdg/autostart/*.desktop

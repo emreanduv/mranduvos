@@ -262,13 +262,6 @@
           "en": "Teams in its own window"
         },
         {
-          "ad": "RustDesk",
-          "tur": "flatpak",
-          "kimlik": "com.rustdesk.RustDesk",
-          "tr": "Uzaktan yardım (AnyDesk yerine)",
-          "en": "Remote help (instead of AnyDesk)"
-        },
-        {
           "ad": "Transmission",
           "tur": "apt",
           "kimlik": "transmission-gtk",
@@ -324,13 +317,6 @@
       "tr": "Uzaktan bağlantı",
       "en": "Remote access",
       "uygulamalar": [
-        {
-          "ad": "RustDesk",
-          "tur": "flatpak",
-          "kimlik": "com.rustdesk.RustDesk",
-          "tr": "Açık kaynak uzak masaüstü: Mac'ten, telefondan bu bilgisayarın ekranına bağlan",
-          "en": "Open-source remote desktop: reach this screen from a Mac or phone"
-        },
         {
           "ad": "Sunshine",
           "tur": "flatpak",

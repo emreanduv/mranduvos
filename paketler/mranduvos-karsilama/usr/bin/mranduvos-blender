@@ -1,0 +1,18 @@
+#!/bin/sh
+# Blender'ı ekransız (arka planda) çalıştırır: Claude ve otomasyon betikleri sahne kurar, model düzenler,
+# görüntü/animasyon alır; ekrana bakmak gerekmez.
+#   mranduvos-blender dosya.blend -P betik.py -- [betiğe giden argümanlar]
+#   mranduvos-blender -P betik.py                 (boş sahneyle)
+#   mranduvos-blender --surum
+# Blender Stüdyo paketiyle (Flathub org.blender.Blender) ya da apt ile kurulmuş olabilir; ikisini de bulur.
+set -eu
+if [ "${1:-}" = "--surum" ]; then shift; set -- --version "$@"; else set -- -b "$@"; fi
+if command -v flatpak >/dev/null 2>&1 && flatpak info org.blender.Blender >/dev/null 2>&1; then
+  # Kullanıcının ev klasörü ve bulunulan klasör Blender'a açık olsun (dosya okuma/yazma)
+  exec flatpak run --filesystem=home --filesystem="$(pwd)" --command=blender org.blender.Blender "$@"
+elif command -v blender >/dev/null 2>&1; then
+  exec blender "$@"
+else
+  echo "Blender kurulu değil. Karşılama → Uygulamalar → Stüdyo paketi ya da Tasarım grubundan kurabilirsin." >&2
+  exit 1
+fi
