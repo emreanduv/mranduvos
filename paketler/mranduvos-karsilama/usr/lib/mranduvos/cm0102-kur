@@ -1,0 +1,150 @@
+#!/usr/bin/python3
+"""Championship Manager 01/02 yardımcısı (kullanıcı olarak çalışır, şifre istemez).
+
+Eidos oyunu 2008 sonunda ücretsiz indirilebilir yaptı (freeware); oyun açık kaynak değildir, dosyaları MrAnduvOS'la
+dağıtılmaz. Kullanıcı oyunu kendisi indirir; bu araç indirilen dosyayı bulur, CD kalıbını açar, Wine ile kurar ve
+menüye kısayol koyar. Kuruluysa oyunu açar.
+
+  cm0102-kur          kurulu değilse kurar (dosya yoksa indirme sayfasını açar), kuruluysa oyunu başlatır
+  cm0102-kur --kur    yeniden kur"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+
+EV = os.path.expanduser("~")
+KOK = os.path.join(EV, ".local/share/mranduvos/cm0102")
+ONEK = os.path.join(KOK, "wine")
+CD = os.path.join(KOK, "cd")
+KISAYOL = os.path.join(EV, ".local/share/applications/mranduvos-cm0102.desktop")
+SAYFA = "https://www.fmscout.com/a-championship-manager-0102-free-download.html"
+TOPLULUK = "https://champman0102.co.uk/"
+KLASORLER = ["Downloads", "İndirilenler", "Indirilenler", "Masaüstü", "Desktop"]
+
+
+def ortam():
+    return dict(os.environ, WINEPREFIX=ONEK, WINEDEBUG="-all")
+
+
+def oyun_exe():
+    for desen in ("drive_c/Program Files*/*hampionship*/cm0102.exe", "drive_c/Program Files*/*/*/cm0102.exe",
+                  "drive_c/**/cm0102.exe"):
+        bul = glob.glob(os.path.join(ONEK, desen), recursive=True)
+        if bul:
+            return bul[0]
+    return None
+
+
+def kisayol_yaz(exe):
+    os.makedirs(os.path.dirname(KISAYOL), exist_ok=True)
+    with open(KISAYOL, "w", encoding="utf-8") as f:
+        f.write("[Desktop Entry]\nType=Application\nName=Championship Manager 01/02\n"
+                "Comment=Futbol menajerlik klasiği (ücretsiz sürüm)\nComment[en]=Classic football management (freeware)\n"
+                f"Exec=env WINEPREFIX={ONEK} WINEDEBUG=-all wine \"{exe}\"\nPath={os.path.dirname(exe)}\n"
+                "Icon=applications-games\nCategories=Game;SportsGame;\nTerminal=false\n")
+    print("Menüye eklendi: Oyunlar → Championship Manager 01/02", flush=True)
+
+
+def indirilen():
+    adaylar = []
+    for k in KLASORLER:
+        for d in glob.glob(os.path.join(EV, k, "*")):
+            ad = os.path.basename(d).lower()
+            if ("cm" in ad and "0102" in ad) or "championship" in ad or "champman" in ad:
+                if ad.endswith((".zip", ".iso", ".mdf", ".bin")):
+                    adaylar.append(d)
+    return max(adaylar, key=os.path.getmtime) if adaylar else None
+
+
+def kalip_ac(dosya):
+    """Zip'i ve içindeki CD kalıbını KOK/cd altına açar; setup.exe'nin yolunu döndürür."""
+    if os.path.isdir(CD):
+        shutil.rmtree(CD)
+    os.makedirs(CD)
+    gecici = os.path.join(KOK, "zip")
+    kalip = dosya
+    if dosya.lower().endswith(".zip"):
+        if os.path.isdir(gecici):
+            shutil.rmtree(gecici)
+        with zipfile.ZipFile(dosya) as z:
+            for ad in z.namelist():   # zip içinden dışarı yazma (..) engellenir
+                if ad.startswith("/") or ".." in ad.split("/"):
+                    sys.exit("Zip içinde güvensiz yol var; kurulum durduruldu.")
+            z.extractall(gecici)
+        kaliplar = [p for p in glob.glob(os.path.join(gecici, "**/*"), recursive=True)
+                    if p.lower().endswith((".iso", ".mdf", ".bin"))]
+        setup = [p for p in glob.glob(os.path.join(gecici, "**/setup.exe"), recursive=True)]
+        if setup:   # zip doğrudan CD içeriğiyse
+            shutil.rmtree(CD)
+            shutil.copytree(os.path.dirname(setup[0]), CD)
+            return os.path.join(CD, os.path.basename(setup[0]))
+        if not kaliplar:
+            sys.exit("Zip'in içinde CD kalıbı (.iso/.mdf) bulunamadı.")
+        kalip = max(kaliplar, key=os.path.getsize)
+    arac = shutil.which("7z") or shutil.which("7zz")
+    if arac:
+        r = subprocess.run([arac, "x", "-y", f"-o{CD}", kalip], stdout=subprocess.DEVNULL)
+    elif shutil.which("bsdtar"):
+        r = subprocess.run(["bsdtar", "-xf", kalip, "-C", CD])
+    else:
+        sys.exit("CD kalıbını açacak araç yok (7zip). Güncellemeler'e dokunup yeniden dene.")
+    if r.returncode != 0:
+        sys.exit("CD kalıbı açılamadı.")
+    setup = glob.glob(os.path.join(CD, "**/[Ss][Ee][Tt][Uu][Pp].[Ee][Xx][Ee]"), recursive=True)
+    if not setup:
+        sys.exit("CD kalıbında kurulum programı (setup.exe) bulunamadı.")
+    return setup[0]
+
+
+def cd_surucusu():
+    """Oyun CD'yi D: sürücüsünde arar: açılan kalıp Wine'da D: (CD-ROM) olarak görünür."""
+    dos = os.path.join(ONEK, "dosdevices")
+    os.makedirs(dos, exist_ok=True)
+    hedef = os.path.join(dos, "d:")
+    if os.path.lexists(hedef):
+        os.remove(hedef)
+    os.symlink(CD, hedef)
+    subprocess.run(["wine", "reg", "add", r"HKLM\Software\Wine\Drives", "/v", "d:", "/t", "REG_SZ", "/d", "cdrom", "/f"],
+                   env=ortam(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def kur():
+    if not shutil.which("wine"):
+        sys.exit("Wine kurulu değil. Karşılama → Oyunlar → Oyun paketini kur, sonra yeniden dene.")
+    dosya = indirilen()
+    if not dosya:
+        print("Oyun dosyası İndirilenler klasöründe bulunamadı.\n"
+              "Açılan sayfadan ücretsiz Championship Manager 01/02'yi (yaklaşık 277 MB, .zip) indir,\n"
+              "İndirilenler klasörüne kaydet, sonra bu kartı yeniden aç.", flush=True)
+        for adres in (SAYFA, TOPLULUK):
+            subprocess.Popen(["xdg-open", adres], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 0
+    print(f"==> Bulundu: {os.path.basename(dosya)}", flush=True)
+    os.makedirs(KOK, exist_ok=True)
+    setup = kalip_ac(dosya)
+    print("==> Wine hazırlanıyor (ilk seferde biraz sürer)", flush=True)
+    subprocess.run(["wineboot", "-u"], env=ortam(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cd_surucusu()
+    print("==> Kurulum programı açılıyor: 'Next / İleri' ile tamamla (varsayılan klasör kalsın)", flush=True)
+    subprocess.run(["wine", setup], env=ortam(), cwd=os.path.dirname(setup))
+    exe = oyun_exe()
+    if not exe:
+        sys.exit("Kurulum tamamlanmadı ya da oyun bulunamadı. Kartı yeniden açarak tekrar deneyebilirsin.")
+    kisayol_yaz(exe)
+    print("Kuruldu. Güncel oyuncu verisi ve yamalar için topluluk sitesi: " + TOPLULUK, flush=True)
+    return 0
+
+
+def main():
+    if "--kur" not in sys.argv:
+        exe = oyun_exe()
+        if exe and os.path.exists(KISAYOL):
+            cd_surucusu()
+            os.execvpe("wine", ["wine", exe], dict(ortam(), PWD=os.path.dirname(exe)))
+    sys.exit(kur())
+
+
+if __name__ == "__main__":
+    main()

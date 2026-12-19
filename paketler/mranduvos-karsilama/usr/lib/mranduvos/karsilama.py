@@ -39,6 +39,8 @@ METIN = {
         "kur_tikla": "kurmak için tıkla",
         "studyo_kur": "Stüdyo paketini kur",
         "yayin_kur": "Yayın paketini kur",
+        "cm0102": "Championship Manager 01/02",
+        "cm0102_alt": "Futbol menajerliği klasiği, yasal olarak ücretsiz. Tıkla: yoksa indirme sayfası açılır, indirince kurar; kuruluysa oynatır.",
         "yayin_kur_alt": "Canlı yayın ve oyun kaydı için: OBS Studio ve oyun yakalama eklentisi, GPU Screen Recorder, EasyEffects (mikrofon gürültü giderme), qpwgraph (ses yönlendirme), Discord ve AntiMicroX birlikte kurulur.",
         "bizim_baslik": "Mr. Anduv! oyunları",
         "bizim_alt": "MrAnduvOS'a özel hediye: hepsi tam sürüm, internetsiz ve her gün güncel.",
@@ -129,6 +131,8 @@ METIN = {
         "kur_tikla": "click to install",
         "studyo_kur": "Install the studio pack",
         "yayin_kur": "Install the streaming pack",
+        "cm0102": "Championship Manager 01/02",
+        "cm0102_alt": "The football management classic, legally free. Click: opens the download page if needed, installs once downloaded, then plays.",
         "yayin_kur_alt": "For live streaming and game recording: installs OBS Studio with the game capture plugin, GPU Screen Recorder, EasyEffects (mic noise removal), qpwgraph (audio routing), Discord and AntiMicroX together.",
         "bizim_baslik": "Mr. Anduv! games",
         "bizim_alt": "A gift for MrAnduvOS: every one in full, offline and updated daily.",
@@ -735,6 +739,8 @@ class Karsilama(Gtk.Window):
             yn = Gtk.Label(label=self.m("yayin_kur_alt"), xalign=0, wrap=True)
             yn.get_style_context().add_class("kart-alt")
             kutu.pack_start(yn, False, False, 0)
+        kutu.pack_start(self._izgara([self._kart("applications-games", self.m("cm0102"), self.m("cm0102_alt"),
+                                                 lambda: self.calistir([f"{ARACLAR}/cm0102-kur"]))]), False, False, 6)
         for bolum in ("oyun_yeni", "oyun_windows", "oyun_eski"):
             b = Gtk.Label(label=self.m(bolum), xalign=0, margin_top=10)
             b.get_style_context().add_class("kart-baslik")
