@@ -1,10 +1,7 @@
 MrAnduvOS duvar kâğıtları — kaynak ve lisans
 
-gece-ufku*.png, *-karanlik.jpg, *-aydinlik.jpg
-  Mr. Anduv! çizimleri; kodla üretildi (tasarim/uret.py, tasarim/duvar_uret.py).
-  İlham: Pardus 23 ve Pardus 25 duvar kâğıdı serileri (TÜBİTAK ULAKBİM), Pisi Linux 2.4
-  "Karagül", Türkmen Linux. Hiçbir görsel kopyalanmadı.
-  Lisans: GPL-3.0+ (depo lisansı).
+gece-ufku*.png
+  Mr. Anduv! çizimi; kodla üretildi (tasarim/uret.py). Lisans: GPL-3.0+ (depo lisansı).
 
 ayder-yaylasi, beysehir-golu, canli-kilise, demirkazik, erciyes, hasandagi,
 hasandagi-koyu, helvadere, incegiz-kanyonu, ishakpasa-sarayi, nallihan-kiz-tepesi,
