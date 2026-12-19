@@ -38,6 +38,8 @@ METIN = {
         "uyg_alt": "Seçilmiş, ücretsiz ve güvenilir uygulamalar. Kurulu olana tıkla açılsın; olmayana tıkla kurulsun.",
         "kur_tikla": "kurmak için tıkla",
         "studyo_kur": "Stüdyo paketini kur",
+        "yayin_kur": "Yayın paketini kur",
+        "yayin_kur_alt": "Canlı yayın ve oyun kaydı için: OBS Studio ve oyun yakalama eklentisi, GPU Screen Recorder, EasyEffects (mikrofon gürültü giderme), qpwgraph (ses yönlendirme), Discord ve AntiMicroX birlikte kurulur.",
         "bizim_baslik": "Mr. Anduv! oyunları",
         "bizim_alt": "MrAnduvOS'a özel hediye: hepsi tam sürüm, internetsiz ve her gün güncel.",
         "hepsini_kur": "Hepsini kur",
@@ -126,6 +128,8 @@ METIN = {
         "uyg_alt": "Hand-picked, free and trusted apps. Click an installed one to open it, or another to install it.",
         "kur_tikla": "click to install",
         "studyo_kur": "Install the studio pack",
+        "yayin_kur": "Install the streaming pack",
+        "yayin_kur_alt": "For live streaming and game recording: installs OBS Studio with the game capture plugin, GPU Screen Recorder, EasyEffects (mic noise removal), qpwgraph (audio routing), Discord and AntiMicroX together.",
         "bizim_baslik": "Mr. Anduv! games",
         "bizim_alt": "A gift for MrAnduvOS: every one in full, offline and updated daily.",
         "hepsini_kur": "Install all",
@@ -708,6 +712,8 @@ class Karsilama(Gtk.Window):
         ("oyun_eski", "ScummVM", "org.scummvm.ScummVM", "aciklama_scummvm"),
     ]
 
+    YAYIN = ("com.obsproject.Studio", "com.dec05eba.gpu_screen_recorder", "com.github.wwmm.easyeffects")
+
     def sayfa_oyun(self):
         kutu = self._sayfa(self.m("oyun_baslik"), self.m("oyun_alt"))
         self._bizim_bolum(kutu, "oyun", "oyun", True)
@@ -721,6 +727,14 @@ class Karsilama(Gtk.Window):
             not_ = Gtk.Label(label=self.m("oyun_kur_alt"), xalign=0, wrap=True)
             not_.get_style_context().add_class("kart-alt")
             kutu.pack_start(not_, False, False, 0)
+        if not all(flatpak_var_mi(k) for k in self.YAYIN):
+            yk = Gtk.Button(label=self.m("yayin_kur"), halign=Gtk.Align.START, margin_top=6)
+            yk.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/yayin-paketi"],
+                                                           lambda ok: self._sekmeyi_yenile("oyun")))
+            kutu.pack_start(yk, False, False, 0)
+            yn = Gtk.Label(label=self.m("yayin_kur_alt"), xalign=0, wrap=True)
+            yn.get_style_context().add_class("kart-alt")
+            kutu.pack_start(yn, False, False, 0)
         for bolum in ("oyun_yeni", "oyun_windows", "oyun_eski"):
             b = Gtk.Label(label=self.m(bolum), xalign=0, margin_top=10)
             b.get_style_context().add_class("kart-baslik")

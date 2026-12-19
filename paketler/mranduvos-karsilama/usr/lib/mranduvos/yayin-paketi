@@ -1,0 +1,26 @@
+#!/bin/sh
+# Yayın paketi: canlı yayın ve oyun kaydı için hazır düzen, tek tıkla.
+#  Yayın         : OBS Studio + oyun yakalama eklentisi (Vulkan/OpenGL oyunlarını doğrudan yakalar) + GStreamer eklentisi
+#  Kayıt         : GPU Screen Recorder (ekran kartıyla düşük yüklü kayıt ve "son 30 saniyeyi kaydet")
+#  Ses           : EasyEffects (mikrofon gürültü giderme, kompresör), qpwgraph (oyun/müzik/mikrofon seslerini ayrı kanallara yönlendirme)
+#  Sohbet        : Discord
+#  Kumanda       : AntiMicroX (oyun kolunu klavye/fareye eşleme)
+# Hepsi açık kaynak ve ücretsiz (Discord hariç; kendi koşullarıyla gelir). Twitch, YouTube, Kick hesapları kullanıcınındır.
+set -e
+echo "==> Flathub uygulamaları (biraz sürebilir)"
+flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+for uyg in com.obsproject.Studio com.obsproject.Studio.Plugin.OBSVkCapture com.obsproject.Studio.Plugin.Gstreamer \
+           com.dec05eba.gpu_screen_recorder com.github.wwmm.easyeffects org.rncbc.qpwgraph com.discordapp.Discord \
+           io.github.antimicrox.antimicrox; do
+  echo "--> $uyg"
+  flatpak install -y --noninteractive --system flathub "$uyg" || echo "atlandı: $uyg"
+done
+# Steam (Flathub) içindeki Vulkan oyunlarını OBS'nin yakalayabilmesi için Steam'in çalışma ortamına uygun katman
+if flatpak info --system com.valvesoftware.Steam >/dev/null 2>&1; then
+  dal=$(flatpak info --system com.valvesoftware.Steam | awk -F': *' '/^ *Runtime:/{print $2}' | sed 's|.*/||')
+  if [ -n "$dal" ]; then
+    echo "--> Steam oyunları için yakalama katmanı ($dal)"
+    flatpak install -y --noninteractive --system flathub "org.freedesktop.Platform.VulkanLayer.OBSVkCapture//$dal" || echo "atlandı: yakalama katmanı"
+  fi
+fi
+echo "Yayın paketi kuruldu. OBS'yi açınca 'Oyun Yakalama' ya da 'Pencere Yakalama' kaynağı eklemen yeterli."

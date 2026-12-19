@@ -418,6 +418,127 @@
           "en": "Game Boy, Color and Advance emulator (with a copy of your own cartridge)"
         }
       ]
+    },
+    {
+      "anahtar": "yayin",
+      "tr": "Yayın ve kayıt",
+      "en": "Streaming and recording",
+      "uygulamalar": [
+        {
+          "ad": "OBS Studio",
+          "tur": "flatpak",
+          "kimlik": "com.obsproject.Studio",
+          "tr": "Canlı yayın ve ekran kaydı (Twitch, YouTube, Kick)",
+          "en": "Live streaming and screen recording (Twitch, YouTube, Kick)"
+        },
+        {
+          "ad": "OBS oyun yakalama",
+          "tur": "flatpak",
+          "kimlik": "com.obsproject.Studio.Plugin.OBSVkCapture",
+          "tr": "OBS'ye Vulkan/OpenGL oyunlarını doğrudan yakalama ekler",
+          "en": "Adds direct Vulkan/OpenGL game capture to OBS"
+        },
+        {
+          "ad": "GPU Screen Recorder",
+          "tur": "flatpak",
+          "kimlik": "com.dec05eba.gpu_screen_recorder",
+          "tr": "Ekran kartıyla düşük yüklü kayıt, son 30 saniyeyi kaydet",
+          "en": "Low-overhead GPU recording, save the last 30 seconds"
+        },
+        {
+          "ad": "EasyEffects",
+          "tur": "flatpak",
+          "kimlik": "com.github.wwmm.easyeffects",
+          "tr": "Mikrofon gürültü giderme, kompresör, ekolayzer",
+          "en": "Mic noise removal, compressor, equalizer"
+        },
+        {
+          "ad": "qpwgraph",
+          "tur": "flatpak",
+          "kimlik": "org.rncbc.qpwgraph",
+          "tr": "Oyun, müzik ve mikrofon seslerini ayrı kanallara yönlendir",
+          "en": "Route game, music and mic audio to separate channels"
+        }
+      ]
+    },
+    {
+      "anahtar": "konsol",
+      "tr": "Konsol ve bulut oyun",
+      "en": "Console and cloud gaming",
+      "uygulamalar": [
+        {
+          "ad": "chiaki-ng",
+          "tur": "flatpak",
+          "kimlik": "io.github.streetpea.Chiaki4deck",
+          "tr": "PlayStation 4/5 uzaktan oynatma (Remote Play), açık kaynak",
+          "en": "PlayStation 4/5 Remote Play, open source"
+        },
+        {
+          "ad": "Greenlight",
+          "tur": "flatpak",
+          "kimlik": "io.github.unknownskl.greenlight",
+          "tr": "Xbox uzaktan oynatma ve Xbox Cloud Gaming, açık kaynak",
+          "en": "Xbox remote play and Xbox Cloud Gaming, open source"
+        },
+        {
+          "ad": "GeForce NOW",
+          "tur": "web",
+          "kimlik": "geforcenow",
+          "url": "https://play.geforcenow.com/",
+          "tr": "NVIDIA bulut oyun (kendi penceresinde; Steam/Epic kütüphanen)",
+          "en": "NVIDIA cloud gaming (in its own window; your Steam/Epic library)"
+        },
+        {
+          "ad": "Xbox Cloud Gaming",
+          "tur": "web",
+          "kimlik": "xboxcloud",
+          "url": "https://www.xbox.com/play",
+          "tr": "Game Pass bulut oyunları (kendi penceresinde)",
+          "en": "Game Pass cloud games (in its own window)"
+        },
+        {
+          "ad": "PCSX2",
+          "tur": "flatpak",
+          "kimlik": "net.pcsx2.PCSX2",
+          "tr": "PlayStation 2 öykünücüsü (kendi konsolunun BIOS'u ve oyunlarınla)",
+          "en": "PlayStation 2 emulator (with your own console's BIOS and games)"
+        },
+        {
+          "ad": "PPSSPP",
+          "tur": "flatpak",
+          "kimlik": "org.ppsspp.PPSSPP",
+          "tr": "PSP öykünücüsü (kendi oyunlarınla)",
+          "en": "PSP emulator (with your own games)"
+        },
+        {
+          "ad": "RPCS3",
+          "tur": "flatpak",
+          "kimlik": "net.rpcs3.RPCS3",
+          "tr": "PlayStation 3 öykünücüsü (kendi konsolunun yazılımı ve oyunlarınla)",
+          "en": "PlayStation 3 emulator (with your own console's firmware and games)"
+        },
+        {
+          "ad": "Dolphin",
+          "tur": "flatpak",
+          "kimlik": "org.DolphinEmu.dolphin-emu",
+          "tr": "GameCube ve Wii öykünücüsü (kendi oyunlarınla)",
+          "en": "GameCube and Wii emulator (with your own games)"
+        },
+        {
+          "ad": "AntiMicroX",
+          "tur": "flatpak",
+          "kimlik": "io.github.antimicrox.antimicrox",
+          "tr": "Oyun kolunu klavye ve fareye eşle",
+          "en": "Map a gamepad to keyboard and mouse"
+        },
+        {
+          "ad": "Protontricks",
+          "tur": "flatpak",
+          "kimlik": "com.github.Matoking.protontricks",
+          "tr": "Steam'deki Windows oyunlarına ek bileşen kur (gerekirse)",
+          "en": "Add components to Windows games in Steam (when needed)"
+        }
+      ]
     }
   ]
 }
