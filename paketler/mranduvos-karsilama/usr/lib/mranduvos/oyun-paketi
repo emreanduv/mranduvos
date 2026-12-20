@@ -9,6 +9,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 echo "==> 32 bit destek ve sürücüler"
 dpkg --add-architecture i386
+/usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
 apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386 \
   libglx-mesa0:i386 wine wine32:i386 wine64 winetricks gamemode mangohud

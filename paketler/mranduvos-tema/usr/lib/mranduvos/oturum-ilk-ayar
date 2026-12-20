@@ -15,6 +15,11 @@ ayarla() { # kanal yol tür değer
 }
 
 sleep 2
+# Ekran adı ilk girişte birkaç saniye geç gelebiliyor (Dell, 20 Aralık 2026): 20 sn'ye kadar bekle
+i=0
+while [ $i -lt 20 ] && [ -z "$(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}')" ]; do
+  sleep 1; i=$((i + 1))
+done
 if [ "$YAPILAN" -lt 1 ]; then
   # 1: tüm ekranlara Gece Ufku duvar kâğıdı (XFCE ekran adına göre saklar)
   RESIM=/usr/share/backgrounds/mranduvos/gece-ufku.png
@@ -112,6 +117,27 @@ if [ "$YAPILAN" -lt 8 ]; then
   YAPILAN=8
 fi
 echo "$YAPILAN" > "$IZ"
+
+# Her oturum: duvar kâğıdı hâlâ XFCE ya da Debian varsayılanıysa (kullanıcı seçmemiş) Gece Ufku olur
+for ekran in $(xrandr --listmonitors 2>/dev/null | awk 'NR>1{print $NF}'); do
+  p="/backdrop/screen0/monitor$ekran/workspace0/last-image"
+  xfconf-query -c xfce4-desktop -p "$p" >/dev/null 2>&1 || ayarla xfce4-desktop "$p" string ""
+done
+for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/workspace[0-9]*/last-image$'); do
+  case "$(xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null)" in
+    ""|/usr/share/backgrounds/xfce/*|/usr/share/images/desktop-base/*|/usr/share/desktop-base/*) ;;
+    *) continue ;;
+  esac
+  b="${p%/last-image}"
+  ayarla xfce4-desktop "$p" string /usr/share/backgrounds/mranduvos/gece-ufku.png
+  ayarla xfce4-desktop "$b/image-style" int 5
+  if ! xfconf-query -c xfce4-desktop -p "$b/backdrop-cycle-enable" >/dev/null 2>&1; then
+    ayarla xfce4-desktop "$b/backdrop-cycle-enable" bool true
+    ayarla xfce4-desktop "$b/backdrop-cycle-period" int 1
+    ayarla xfce4-desktop "$b/backdrop-cycle-timer" uint 1
+    ayarla xfce4-desktop "$b/backdrop-cycle-random-order" bool false
+  fi
+done
 
 # Her oturum: gösteri açıksa ve görsel bizim kümedense gün Gece Ufku ile başlar
 for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do

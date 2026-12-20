@@ -14,6 +14,7 @@ for p in chatgpt claude-desktop google-chrome-stable; do
   dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" && kurulu="$kurulu $p"
 done
 if [ -n "$kurulu" ]; then
+  /usr/lib/mranduvos/canli-kaynak-temizle || true
   apt-get update -qq || true
   # shellcheck disable=SC2086
   apt-get install -y --only-upgrade -o Dpkg::Options::=--force-confold $kurulu || true

@@ -11,6 +11,7 @@ if echo "$KART" | grep -qi '^10de:' && echo "$KART" | grep -qiE '^(1002|8086):' 
   echo "Bu bilgisayarda NVIDIA'nın yanında AMD/Intel ekran kartı da var."
   echo "Ekran kartları açık sürücüleriyle (Mesa: OpenGL, Vulkan, video hızlandırma) çalışıyor; NVIDIA'nın kapalı sürücüsü"
   echo "çakışma yapabileceği için kurulmadı. NVIDIA sürücüsünü ayrıca kurmak için: surucu-kur --nvidia"
+  /usr/lib/mranduvos/canli-kaynak-temizle || true
   apt-get update
   apt-get install -y --only-upgrade firmware-misc-nonfree firmware-amd-graphics firmware-intel-graphics firmware-nvidia-graphics firmware-realtek firmware-sof-signed mesa-vulkan-drivers mesa-va-drivers
 elif echo "$KART" | grep -qi '^10de:'; then

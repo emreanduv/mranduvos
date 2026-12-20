@@ -11,6 +11,7 @@ PARMAK="$(gpg --show-keys --with-colons "$ANAHTAR" | awk -F: '/^fpr/{print $10; 
 [ "$PARMAK" = "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE" ] || { echo "Anahtar doğrulanamadı: $PARMAK"; exit 1; }
 [ -s "$LISTE" ] || echo "deb [arch=amd64,arm64 signed-by=$ANAHTAR] https://downloads.claude.ai/claude-desktop/apt/stable stable main" > "$LISTE"
 export DEBIAN_FRONTEND=noninteractive
+/usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
 apt-get install -y claude-desktop
 /usr/lib/mranduvos/cowork-hazirla

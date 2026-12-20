@@ -12,6 +12,7 @@ if [ "$1" = remove ] || [ "$1" = purge ]; then
   geri $XFX/xfce4-screensaver.xml
   geri /etc/xdg/xfce4/panel/default.xml
   geri /etc/skel/.face
+  geri /usr/share/backgrounds/xfce/xfce-x.svg
   rm -rf /usr/share/icons/MrAnduvOS /usr/share/icons/MrAnduvOS-Dark
   glib-compile-schemas /usr/share/glib-2.0/schemas || true
 fi

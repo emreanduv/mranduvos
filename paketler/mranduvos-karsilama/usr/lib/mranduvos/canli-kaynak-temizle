@@ -1,0 +1,19 @@
+#!/bin/sh
+# Kurulumdan kalan canlı USB kaynağını (file:/run/live/medium) apt listesinden çıkarır.
+# Kurulum programı bazen bu satırı bırakıyor; o zaman "apt update" hata verir ve
+# oyun/stüdyo paketi gibi kurulumlar durur. Kurulu sistemde her apt güncellemesinden
+# önce ve paket kurulurken çalışır; canlı USB oturumunda hiçbir şey yapmaz.
+grep -qw 'boot=live' /proc/cmdline 2>/dev/null && exit 0
+DESEN='file:/*run/(live|initramfs)'
+rm -f /etc/apt/sources.list.d/debian-live-media.list
+for f in /etc/apt/sources.list /etc/apt/sources.list.d/*.list; do
+  [ -f "$f" ] || continue
+  if grep -Eq "$DESEN" "$f"; then
+    sed -i -E "\\#$DESEN#d" "$f"
+  fi
+done
+for f in /etc/apt/sources.list.d/*.sources; do
+  [ -f "$f" ] || continue
+  grep -Eq "$DESEN" "$f" && rm -f "$f"
+done
+exit 0
