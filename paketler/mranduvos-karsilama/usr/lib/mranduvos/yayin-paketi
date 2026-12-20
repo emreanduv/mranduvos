@@ -9,7 +9,7 @@
 set -eu
 hata=0
 echo "==> Flathub uygulamaları (biraz sürebilir)"
-flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+/usr/lib/mranduvos/flathub-hazirla
 for uyg in com.obsproject.Studio com.obsproject.Studio.Plugin.OBSVkCapture com.obsproject.Studio.Plugin.Gstreamer \
            com.dec05eba.gpu_screen_recorder com.github.wwmm.easyeffects org.rncbc.qpwgraph com.discordapp.Discord \
            io.github.antimicrox.antimicrox; do

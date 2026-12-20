@@ -1,0 +1,11 @@
+#!/bin/sh
+# Flathub kaydını ve imza anahtarını hazırlar (root). Her Flathub kurulumundan önce ve günlük güncellemede çalışır.
+# Kayıt varken anahtar kaybolmuşsa (Dell, 20 Aralık 2026: "imza anahtarı eksik", 562702E9E3ED7EE8) anahtarı geri koyar.
+# İmza denetimi hiçbir zaman kapatılmaz. Anahtar Flathub'ın resmi anahtarıdır:
+#   6E5C 05D9 79C7 6DAF 93C0  8135 4184 DD4D 907A 7CAE (alt anahtar 562702E9E3ED7EE8, son geçerlilik 2027-06-14)
+ANAHTAR=/usr/share/mranduvos/flathub.gpg
+command -v flatpak >/dev/null 2>&1 || exit 0
+if ! flatpak remotes --system --columns=name 2>/dev/null | grep -qx flathub; then
+  flatpak remote-add --if-not-exists --system --gpg-import="$ANAHTAR" flathub https://dl.flathub.org/repo/ || exit 1
+fi
+flatpak remote-modify --system --enable --gpg-import="$ANAHTAR" flathub
