@@ -18,6 +18,10 @@ permissions:
   actions: write
   issues: write
 
+concurrency:
+  group: esitleme-bekcisi
+  cancel-in-progress: false
+
 jobs:
   bak:
     runs-on: ubuntu-latest
@@ -27,28 +31,37 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          T=repos/emreanduv/turkiye-yuzyil/contents
-          { gh api "$T/mr-anduv-1923/png/macos-dinamik" --jq '.[]|select(.name|endswith(".png")).sha'
-            gh api "$T/images/mr-anduv-gece-ufku.png" --jq .sha; } > yeni.txt
-          [ "$(wc -l < yeni.txt)" -ge 5 ] || { echo "turkiye-yuzyil'e ulaşılamadı"; exit 1; }
-          yeni="$(sort yeni.txt | sha256sum | cut -d' ' -f1)"
+          mkdir -p tasarim/duvar
+          bash tasarim/gece-ufku-esitle.sh yeni.txt
+          yeni="$(cat yeni.txt)"
+          etkin() {
+            local sayi
+            sayi="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?branch=main&per_page=100" --jq '.workflow_runs[] | select(.status != "completed") | .id')" || exit 1
+            [ -n "$sayi" ]
+          }
           son="$(gh release list --exclude-pre-releases -L 40 --json tagName -q '[.[]|select(.tagName|startswith("iso-"))][0].tagName')"
-          eski="$(gh release download "$son" -p gece-ufku-kaynak.txt -O - 2>/dev/null || true)"
+          eski=""
+          if [ -n "$son" ]; then
+            varlik="$(gh release view "$son" --json assets -q '.assets[] | select(.name=="gece-ufku-kaynak.txt") | .name')"
+            if [ -n "$varlik" ]; then eski="$(gh release download "$son" -p "$varlik" -O -)"; fi
+          fi
           echo "Gece Ufku: $yeni · son ISO ($son): ${eski:-yok}"
           if [ "$yeni" != "$eski" ]; then
-            if gh run list -w iso.yml -b main -L 5 --json status -q '.[].status' | grep -qE 'queued|in_progress|waiting'; then
+            if etkin iso.yml; then
               echo "ISO derlemesi zaten sürüyor"
             else
               gh workflow run iso.yml --ref main
             fi
           fi
       - name: Mühür değişti mi?
+        if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           yeni="$(gh api repos/emreanduv/turkiye-yuzyil/contents/mr-anduv-1923/svg/logolar/mr-anduv-1923-muhur.svg --jq .sha)"
           [ "$yeni" = "$(cat tasarim/muhur-kaynak.txt)" ] && { echo "mühür aynı"; exit 0; }
           baslik="Eşitleme: Gece Ufku mührü değişti"
-          gh issue list --state open --search "$baslik in:title" --json number -q '.[0].number' | grep -q . && { echo "iş kaydı zaten açık"; exit 0; }
+          kayit="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" --jq '.[] | select(.pull_request == null and .title == "Eşitleme: Gece Ufku mührü değişti") | .number')"
+          if [ -n "$kayit" ]; then echo "iş kaydı zaten açık"; exit 0; fi
           gh issue create --title "$baslik" --body "turkiye-yuzyil'deki mühür (mr-anduv-1923/svg/logolar/mr-anduv-1923-muhur.svg) değişti: \`$yeni\`.
           Yapılacak: Barlow Condensed kurulu makinede \`python3 tasarim/uret.py <turkiye-yuzyil>\`, görselleri gözle denetle, \`tasarim/muhur-kaynak.txt\`'yi bu özetle güncelle, PR aç (Sorumlu: Claude)."

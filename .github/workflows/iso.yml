@@ -24,7 +24,12 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       surum: ${{ steps.s.outputs.surum }}
+      tema: ${{ steps.tema.outputs.sha }}
     steps:
+      - id: tema
+        run: |
+          sha="$(git ls-remote --exit-code https://github.com/emreanduv/turkiye-yuzyil refs/heads/main)"
+          echo "sha=${sha%%[[:space:]]*}" >> "$GITHUB_OUTPUT"
       - id: s
         run: echo "surum=$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
@@ -46,7 +51,7 @@ jobs:
           df -h /
 
       - name: Gece Ufku'yu eşitle (tek kaynak emreanduv/turkiye-yuzyil)
-        run: bash tasarim/gece-ufku-esitle.sh
+        run: TEMA_REF="${{ needs.surum.outputs.tema }}" bash tasarim/gece-ufku-esitle.sh
 
       - name: ISO'yu Debian 13 içinde derle (${{ matrix.masaustu }})
         run: |
@@ -102,7 +107,7 @@ jobs:
           SURUM: ${{ needs.surum.outputs.surum }}
         run: |
           mkdir -p _cikti
-          bash tasarim/gece-ufku-esitle.sh _cikti/gece-ufku-kaynak.txt
+          TEMA_REF="${{ needs.surum.outputs.tema }}" bash tasarim/gece-ufku-esitle.sh _cikti/gece-ufku-kaynak.txt
           ./paketler/paketle.sh _paketler "$SURUM"
           cp _paketler/mranduvos-tema_*_all.deb _cikti/mranduvos-tema.deb
           cp _paketler/mranduvos-karsilama_*_all.deb _cikti/mranduvos-karsilama.deb
