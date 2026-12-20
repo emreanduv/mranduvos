@@ -66,6 +66,8 @@ METIN = {
         "telefon": "Telefon",
         "telefon_alt": "Dosya, bildirim ve pano paylaşımı",
         "uzak": "Uzaktan erişim",
+        "sorun": "Sorun raporu",
+        "sorun_alt": "Bir şey ters giderse sistem kaydını tek dokunuşla topla; Belgeler'e kaydedilir",
         "uzak_alt": "Bu bilgisayara her yerden bağlan (yeniden başlasa da)",
         "uzak_kapat": "Uzaktan erişimi kapat",
         "uzak_uyari": "Sistem servisini durdurur. Bu bağlantı kesilebilir.",
@@ -160,6 +162,8 @@ METIN = {
         "telefon": "Phone",
         "telefon_alt": "Share files, notifications and clipboard",
         "uzak": "Remote access",
+        "sorun": "Problem report",
+        "sorun_alt": "If something goes wrong, gather the system log in one tap; saved to Documents",
         "uzak_alt": "Reach this computer from anywhere (even after a restart)",
         "uzak_kapat": "Turn off remote access",
         "uzak_uyari": "Stops the system service. This session may disconnect.",
@@ -554,6 +558,8 @@ class Karsilama(Gtk.Window):
                        lambda: baslat(["rustdesk"]) if os.path.exists("/etc/mranduvos/uzak-erisim") and var_mi("rustdesk")
                        else self.calistir(["pkexec", f"{ARACLAR}/uzak-erisim", "ac"])),
             self._kart("printer", self.m("yazici"), self.m("yazici_alt"), lambda: baslat(["system-config-printer"])),
+            self._kart("dialog-information", self.m("sorun"), self.m("sorun_alt"),
+                       lambda: self.calistir(["pkexec", f"{ARACLAR}/sorun-raporu"])),
             self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
                        lambda: baslat(["xfdesktop-settings"] if var_mi("xfdesktop-settings") else ["cinnamon-settings", "backgrounds"])),
         ]
