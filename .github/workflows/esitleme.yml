@@ -1,0 +1,54 @@
+name: Gece Ufku ile eşitleme
+
+# MrAnduvOS'un ana teması ve Gece Ufku tek tema gibi gelişir (Kaptan Mecit ↔ Champion Battle Manager gibi).
+# Bu bekçi her gün emreanduv/turkiye-yuzyil'e bakar:
+#  - Gece Ufku çizimleri değişmişse ISO'yu ve kendini güncelleme paketlerini yeniden derletir
+#    (derleme tasarim/gece-ufku-esitle.sh ile çizimleri birebir alır; kurulu sistemler ertesi gün güncellenir).
+#  - Mühür değişmişse açılış, GRUB ve simge görsellerinin yeniden üretilmesi için iş kaydı açar
+#    (bu görseller yazı tipine bağlı; tasarim/uret.py Barlow Condensed kurulu makinede çalıştırılır).
+# Öbür yön turkiye-yuzyil'de: .github/workflows/esitleme.yml (MrAnduvOS manzaraları → Gece Ufku paketleri).
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+  issues: write
+
+jobs:
+  bak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gece Ufku çizimleri değişti mi?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=repos/emreanduv/turkiye-yuzyil/contents
+          { gh api "$T/mr-anduv-1923/png/macos-dinamik" --jq '.[]|select(.name|endswith(".png")).sha'
+            gh api "$T/images/mr-anduv-gece-ufku.png" --jq .sha; } > yeni.txt
+          [ "$(wc -l < yeni.txt)" -ge 5 ] || { echo "turkiye-yuzyil'e ulaşılamadı"; exit 1; }
+          yeni="$(sort yeni.txt | sha256sum | cut -d' ' -f1)"
+          son="$(gh release list --exclude-pre-releases -L 40 --json tagName -q '[.[]|select(.tagName|startswith("iso-"))][0].tagName')"
+          eski="$(gh release download "$son" -p gece-ufku-kaynak.txt -O - 2>/dev/null || true)"
+          echo "Gece Ufku: $yeni · son ISO ($son): ${eski:-yok}"
+          if [ "$yeni" != "$eski" ]; then
+            if gh run list -w iso.yml -b main -L 5 --json status -q '.[].status' | grep -qE 'queued|in_progress|waiting'; then
+              echo "ISO derlemesi zaten sürüyor"
+            else
+              gh workflow run iso.yml --ref main
+            fi
+          fi
+      - name: Mühür değişti mi?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          yeni="$(gh api repos/emreanduv/turkiye-yuzyil/contents/mr-anduv-1923/svg/logolar/mr-anduv-1923-muhur.svg --jq .sha)"
+          [ "$yeni" = "$(cat tasarim/muhur-kaynak.txt)" ] && { echo "mühür aynı"; exit 0; }
+          baslik="Eşitleme: Gece Ufku mührü değişti"
+          gh issue list --state open --search "$baslik in:title" --json number -q '.[0].number' | grep -q . && { echo "iş kaydı zaten açık"; exit 0; }
+          gh issue create --title "$baslik" --body "turkiye-yuzyil'deki mühür (mr-anduv-1923/svg/logolar/mr-anduv-1923-muhur.svg) değişti: \`$yeni\`.
+          Yapılacak: Barlow Condensed kurulu makinede \`python3 tasarim/uret.py <turkiye-yuzyil>\`, görselleri gözle denetle, \`tasarim/muhur-kaynak.txt\`'yi bu özetle güncelle, PR aç (Sorumlu: Claude)."

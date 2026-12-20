@@ -63,6 +63,13 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 11. **Yüzde yüz otomasyon, full remote.** ISO GitHub Actions'ta derlenir ve Release'e konur; Emre telefonundan indirir. Emre'ye kalan tek iş: USB'ye yazmak, Casper'ı USB'den açıp kurulumu onaylamak, Claude'a giriş yapmak.
 12. **Sır yok.** Depo public; anahtar, şifre, .env asla girmez.
 
+## Gece Ufku ile eşitleme (Emre, 20 Aralık 2026: "işletim sistemimizin ana teması ile gece ufku temamız senkronize olsun, tıpkı Kaptan Mecit ve CBM gibi")
+MrAnduvOS'un ana teması ile Gece Ufku (emreanduv/turkiye-yuzyil) tek tema gibi gelişir; birinde yapılan görsel iyileştirme Emre sormadan öbürüne geçer.
+- **Gece Ufku → MrAnduvOS:** Gece Ufku çizimleri (gece-ufku.png ve şafak/gün/akşam/gece) her ISO ve güncelleme derlemesinde `tasarim/gece-ufku-esitle.sh` ile turkiye-yuzyil'den birebir alınır. `esitleme.yml` her gün bakar; değişmişse ISO'yu derletir, kurulu sistemler ertesi gün güncellenir. Mühür değişirse açılış/GRUB/simge görselleri yazı tipine bağlı olduğu için iş kaydı açılır (`tasarim/uret.py`, `tasarim/muhur-kaynak.txt`).
+- **MrAnduvOS → Gece Ufku:** manzaralar (`tasarim/duvar/foto`, `gercekci`) tek kaynak burasıdır; turkiye-yuzyil'in Mac, Windows, Linux paketleri ve duvar kâğıdı arşivi onları derlemede çeker, oradaki bekçi her gün yeni manzara var mı bakar.
+- Varsayılan iki yanda aynı: Gece Ufku'yla başlar, duvar kâğıdı her dakika değişir, kullanıcı kapatabilir.
+- Yeni bir manzara, simge ya da renk önce kendi tek kaynağına girer (manzara burada, Gece Ufku çizimi ve mühür turkiye-yuzyil'de); kopya elle güncellenmez.
+
 ## Uzaktan erişim (Emre, 19 Aralık 2026: "full remote")
 - Karşılama → Sistem → **Uzaktan erişim** kartı: `uzak-erisim ac` RustDesk'in resmî .deb'ini (GitHub son sürüm, SHA-256 denetimli) kurar, servisini açar (yeniden başlasa da giriş ekranı dahil bağlanılır), uyku/askıya almayı kapatır. `uzak-erisim kapat` geri alır. Kalıcı şifreyi kullanıcı RustDesk penceresinden kendisi belirler; araç şifre koymaz.
 - Mac'ten ve telefondan RustDesk istemcisiyle bağlanılır. Oyun yayını için Sunshine + Moonlight (Uygulama Merkezi → Uzaktan bağlantı). Chrome Uzak Masaüstü Linux'ta ayrı bir sanal oturum açar; ekrandaki masaüstü için RustDesk.
