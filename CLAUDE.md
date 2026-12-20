@@ -46,6 +46,7 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 - **Ekran ve güç kararları kullanıcının (Emre, 20 Aralık 2026):** ekran kapanma, karartma, uyku, ekran koruyucu ve otomatik kilit kapalı gelir; güç düğmesi ve kapak kapatma hiçbir şey yapmaz. Kullanıcı Güç Yöneticisi / Ekran Koruyucu ayarlarından dilediğini açar. Kritik pil koruması Debian'daki gibi kalır. (İlk kurulumda oturum kilitlenip şifre bilinmediği için kurulum yarıda kalmıştı.)
 - **Windows'tan gelen kişinin beklediği her şey hazır:** Windows tuşu menüyü açar, dokunmatik yüzeyde dokunarak tıklama, video/müzik kodekleri, Word/Excel belgeleriyle uyumlu yazı tipleri, internetten saat, Türkçe.
 - Gerçek bilgisayarda çıkan her sorun (Acer Extensa 5630, 18 Aralık 2026: önyükleyici, kilit, saat, Mint güncelleyici, Windows tuşu) ISO'da ve otomatik güncellemede düzeltilir; yalnız o bilgisayara özel çözüm yazılmaz.
+- **Ekran kartı ve IOMMU (Dell Precision T7810 + RX 580, 20 Aralık 2026):** Debian 13 çekirdeği Intel VT-d'yi tam çeviri kipinde açıyor; bu makinede kart belleğe yazamayıp (DMAR "PTE Write access is not set") ~15 dakikada bir takılıyor, sıfırlanıyor, oturum düşüyordu. Kurulu sistemde ve canlı USB'de çekirdek `iommu=pt` ile açılır (geçiş kipi; KVM/Cowork etkilenmez). Güncelleme `update-grub`'ı kendisi çalıştırır; bir kez yeniden başlatınca geçerli olur.
 
 ## Evren kuralları bu sistemde nasıl uygulanır
 1. **Dil sorusu atlanmaz.** Kurulum programı ilk ekranda dil sorar; karşılama uygulaması da her ilk açılışta önce dili sorar (sistem dili önceden seçili gelir).

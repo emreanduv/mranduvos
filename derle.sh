@@ -85,7 +85,7 @@ lb config \
   --iso-application "MrAnduvOS" \
   --iso-publisher "Mr. Anduv!" \
   --iso-volume "MRANDUVOS" \
-  --bootappend-live "boot=live components quiet splash locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul username=anduv user-fullname=MrAnduvOS hostname=mranduvos"
+  --bootappend-live "boot=live components quiet splash iommu=pt locales=tr_TR.UTF-8 keyboard-layouts=tr timezone=Europe/Istanbul username=anduv user-fullname=MrAnduvOS hostname=mranduvos"
 
 # Açılış menüsü görselleri: live-build'in kendi şablonları + bizim açılış görselimiz
 rm -rf config/bootloaders
