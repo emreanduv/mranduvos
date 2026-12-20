@@ -1,0 +1,12 @@
+#!/bin/sh
+# e-İmza hazırlığı (pkexec ile root): akıllı kart okuyucu altyapısı ve e-imza
+# uygulamalarının istediği Java. Kartın kendi sürücüsü (AKİS vb.) dağıtıcının
+# sayfasından alınır; karşılama, kurulum bitince o sayfayı açar.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+/usr/lib/mranduvos/canli-kaynak-temizle || true
+apt-get update || true
+apt-get install -y pcscd pcsc-tools libccid opensc default-jre
+systemctl enable --now pcscd.socket || true
+echo "Kart okuyucu altyapısı hazır. Kartını takıp 'pcsc_scan' ile görebilirsin."
+echo "Sıradaki adım: kartının sürücüsünü dağıtıcının (Kamu SM vb.) sayfasından kur."

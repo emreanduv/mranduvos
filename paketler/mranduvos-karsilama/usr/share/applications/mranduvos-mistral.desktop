@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mistral Le Chat
+Comment=Mistral's AI assistant
+Comment[tr]=Mistral'ın yapay zekâ yardımcısı
+Exec=mranduvos-web-ac https://chat.mistral.ai/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true

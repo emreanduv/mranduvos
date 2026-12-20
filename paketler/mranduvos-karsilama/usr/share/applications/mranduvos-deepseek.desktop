@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=DeepSeek
+Comment=DeepSeek AI assistant
+Comment[tr]=DeepSeek yapay zekâ yardımcısı
+Exec=mranduvos-web-ac https://chat.deepseek.com/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true

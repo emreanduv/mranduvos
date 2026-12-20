@@ -2,6 +2,8 @@
 set -e
 export DEBIAN_FRONTEND=noninteractive
 /usr/lib/mranduvos/canli-kaynak-temizle || true
+# MrAnduvOS'un kendi paketleri (güncellemeler "sor" ayarındayken de buradan gelir)
+/usr/lib/mranduvos/kendini-guncelle || true
 apt-get update
 apt-get -y full-upgrade
 flatpak update -y --noninteractive 2>/dev/null || true

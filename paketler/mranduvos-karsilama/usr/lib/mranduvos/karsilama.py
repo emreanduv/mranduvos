@@ -22,6 +22,8 @@ ARACLAR = os.environ.get("MRANDUVOS_ARACLAR", "/usr/lib/mranduvos")
 AYAR_DIZIN = os.path.join(GLib.get_user_config_dir(), "mranduvos")
 AYAR = os.path.join(AYAR_DIZIN, "karsilama.json")
 OYUNLAR_ADRESI = "https://emreanduv.github.io/"
+EIMZA_ADRESI = "https://kamusm.bilgem.tubitak.gov.tr/"
+GORSEL_DIZIN = "/usr/share/backgrounds/mranduvos/"
 MASAUSTU_ADI = "Cinnamon" if shutil.which("cinnamon") else "XFCE"
 CANLI = os.path.isdir("/run/live/medium") or "boot=live" in open("/proc/cmdline").read()
 
@@ -120,6 +122,33 @@ METIN = {
         "gunluk_dosya": "Günlük kaydedildi:",
         "kopyalandi": "Günlük panoya kopyalandı.",
         "canli": "Canlı oturumdasın: değişiklikler kurulumdan sonra kalıcı olur.",
+        "kisisel": "Kişiselleştir",
+        "kisisel_alt": "Masaüstü düzeni, tema, duvar kâğıdı, fare ve güncellemeler",
+        "kisisel_baslik": "Bilgisayarını kendine göre ayarla",
+        "kisisel_aciklama": "Hepsi sonradan buradan değiştirilebilir. İstemediğini atla, Devam'a bas.",
+        "duzen": "Masaüstü düzeni",
+        "duzen_win": "Windows gibi",
+        "duzen_win_alt": "Altta panel, solda Başlat menüsü",
+        "duzen_mac": "macOS gibi",
+        "duzen_mac_alt": "Üstte ince çubuk, altta rıhtım",
+        "duzen_uyari": "Paneli kendin değiştirdiysen o ayar yedeklenir, yenisi kurulur.",
+        "duzen_cinnamon": "Cinnamon'da panel düzeni panelin sağ tık menüsünden ayarlanır.",
+        "tema": "Tema",
+        "tema_koyu": "Koyu",
+        "tema_acik": "Açık",
+        "gosteri": "Duvar kâğıtları dakikada bir değişsin",
+        "tek_tik": "Dosya ve simgeleri tek tıkla aç",
+        "fare_ayar": "Fare ve dokunmatik yüzey",
+        "fare_alt": "Sol el, hız, kaydırma yönü",
+        "guncelleme": "Güncellemeleri kendiliğinden kur (önerilen)",
+        "guncelleme_sor_uyari": "Kapatırsan güvenlik güncellemeleri de beklemeye kalır; bildirim gelince kurmayı unutma.",
+        "guc_ayar": "Ekran ve güç",
+        "guc_alt": "Kararma, uyku ve kilit kapalı gelir; istersen aç",
+        "eimza": "e-İmza",
+        "eimza_alt": "Kart okuyucu altyapısını kurar, sonra sürücü sayfasını açar",
+        "acil": "Acil durum: 112",
+        "acil_alt": "Telefonuna HAYAT 112 Acil'i kur",
+        "acil_metin": "Acil durumda 112'yi ara.\n\nTelefonuna İçişleri Bakanlığı'nın HAYAT 112 Acil uygulamasını kur: ambulans, itfaiye, polis, jandarma, AFAD ve KADES ihbarları tek yerde; konum, fotoğraf ve kısa video gönderebilirsin. App Store ve Google Play'de \"HAYAT 112 Acil\" diye ara.",
         "imza": "Bir Mr. Anduv! yapımıdır.",
     },
     "en": {
@@ -216,6 +245,33 @@ METIN = {
         "gunluk_dosya": "Log saved:",
         "kopyalandi": "Log copied to clipboard.",
         "canli": "You are in the live session: changes stay only after installing.",
+        "kisisel": "Personalize",
+        "kisisel_alt": "Desktop layout, theme, wallpaper, mouse and updates",
+        "kisisel_baslik": "Make this computer yours",
+        "kisisel_aciklama": "You can change all of this here later. Skip what you don't need and press Continue.",
+        "duzen": "Desktop layout",
+        "duzen_win": "Like Windows",
+        "duzen_win_alt": "Panel at the bottom, Start menu on the left",
+        "duzen_mac": "Like macOS",
+        "duzen_mac_alt": "Thin bar on top, dock at the bottom",
+        "duzen_uyari": "If you changed the panel yourself, that setup is backed up first.",
+        "duzen_cinnamon": "On Cinnamon, set the panel layout from the panel's right-click menu.",
+        "tema": "Theme",
+        "tema_koyu": "Dark",
+        "tema_acik": "Light",
+        "gosteri": "Change the wallpaper every minute",
+        "tek_tik": "Open files and icons with a single click",
+        "fare_ayar": "Mouse and touchpad",
+        "fare_alt": "Left-handed, speed, scroll direction",
+        "guncelleme": "Install updates automatically (recommended)",
+        "guncelleme_sor_uyari": "If you turn this off, security updates wait too; install them when notified.",
+        "guc_ayar": "Screen and power",
+        "guc_alt": "Dimming, sleep and lock are off; turn on what you like",
+        "eimza": "e-Signature",
+        "eimza_alt": "Sets up the smart card reader, then opens the driver page",
+        "acil": "Emergency: 112",
+        "acil_alt": "Install HAYAT 112 Acil on your phone",
+        "acil_metin": "In an emergency, call 112.\n\nInstall the Ministry of Interior's HAYAT 112 Acil app on your phone: ambulance, fire, police, gendarmerie, AFAD and KADES reports in one place, with location, photo and short video. Search \"HAYAT 112 Acil\" on the App Store or Google Play.",
         "imza": "A Mr. Anduv! production.",
     },
 }
@@ -410,7 +466,7 @@ class Karsilama(Gtk.Window):
         kutu.pack_start(satir, False, False, 0)
         self.btn_devam = Gtk.Button(label=self.m("devam"), halign=Gtk.Align.CENTER, margin_top=14)
         self.btn_devam.get_style_context().add_class("birincil")
-        self.btn_devam.connect("clicked", lambda *_: self.ana_sayfa())
+        self.btn_devam.connect("clicked", lambda *_: self._dil_sonrasi())
         kutu.pack_start(self.btn_devam, False, False, 0)
         dis = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         dis.pack_start(kutu, True, True, 0)
@@ -426,6 +482,188 @@ class Karsilama(Gtk.Window):
             ayar_yaz(self.ayar)
             if hasattr(self, "btn_devam"):
                 self.btn_devam.set_label(self.m("devam"))
+
+    # --- ilk açılışta dilden sonra bir kez: kişiselleştir ---
+    def _dil_sonrasi(self):
+        if self.ayar.get("kisisel_goruldu"):
+            return self.ana_sayfa()
+        self.ayar["kisisel_goruldu"] = True
+        ayar_yaz(self.ayar)
+        self.kisisel_ekrani()
+
+    def _acil(self):
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
+                              buttons=Gtk.ButtonsType.OK, text=self.m("acil"))
+        d.format_secondary_text(self.m("acil_metin"))
+        d.run()
+        d.destroy()
+
+    @staticmethod
+    def _komut(komut):
+        """Ayar komutu; program yoksa ya da takılırsa boş döner, karşılama donmaz."""
+        try:
+            r = subprocess.run(komut, capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            return ""
+        return r.stdout.strip() if r.returncode == 0 else ""
+
+    def _xfconf(self, kanal, ozellik, tur, deger):
+        self._komut(["xfconf-query", "-c", kanal, "-p", ozellik, "-n", "-t", tur, "-s", deger])
+
+    def _xfconf_oku(self, kanal, ozellik):
+        return self._komut(["xfconf-query", "-c", kanal, "-p", ozellik])
+
+    def _gset(self, sema, anahtar, deger):
+        self._komut(["gsettings", "set", sema, anahtar, deger])
+
+    def _gget(self, sema, anahtar):
+        return self._komut(["gsettings", "get", sema, anahtar])
+
+    def _koyu_mu(self):
+        if MASAUSTU_ADI == "XFCE":
+            return "Dark" in self._xfconf_oku("xsettings", "/Net/ThemeName") or not self._xfconf_oku("xsettings", "/Net/ThemeName")
+        return "Dark" in self._gget("org.cinnamon.desktop.interface", "gtk-theme")
+
+    def _tema(self, koyu):
+        gtk, ikon = ("Mint-Y-Dark-Red", "MrAnduvOS-Dark") if koyu else ("Mint-Y-Red", "MrAnduvOS")
+        if MASAUSTU_ADI == "XFCE":
+            self._xfconf("xsettings", "/Net/ThemeName", "string", gtk)
+            self._xfconf("xsettings", "/Net/IconThemeName", "string", ikon)
+            self._xfconf("xfwm4", "/general/theme", "string", gtk)
+            self._xfconf("xfce4-panel", "/panels/dark-mode", "bool", "true" if koyu else "false")
+        else:
+            self._gset("org.cinnamon.desktop.interface", "gtk-theme", gtk)
+            self._gset("org.cinnamon.desktop.interface", "icon-theme", ikon)
+            self._gset("org.cinnamon.desktop.wm.preferences", "theme", gtk)
+            self._gset("org.cinnamon.theme", "name", gtk)
+
+    def _arkaplan_ozellikleri(self, ek):
+        return [o for o in self._komut(["xfconf-query", "-c", "xfce4-desktop", "-l"]).split() if o.endswith(ek)]
+
+    def _gosteri_acik(self):
+        if MASAUSTU_ADI == "XFCE":
+            return any(self._xfconf_oku("xfce4-desktop", o) == "true"
+                       for o in self._arkaplan_ozellikleri("/backdrop-cycle-enable"))
+        return self._gget("org.cinnamon.desktop.background.slideshow", "slideshow-enabled") == "true"
+
+    def _gosteri(self, acik):
+        if MASAUSTU_ADI == "XFCE":
+            for o in self._arkaplan_ozellikleri("/last-image"):
+                kok = o[:-len("/last-image")]
+                if acik and not self._xfconf_oku("xfce4-desktop", o).startswith(GORSEL_DIZIN):
+                    self._xfconf("xfce4-desktop", o, "string", GORSEL_DIZIN + "gece-ufku.png")
+                self._xfconf("xfce4-desktop", kok + "/backdrop-cycle-enable", "bool", "true" if acik else "false")
+                if acik:
+                    self._xfconf("xfce4-desktop", kok + "/backdrop-cycle-period", "int", "1")
+                    self._xfconf("xfce4-desktop", kok + "/backdrop-cycle-timer", "uint", "1")
+                    self._xfconf("xfce4-desktop", kok + "/backdrop-cycle-random-order", "bool", "false")
+        else:
+            self._gset("org.cinnamon.desktop.background.slideshow", "slideshow-enabled", "true" if acik else "false")
+
+    def _tek_tik_acik(self):
+        if MASAUSTU_ADI == "XFCE":
+            return self._xfconf_oku("thunar", "/misc-single-click") == "true"
+        return self._gget("org.nemo.preferences", "click-policy") == "'single'"
+
+    def _tek_tik(self, acik):
+        if MASAUSTU_ADI == "XFCE":
+            self._xfconf("thunar", "/misc-single-click", "bool", "true" if acik else "false")
+            self._xfconf("xfce4-desktop", "/desktop-icons/single-click", "bool", "true" if acik else "false")
+        else:
+            self._gset("org.nemo.preferences", "click-policy", "single" if acik else "double")
+
+    def _anahtar_satiri(self, kutu, metin, acik, degisti, alt=None):
+        satir = Gtk.Box(spacing=12)
+        a = Gtk.Switch(active=acik, valign=Gtk.Align.CENTER)
+        a.connect("notify::active", lambda w, _: degisti(w.get_active()))
+        satir.pack_start(a, False, False, 0)
+        y = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        y.pack_start(Gtk.Label(label=metin, xalign=0, wrap=True), False, False, 0)
+        if alt:
+            l = Gtk.Label(label=alt, xalign=0, wrap=True)
+            l.get_style_context().add_class("kart-alt")
+            y.pack_start(l, False, False, 0)
+        satir.pack_start(y, True, True, 0)
+        kutu.pack_start(satir, False, False, 0)
+
+    def _guncelleme(self, acik):
+        self.ayar["guncelleme_sor"] = not acik
+        ayar_yaz(self.ayar)
+        self.calistir(["pkexec", f"{ARACLAR}/guncelleme-ayar", "otomatik" if acik else "sor"])
+
+    def kisisel_ekrani(self):
+        self._temizle()
+        self.btn_ana.set_label("⌂  " + self.m("ana"))
+        self.btn_kapat.set_label(self.m("kapat") + "  ✕")
+        kutu = self._sayfa(self.m("kisisel_baslik"), self.m("kisisel_aciklama"))
+        # Masaüstü düzeni
+        b = Gtk.Label(label=self.m("duzen"), xalign=0, margin_top=6)
+        b.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(b, False, False, 0)
+        if MASAUSTU_ADI == "XFCE":
+            kutu.pack_start(self._izgara([
+                self._kart("computer", self.m("duzen_win"), self.m("duzen_win_alt"),
+                           lambda: self.calistir([f"{ARACLAR}/masaustu-duzen", "windows"])),
+                self._kart("preferences-desktop", self.m("duzen_mac"), self.m("duzen_mac_alt"),
+                           lambda: self.calistir([f"{ARACLAR}/masaustu-duzen", "macos"])),
+            ]), False, False, 0)
+            u = Gtk.Label(label=self.m("duzen_uyari"), xalign=0, wrap=True)
+        else:
+            u = Gtk.Label(label=self.m("duzen_cinnamon"), xalign=0, wrap=True)
+        u.get_style_context().add_class("kart-alt")
+        kutu.pack_start(u, False, False, 0)
+        # Tema
+        b = Gtk.Label(label=self.m("tema"), xalign=0, margin_top=10)
+        b.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(b, False, False, 0)
+        satir = Gtk.Box(spacing=12)
+        koyu = Gtk.RadioButton.new_with_label(None, self.m("tema_koyu"))
+        acik = Gtk.RadioButton.new_with_label_from_widget(koyu, self.m("tema_acik"))
+        (koyu if self._koyu_mu() else acik).set_active(True)
+        for dugme, k in ((koyu, True), (acik, False)):
+            dugme.set_mode(False)
+            dugme.get_style_context().add_class("dil-dugme")
+            dugme.connect("toggled", lambda w, k=k: w.get_active() and self._tema(k))
+            satir.pack_start(dugme, False, False, 0)
+        kutu.pack_start(satir, False, False, 0)
+        # Anahtarlar
+        ayarlar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=10)
+        self._anahtar_satiri(ayarlar, self.m("gosteri"), self._gosteri_acik(), self._gosteri)
+        self._anahtar_satiri(ayarlar, self.m("tek_tik"), self._tek_tik_acik(), self._tek_tik)
+        self._anahtar_satiri(ayarlar, self.m("guncelleme"),
+                             not os.path.exists("/etc/mranduvos/guncelleme-sor"), self._guncelleme,
+                             self.m("guncelleme_sor_uyari"))
+        kutu.pack_start(ayarlar, False, False, 0)
+        kutu.pack_start(self._izgara([
+            self._kart("input-mouse", self.m("fare_ayar"), self.m("fare_alt"),
+                       lambda: baslat(["xfce4-mouse-settings"] if var_mi("xfce4-mouse-settings") else ["cinnamon-settings", "mouse"])),
+            self._kart("preferences-system-power", self.m("guc_ayar"), self.m("guc_alt"),
+                       lambda: baslat(["xfce4-power-manager-settings"] if var_mi("xfce4-power-manager-settings") else ["cinnamon-settings", "power"])),
+        ]), False, False, 6)
+        devam = Gtk.Button(label=self.m("devam"), halign=Gtk.Align.START, margin_top=8)
+        devam.get_style_context().add_class("birincil")
+        devam.connect("clicked", lambda *_: self.ana_sayfa())
+        kutu.pack_start(devam, False, False, 0)
+        # günlük (düzen ve güncelleme işleri burada görünür)
+        self.durum = Gtk.Label(xalign=0)
+        self.gunluk_tampon = Gtk.TextBuffer()
+        gunluk = Gtk.TextView(buffer=self.gunluk_tampon, editable=False, monospace=True, wrap_mode=Gtk.WrapMode.CHAR)
+        gunluk.get_style_context().add_class("gunluk")
+        self.gunluk_kaydirma = Gtk.ScrolledWindow(min_content_height=90)
+        self.gunluk_kaydirma.add(gunluk)
+        self.gunluk_kutu = Gtk.Revealer()
+        ic = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        ic.pack_start(self.durum, False, False, 0)
+        ic.pack_start(self.gunluk_kaydirma, False, False, 0)
+        self.gunluk_kutu.add(ic)
+        kutu.pack_start(self.gunluk_kutu, False, False, 0)
+        kaydirma = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        kaydirma.add(kutu)
+        dis = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        dis.pack_start(kaydirma, True, True, 0)
+        dis.pack_end(self._imza(), False, False, 0)
+        self.kok.add_named(dis, "kisisel")
+        self.show_all()
 
     # --- 2. ekran: ana sayfa ve sekmeler ---
     def ana_sayfa(self):
@@ -560,6 +798,11 @@ class Karsilama(Gtk.Window):
             self._kart("printer", self.m("yazici"), self.m("yazici_alt"), lambda: baslat(["system-config-printer"])),
             self._kart("dialog-information", self.m("sorun"), self.m("sorun_alt"),
                        lambda: self.calistir(["pkexec", f"{ARACLAR}/sorun-raporu"])),
+            self._kart("preferences-desktop", self.m("kisisel"), self.m("kisisel_alt"), lambda: self.kisisel_ekrani()),
+            self._kart("dialog-password", self.m("eimza"), self.m("eimza_alt"),
+                       lambda: self.calistir(["pkexec", f"{ARACLAR}/e-imza-kur"],
+                                             lambda ok: baslat(["xdg-open", EIMZA_ADRESI]))),
+            self._kart("dialog-warning", self.m("acil"), self.m("acil_alt"), lambda: self._acil()),
             self._kart("preferences-desktop-wallpaper", self.m("gorunum"), self.m("gorunum_alt"),
                        lambda: baslat(["xfdesktop-settings"] if var_mi("xfdesktop-settings") else ["cinnamon-settings", "backgrounds"])),
         ]

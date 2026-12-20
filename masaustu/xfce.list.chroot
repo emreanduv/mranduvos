@@ -1,6 +1,7 @@
 # Masaüstü: XFCE (Linux Mint XFCE sürümü gibi; eski bilgisayarlarda da hafif)
 xfce4
 xfce4-whiskermenu-plugin
+xfce4-docklike-plugin
 xfce4-pulseaudio-plugin
 xfce4-power-manager
 xfce4-battery-plugin

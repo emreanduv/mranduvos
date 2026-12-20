@@ -91,4 +91,20 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/sorun-raporu</annotate>
   </action>
+  <action id="tr.mranduvos.e-imza-kur">
+    <description>Set up e-signature card readers</description>
+    <description xml:lang="tr">e-İmza kart okuyucusunu hazırla</description>
+    <message>Setting up the card reader needs your password</message>
+    <message xml:lang="tr">Kart okuyucuyu hazırlamak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/e-imza-kur</annotate>
+  </action>
+  <action id="tr.mranduvos.guncelleme-ayar">
+    <description>Change the update preference</description>
+    <description xml:lang="tr">Güncelleme tercihini değiştir</description>
+    <message>Changing how updates are installed needs your password</message>
+    <message xml:lang="tr">Güncelleme tercihini değiştirmek için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/guncelleme-ayar</annotate>
+  </action>
 </policyconfig>
