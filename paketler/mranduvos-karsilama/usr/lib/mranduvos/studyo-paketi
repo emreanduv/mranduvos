@@ -8,6 +8,8 @@
 # Büyük olduğu için (10 GB'ı aşar) ISO'ya gömülmez ve herkese kendiliğinden kurulmaz.
 set -e
 export DEBIAN_FRONTEND=noninteractive
+# Yarım kalırsa günlük güncelleme (hep-guncel) tamamlar; bitince işaret kalkar
+mkdir -p /var/lib/mranduvos/istenen && touch /var/lib/mranduvos/istenen/studyo
 echo "==> Geliştirici araçları (Debian)"
 /usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
@@ -30,4 +32,5 @@ if [ -n "$atlanan" ]; then
   echo "Düğmeye yeniden basınca yalnız eksikler kurulur." >&2
   exit 1
 fi
+rm -f /var/lib/mranduvos/istenen/studyo
 echo "Stüdyo paketi kuruldu."

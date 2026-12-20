@@ -20,6 +20,17 @@ if [ -n "$kurulu" ]; then
   apt-get install -y --only-upgrade -o Dpkg::Options::=--force-confold $kurulu || true
 fi
 if command -v flatpak >/dev/null 2>&1; then
+  /usr/lib/mranduvos/flathub-hazirla || true
+  # Kişinin istediği ama yarım kalan paketler (Flathub anahtarı eksikken "kuruldu" denip atlananlar dahil)
+  I=/var/lib/mranduvos/istenen
+  mkdir -p "$I"
+  ad_var() { flatpak info --system "$1" >/dev/null 2>&1; }
+  dpkg-query -W -f='${Status}' wine 2>/dev/null | grep -q "install ok installed" && ! ad_var com.valvesoftware.Steam && touch "$I/oyun"
+  command -v git-lfs >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 && ! ad_var org.blender.Blender && touch "$I/studyo"
+  for paket in oyun studyo yayin; do
+    [ -e "$I/$paket" ] || continue
+    /usr/lib/mranduvos/$paket-paketi >"/var/log/mranduvos-$paket-paketi.log" 2>&1 || true
+  done
   flatpak update -y --noninteractive --system || true
   flatpak uninstall -y --noninteractive --unused --system || true
 fi
