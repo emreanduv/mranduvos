@@ -9,6 +9,8 @@ osmangazi-koprusu, selime, tuz-golu, yuksek-kilise-sis (.jpg)
   Kaynak: Pardus 25 duvar kâğıdı koleksiyonu, https://github.com/pardus/pardus-wallpaper-25-0
   (TÜBİTAK ULAKBİM). Paket lisansı: GPL-3.0+ (debian/copyright); fotoğraflar açık
   lisansla paylaşıldı (CC BY-SA 3.0 metni pakette).
+  CC BY-SA 3.0 Unported: https://creativecommons.org/licenses/by-sa/3.0/
+  Kaynak paket lisans metinleri: https://github.com/pardus/pardus-wallpaper-25-0/blob/HEAD/debian/copyright
   Fotoğrafçılar: Zeki Seferoğlu, Volkan Gülle, Ali Rıza Keskin, Fevzi Fırat Tatar,
   Mehmet Zahid Berktaş. Koleksiyon: Mert Çelik, Samet Taşçı.
   Değişiklik: WebP'den 2560×1440 JPEG'e dönüştürüldü, kırpıldı.
