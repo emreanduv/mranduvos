@@ -116,6 +116,26 @@ if [ "$YAPILAN" -lt 8 ]; then
   ayarla xfce4-screensaver /lock/enabled bool false
   YAPILAN=8
 fi
+if [ "$YAPILAN" -lt 9 ]; then
+  # 9: Gece Ufku'yu turkiye-yuzyil kur.sh ile ayrıca kuranlarda (Dell, 20 Aralık 2026) duvar kâğıdı
+  # kişinin klasöründeki kopyayı gösterdiği için gösteri hiç açılmamıştı. O kopya da bizimdir:
+  # sistemdeki Gece Ufku'ya çevrilir ve her dakika değişen gösteri açılır. Kişinin kendi resmi elenmez.
+  EV="${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/gece-ufku/"
+  for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$'); do
+    case "$(xfconf-query -c xfce4-desktop -p "$p" 2>/dev/null)" in
+      "$EV"*) ;;
+      *) continue ;;
+    esac
+    b="${p%/last-image}"
+    ayarla xfce4-desktop "$p" string /usr/share/backgrounds/mranduvos/gece-ufku.png
+    ayarla xfce4-desktop "$b/image-style" int 5
+    ayarla xfce4-desktop "$b/backdrop-cycle-enable" bool true
+    ayarla xfce4-desktop "$b/backdrop-cycle-period" int 1
+    ayarla xfce4-desktop "$b/backdrop-cycle-timer" uint 1
+    ayarla xfce4-desktop "$b/backdrop-cycle-random-order" bool false
+  done
+  YAPILAN=9
+fi
 echo "$YAPILAN" > "$IZ"
 
 # Her oturum: duvar kâğıdı hâlâ XFCE ya da Debian varsayılanıysa (kullanıcı seçmemiş) Gece Ufku olur
