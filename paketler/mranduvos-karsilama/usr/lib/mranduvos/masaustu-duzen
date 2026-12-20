@@ -1,0 +1,134 @@
+#!/usr/bin/python3 -I
+"""XFCE masaüstü düzeni: "windows" (altta tek panel, MrAnduvOS varsayılanı) ya da
+"macos" (üstte ince çubuk, altta ortalanmış rıhtım). Kullanıcının kendi oturumunda çalışır.
+Eski panel ayarı aynı klasöre yedeklenir. Kullanım: masaustu-duzen windows|macos
+"""
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+AYAR = os.path.expanduser("~/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-panel.xml")
+VARSAYILAN = "/usr/share/mranduvos/xfce/panel-default.xml"
+DOCKLIKE = "/usr/share/xfce4/panel/plugins/docklike.desktop"
+RIHTIM = ("thunar", "google-chrome", "firefox-esr", "claude-desktop", "xfce4-terminal", "mranduvos-karsilama")
+
+UST = """<?xml version="1.0" encoding="UTF-8"?>
+<!-- MrAnduvOS: macOS gibi düzen (üstte çubuk, altta rıhtım) -->
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <property name="dark-mode" type="bool" value="true"/>
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="double" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="30"/>
+      <property name="icon-size" type="uint" value="18"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.055"/><value type="double" value="0.078"/>
+        <value type="double" value="0.157"/><value type="double" value="0.90"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/><value type="int" value="2"/><value type="int" value="3"/>
+        <value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/>
+        <value type="int" value="7"/><value type="int" value="8"/><value type="int" value="9"/>
+      </property>
+    </property>
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=10;x=0;y=0"/>
+      <property name="length" type="double" value="1"/>
+      <property name="length-adjust" type="bool" value="true"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="56"/>
+      <property name="icon-size" type="uint" value="44"/>
+      <property name="background-style" type="uint" value="1"/>
+      <property name="background-rgba" type="array">
+        <value type="double" value="0.055"/><value type="double" value="0.078"/>
+        <value type="double" value="0.157"/><value type="double" value="0.80"/>
+      </property>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="whiskermenu"/>
+    <property name="plugin-2" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-3" type="string" value="systray">
+      <property name="square-icons" type="bool" value="true"/>
+    </property>
+    <property name="plugin-4" type="string" value="xkb">
+      <property name="display-type" type="uint" value="2"/>
+    </property>
+    <property name="plugin-5" type="string" value="pulseaudio"/>
+    <property name="plugin-6" type="string" value="power-manager-plugin"/>
+    <property name="plugin-7" type="string" value="notification-plugin"/>
+    <property name="plugin-8" type="string" value="clock">
+      <property name="mode" type="uint" value="2"/>
+      <property name="digital-layout" type="uint" value="3"/>
+      <property name="digital-time-format" type="string" value="%a %d %B  %H:%M"/>
+    </property>
+    <property name="plugin-9" type="string" value="actions">
+      <property name="appearance" type="uint" value="0"/>
+    </property>
+{rihtim}
+  </property>
+</channel>
+"""
+
+DOCK = '    <property name="plugin-10" type="string" value="docklike"/>'
+GOREV = """    <property name="plugin-10" type="string" value="tasklist">
+      <property name="show-labels" type="bool" value="false"/>
+      <property name="flat-buttons" type="bool" value="true"/>
+      <property name="show-handle" type="bool" value="false"/>
+      <property name="grouping" type="uint" value="1"/>
+    </property>"""
+
+
+def masaustu(ad):
+    for kok in ("/usr/share/applications", os.path.expanduser("~/.local/share/applications")):
+        yol = os.path.join(kok, ad + ".desktop")
+        if os.path.isfile(yol):
+            return yol
+    return None
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in ("windows", "macos"):
+        sys.exit("Kullanım: masaustu-duzen windows|macos")
+    if not shutil.which("xfce4-panel"):
+        sys.exit("Bu düzen seçimi XFCE sürümünde var.")
+    os.makedirs(os.path.dirname(AYAR), exist_ok=True)
+    if os.path.isfile(AYAR):
+        shutil.copy2(AYAR, AYAR + time.strftime(".yedek-%Y%m%d-%H%M%S"))
+    subprocess.run(["xfce4-panel", "--quit"], check=False)
+    time.sleep(1)
+    subprocess.run(["pkill", "-u", str(os.getuid()), "-x", "xfconfd"], check=False)
+    time.sleep(0.5)
+    if sys.argv[1] == "windows":
+        shutil.copyfile(VARSAYILAN, AYAR)
+    else:
+        dock = os.path.isfile(DOCKLIKE)
+        with open(AYAR, "w", encoding="utf-8") as f:
+            f.write(UST.replace("{rihtim}", DOCK if dock else GOREV))
+        if dock:
+            sabit = [y for y in (masaustu(a) for a in RIHTIM) if y]
+            rc = os.path.expanduser("~/.config/xfce4/panel/docklike-10.rc")
+            os.makedirs(os.path.dirname(rc), exist_ok=True)
+            with open(rc, "w", encoding="utf-8") as f:
+                f.write("[user]\npinned=" + ";".join(sabit) + ";\n")
+    subprocess.Popen(["xfce4-panel"], start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    print("Masaüstü düzeni:", sys.argv[1])
+
+
+if __name__ == "__main__":
+    main()

@@ -3,7 +3,8 @@
 #  Çizim ve 3B : Blender, Krita, Inkscape, GIMP, LibreSprite (piksel çizim)
 #  Oyun motoru : Godot, Unity Hub (topluluk paketi; Unity hesabı ve lisansı kullanıcınındır), Tiled (harita)
 #  Ses ve video: Audacity, Kdenlive
-#  Kod         : Android Studio, GitHub Desktop, Node.js, Python araçları, Git LFS, GitHub CLI
+#  Kod         : Android Studio, GitHub Desktop, Node.js, Python araçları, Git LFS, GitHub CLI,
+#                Claude Code, Gemini CLI, Codex CLI (uçbirimde yapay zekâ yardımcıları)
 # Büyük olduğu için (10 GB'ı aşar) ISO'ya gömülmez ve herkese kendiliğinden kurulmaz.
 set -e
 export DEBIAN_FRONTEND=noninteractive
@@ -18,5 +19,9 @@ for uyg in org.blender.Blender org.godotengine.Godot org.kde.krita org.inkscape.
            com.google.AndroidStudio io.github.shiftey.Desktop com.unity.UnityHub; do
   echo "--> $uyg"
   flatpak install -y --noninteractive --system flathub "$uyg" || echo "atlandı: $uyg"
+done
+echo "==> Komut satırı yapay zekâ yardımcıları (Claude Code, Gemini CLI, Codex CLI)"
+for cli in @anthropic-ai/claude-code @google/gemini-cli @openai/codex; do
+  npm install -g "$cli" || echo "atlandı: $cli"
 done
 echo "Stüdyo paketi kuruldu."

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Qwen Chat
+Comment=Qwen AI assistant
+Comment[tr]=Qwen yapay zekâ yardımcısı
+Exec=mranduvos-web-ac https://chat.qwen.ai/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true

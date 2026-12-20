@@ -1,0 +1,21 @@
+#!/bin/sh
+# Güncelleme tercihi (pkexec ile root).
+#  otomatik : Debian, MrAnduvOS ve uygulama güncellemeleri sessizce, günde bir (varsayılan)
+#  sor      : hiçbir şey kendiliğinden kurulmaz; güncelleme olunca bildirim çıkar,
+#             kullanıcı "Güncellemeler"e dokunarak kurar
+set -e
+ISARET=/etc/mranduvos/guncelleme-sor
+DOSYA=/etc/apt/apt.conf.d/22mranduvos-sor
+case "$1" in
+  otomatik)
+    rm -f "$ISARET" "$DOSYA"
+    systemctl enable --now mranduvos-guncelle.timer || true
+    echo "Güncellemeler kendiliğinden kurulacak." ;;
+  sor)
+    mkdir -p /etc/mranduvos
+    : > "$ISARET"
+    printf '// MrAnduvOS: kullanıcı güncellemeleri kendisi kurmayı seçti.\nAPT::Periodic::Unattended-Upgrade "0";\n' > "$DOSYA"
+    systemctl disable --now mranduvos-guncelle.timer || true
+    echo "Güncellemeler artık sorulacak; bildirime ya da karşılamadaki Güncellemeler'e dokun." ;;
+  *) echo "Kullanım: guncelleme-ayar otomatik|sor" >&2; exit 2 ;;
+esac

@@ -73,6 +73,276 @@
           "kimlik": "mranduvos-perplexity",
           "tr": "Kendi penceresinde, menüde hazır",
           "en": "In its own window, ready in the menu"
+        },
+        {
+          "ad": "DeepSeek",
+          "tur": "menu",
+          "kimlik": "mranduvos-deepseek",
+          "tr": "Güçlü ve ücretsiz; yazılanlar Çin'deki sunuculara gider. Hassas iş için internetsiz Alpaca'yı kullan",
+          "en": "Strong and free; your text goes to servers in China. For sensitive work use offline Alpaca"
+        },
+        {
+          "ad": "Mistral Le Chat",
+          "tur": "menu",
+          "kimlik": "mranduvos-mistral",
+          "tr": "Avrupa yapımı, hızlı; kendi penceresinde",
+          "en": "Made in Europe, fast; in its own window"
+        },
+        {
+          "ad": "Grok",
+          "tur": "menu",
+          "kimlik": "mranduvos-grok",
+          "tr": "Kendi penceresinde, menüde hazır",
+          "en": "In its own window, ready in the menu"
+        },
+        {
+          "ad": "Qwen Chat",
+          "tur": "menu",
+          "kimlik": "mranduvos-qwen",
+          "tr": "Kodda ve uzun metinde güçlü; yazılanlar Çin'deki sunuculara gider",
+          "en": "Strong at code and long text; your text goes to servers in China"
+        },
+        {
+          "ad": "NotebookLM",
+          "tur": "menu",
+          "kimlik": "mranduvos-notebooklm",
+          "tr": "Belge yükle, ona soru sor (PDF, kanun, rapor)",
+          "en": "Upload documents and ask them questions"
+        },
+        {
+          "ad": "Kumru",
+          "tur": "menu",
+          "kimlik": "mranduvos-kumru",
+          "tr": "Türkçe için sıfırdan eğitilmiş yerli dil modeli (web)",
+          "en": "Turkish language model trained from scratch (web)"
+        },
+        {
+          "ad": "Alpaca (internetsiz yapay zekâ)",
+          "tur": "flatpak",
+          "kimlik": "com.jeffser.Alpaca",
+          "tr": "Bilgisayarında çalışır, veri dışarı çıkmaz. Modeller: Kumru (alibayram/kumru), DeepSeek-R1, Qwen, Gemma, Llama, Mistral",
+          "en": "Runs on your computer, data stays here. Models: Kumru, DeepSeek-R1, Qwen, Gemma, Llama, Mistral",
+          "ek": "com.jeffser.Alpaca.Plugins.Ollama"
+        },
+        {
+          "ad": "Speech Note",
+          "tur": "flatpak",
+          "kimlik": "net.mkiol.SpeechNote",
+          "tr": "Konuşmayı yazıya çevirir (Whisper, Türkçe), internetsiz",
+          "en": "Speech to text (Whisper, Turkish), offline"
+        },
+        {
+          "ad": "Upscayl",
+          "tur": "flatpak",
+          "kimlik": "org.upscayl.Upscayl",
+          "tr": "Düşük çözünürlüklü fotoğrafı büyütüp netleştirir",
+          "en": "Upscales and sharpens low-resolution photos"
+        }
+      ]
+    },
+    {
+      "anahtar": "turkiye",
+      "tr": "Türkiye",
+      "en": "Türkiye",
+      "uygulamalar": [
+        {
+          "ad": "e-Devlet",
+          "tur": "web",
+          "kimlik": "e-devlet",
+          "url": "https://www.turkiye.gov.tr/",
+          "tr": "Devletin bütün hizmetleri tek kapıda",
+          "en": "All government services in one place"
+        },
+        {
+          "ad": "e-Nabız",
+          "tur": "web",
+          "kimlik": "e-nabiz",
+          "url": "https://enabiz.gov.tr/",
+          "tr": "Tahlil, reçete ve sağlık kayıtların",
+          "en": "Your health records"
+        },
+        {
+          "ad": "MHRS",
+          "tur": "web",
+          "kimlik": "mhrs",
+          "url": "https://www.mhrs.gov.tr/",
+          "tr": "Hastane ve aile hekimi randevusu",
+          "en": "Hospital appointments"
+        },
+        {
+          "ad": "Resmî Gazete",
+          "tur": "web",
+          "kimlik": "resmi-gazete",
+          "url": "https://www.resmigazete.gov.tr/",
+          "tr": "Günün kanun ve yönetmelikleri",
+          "en": "Daily official gazette"
+        },
+        {
+          "ad": "Mevzuat",
+          "tur": "web",
+          "kimlik": "mevzuat",
+          "url": "https://www.mevzuat.gov.tr/",
+          "tr": "Yürürlükteki bütün kanunlar",
+          "en": "All laws in force"
+        },
+        {
+          "ad": "Meteoroloji",
+          "tur": "web",
+          "kimlik": "mgm",
+          "url": "https://www.mgm.gov.tr/",
+          "tr": "Hava durumu ve uyarılar",
+          "en": "Weather and warnings"
+        },
+        {
+          "ad": "AFAD Deprem",
+          "tur": "web",
+          "kimlik": "afad-deprem",
+          "url": "https://deprem.afad.gov.tr/",
+          "tr": "Son depremler ve harita",
+          "en": "Latest earthquakes"
+        },
+        {
+          "ad": "CİMER",
+          "tur": "web",
+          "kimlik": "cimer",
+          "url": "https://www.cimer.gov.tr/",
+          "tr": "Devlete başvuru ve takip",
+          "en": "Petitions to the state"
+        },
+        {
+          "ad": "UYAP Vatandaş",
+          "tur": "web",
+          "kimlik": "uyap",
+          "url": "https://vatandas.uyap.gov.tr/",
+          "tr": "Dava ve icra dosyaların",
+          "en": "Your court files"
+        },
+        {
+          "ad": "Dijital Vergi Dairesi",
+          "tur": "web",
+          "kimlik": "gib",
+          "url": "https://dijital.gib.gov.tr/",
+          "tr": "Vergi, harç ve borç işlemleri",
+          "en": "Taxes and fees"
+        },
+        {
+          "ad": "ÖSYM AİS",
+          "tur": "web",
+          "kimlik": "osym",
+          "url": "https://ais.osym.gov.tr/",
+          "tr": "Sınav başvurusu ve sonuçlar",
+          "en": "Exam applications and results"
+        },
+        {
+          "ad": "e-Okul",
+          "tur": "web",
+          "kimlik": "e-okul",
+          "url": "https://e-okul.meb.gov.tr/",
+          "tr": "Not, devamsızlık ve karne",
+          "en": "School grades"
+        },
+        {
+          "ad": "EBA",
+          "tur": "web",
+          "kimlik": "eba",
+          "url": "https://eba.gov.tr/",
+          "tr": "Ders içerikleri",
+          "en": "Lessons"
+        },
+        {
+          "ad": "İŞKUR",
+          "tur": "web",
+          "kimlik": "iskur",
+          "url": "https://esube.iskur.gov.tr/",
+          "tr": "İş ilanları ve başvurular",
+          "en": "Job listings"
+        },
+        {
+          "ad": "TÜİK",
+          "tur": "web",
+          "kimlik": "tuik",
+          "url": "https://www.tuik.gov.tr/",
+          "tr": "Resmî istatistikler",
+          "en": "Official statistics"
+        },
+        {
+          "ad": "DergiPark",
+          "tur": "web",
+          "kimlik": "dergipark",
+          "url": "https://dergipark.org.tr/tr/",
+          "tr": "Türkiye'nin akademik dergileri",
+          "en": "Turkish academic journals"
+        },
+        {
+          "ad": "YÖK Tez Merkezi",
+          "tur": "web",
+          "kimlik": "yok-tez",
+          "url": "https://tez.yok.gov.tr/UlusalTezMerkezi/",
+          "tr": "Yüksek lisans ve doktora tezleri",
+          "en": "Theses"
+        },
+        {
+          "ad": "Milli Kütüphane",
+          "tur": "web",
+          "kimlik": "milli-kutuphane",
+          "url": "https://www.mkutup.gov.tr/",
+          "tr": "Katalog ve dijital arşiv",
+          "en": "National library"
+        },
+        {
+          "ad": "TDK Sözlük",
+          "tur": "web",
+          "kimlik": "tdk",
+          "url": "https://sozluk.gov.tr/",
+          "tr": "Güncel Türkçe Sözlük ve yazım",
+          "en": "Turkish dictionary"
+        },
+        {
+          "ad": "PTT KEP",
+          "tur": "web",
+          "kimlik": "ptt-kep",
+          "url": "https://www.pttkep.gov.tr/",
+          "tr": "Kayıtlı elektronik posta",
+          "en": "Registered e-mail"
+        }
+      ]
+    },
+    {
+      "anahtar": "trt",
+      "tr": "TRT",
+      "en": "TRT",
+      "uygulamalar": [
+        {
+          "ad": "tabii",
+          "tur": "web",
+          "kimlik": "tabii",
+          "url": "https://www.tabii.com/",
+          "tr": "Dizi, film, belgesel, canlı yayın ve tabii Çocuk",
+          "en": "Series, films, documentaries, live TV and tabii Kids"
+        },
+        {
+          "ad": "TRT Dinle",
+          "tur": "web",
+          "kimlik": "trt-dinle",
+          "url": "https://www.trtdinle.com/",
+          "tr": "Radyolar (TRT Türkü dahil), podcast ve sesli kitap",
+          "en": "Radio, podcasts and audiobooks"
+        },
+        {
+          "ad": "TRT Çocuk",
+          "tur": "web",
+          "kimlik": "trt-cocuk",
+          "url": "https://www.trtcocuk.net.tr/",
+          "tr": "Reklamsız çocuk oyunları ve satranç",
+          "en": "Ad-free kids' games and chess"
+        },
+        {
+          "ad": "TRT Haber",
+          "tur": "web",
+          "kimlik": "trt-haber",
+          "url": "https://www.trthaber.com/",
+          "tr": "Haberler",
+          "en": "News"
         }
       ]
     },
@@ -172,6 +442,14 @@
           "kimlik": "org.blender.Blender",
           "tr": "3B modelleme ve animasyon",
           "en": "3D modelling and animation"
+        },
+        {
+          "ad": "Canva",
+          "tur": "web",
+          "kimlik": "canva",
+          "url": "https://www.canva.com/",
+          "tr": "Afiş, sunum ve sosyal medya tasarımı",
+          "en": "Posters, slides and social media design"
         }
       ]
     },
@@ -221,6 +499,22 @@
           "kimlik": "fr.handbrake.ghb",
           "tr": "Video dönüştürme ve küçültme",
           "en": "Video conversion and compression"
+        },
+        {
+          "ad": "ElevenLabs",
+          "tur": "web",
+          "kimlik": "elevenlabs",
+          "url": "https://elevenlabs.io/app",
+          "tr": "Seslendirme ve ses klonu",
+          "en": "Voiceover and voice cloning"
+        },
+        {
+          "ad": "Suno",
+          "tur": "web",
+          "kimlik": "suno",
+          "url": "https://suno.com/",
+          "tr": "Yapay zekâyla şarkı",
+          "en": "AI songs"
         }
       ]
     },

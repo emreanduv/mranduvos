@@ -2,9 +2,12 @@
 set -e
 if [ "$1" = configure ]; then
   /usr/lib/mranduvos/canli-kaynak-temizle || true
-  systemctl enable mranduvos-guncelle.timer >/dev/null 2>&1 || \
-    ln -sf /lib/systemd/system/mranduvos-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-guncelle.timer
-  systemctl start mranduvos-guncelle.timer >/dev/null 2>&1 || true
+  # Kullanıcı "güncellemeleri bana sor" dediyse (guncelleme-ayar sor) zamanlayıcı açılmaz
+  if [ ! -e /etc/mranduvos/guncelleme-sor ]; then
+    systemctl enable mranduvos-guncelle.timer >/dev/null 2>&1 || \
+      ln -sf /lib/systemd/system/mranduvos-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-guncelle.timer
+    systemctl start mranduvos-guncelle.timer >/dev/null 2>&1 || true
+  fi
   systemctl enable mranduvos-yedek.timer >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-yedek.timer /etc/systemd/system/timers.target.wants/mranduvos-yedek.timer
   systemctl start mranduvos-yedek.timer >/dev/null 2>&1 || true

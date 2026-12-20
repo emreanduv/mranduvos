@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kumru
+Comment=Turkish language model
+Comment[tr]=Türkçe için eğitilmiş yerli dil modeli
+Exec=mranduvos-web-ac https://kumru.ai/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true

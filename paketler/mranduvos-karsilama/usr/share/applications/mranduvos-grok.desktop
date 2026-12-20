@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Grok
+Comment=xAI's AI assistant
+Comment[tr]=xAI'ın yapay zekâ yardımcısı
+Exec=mranduvos-web-ac https://grok.com/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true

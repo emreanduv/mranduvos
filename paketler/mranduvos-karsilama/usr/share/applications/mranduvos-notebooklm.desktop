@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NotebookLM
+Comment=Ask your documents
+Comment[tr]=Belgelerine soru sor
+Exec=mranduvos-web-ac https://notebooklm.google.com/
+Icon=internet-chat
+Terminal=false
+Categories=Network;Chat;
+StartupNotify=true
