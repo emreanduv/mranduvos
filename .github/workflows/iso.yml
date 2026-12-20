@@ -45,6 +45,9 @@ jobs:
           sudo docker image prune -af >/dev/null || true
           df -h /
 
+      - name: Gece Ufku'yu eşitle (tek kaynak emreanduv/turkiye-yuzyil)
+        run: bash tasarim/gece-ufku-esitle.sh
+
       - name: ISO'yu Debian 13 içinde derle (${{ matrix.masaustu }})
         run: |
           sudo docker run --rm --privileged \
@@ -98,8 +101,9 @@ jobs:
         env:
           SURUM: ${{ needs.surum.outputs.surum }}
         run: |
-          ./paketler/paketle.sh _paketler "$SURUM"
           mkdir -p _cikti
+          bash tasarim/gece-ufku-esitle.sh _cikti/gece-ufku-kaynak.txt
+          ./paketler/paketle.sh _paketler "$SURUM"
           cp _paketler/mranduvos-tema_*_all.deb _cikti/mranduvos-tema.deb
           cp _paketler/mranduvos-karsilama_*_all.deb _cikti/mranduvos-karsilama.deb
           echo "$SURUM" > _cikti/SURUM
