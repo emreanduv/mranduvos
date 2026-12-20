@@ -83,4 +83,12 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/oyun-kur</annotate>
   </action>
+  <action id="tr.mranduvos.sorun-raporu">
+    <description>Gather a problem report</description>
+    <description xml:lang="tr">Sorun raporu topla</description>
+    <message>Reading the system log needs your password</message>
+    <message xml:lang="tr">Sistem kaydını okumak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/sorun-raporu</annotate>
+  </action>
 </policyconfig>

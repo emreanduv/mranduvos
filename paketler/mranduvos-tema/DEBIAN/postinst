@@ -24,6 +24,8 @@ if [ "$1" = configure ]; then
   if command -v plymouth-set-default-theme >/dev/null; then
     plymouth-set-default-theme mranduvos || true
   fi
+  # Dell'de 20 Aralık 2026'da elle konan geçici iommu dosyası: aynısı artık 90-mranduvos.cfg'de
+  rm -f /etc/default/grub.d/95-mranduvos-iommu.cfg
   # Polaris bellek saati: güncelleme gelir gelmez, yeniden başlatmadan uygulanır
   /usr/lib/mranduvos/polaris-sabit || true
   if [ -x /usr/sbin/update-grub ] && [ -d /boot/grub ] && ! grep -qs boot=live /proc/cmdline; then

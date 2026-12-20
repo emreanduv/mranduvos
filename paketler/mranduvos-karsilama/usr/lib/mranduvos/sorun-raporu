@@ -1,0 +1,39 @@
+#!/bin/bash
+# MrAnduvOS sorun raporu: yalnız okur, hiçbir ayarı değiştirmez. Karşılama → Sistem → Sorun raporu (pkexec).
+# Çıktı hem ekrandaki günlükte (Günlüğü kopyala) hem kişinin Belgeler klasöründe.
+# Doğduğu yer: Dell Precision + RX 580 (20 Aralık 2026) — ekran kartı çökmesinin sebebi ancak
+# yönetici kayıtlarıyla bulunabildi; artık kimse komut yazmadan tek dokunuşla alınır.
+set -u
+KUL_UID="${PKEXEC_UID:-$(id -u)}"
+KUL="$(getent passwd "$KUL_UID" | cut -d: -f1)"
+EV="$(getent passwd "$KUL_UID" | cut -d: -f6)"
+BELGE="$(sudo -u "$KUL" xdg-user-dir DOCUMENTS 2>/dev/null || echo "$EV/Belgeler")"
+[ -d "$BELGE" ] || BELGE="$EV"
+O="$BELGE/mranduvos-sorun-raporu-$(date +%Y%m%d-%H%M).txt"
+b(){ echo; echo "===== $*"; }
+{
+b MrAnduvOS; cat /usr/share/mranduvos/surum 2>/dev/null; date; uptime
+b cekirdek; uname -r; cat /proc/cmdline
+b "ekran kartlari"; lspci -nnk | grep -A3 -E "VGA|3D|Display"
+for k in /sys/class/drm/card[0-9]*; do case "$k" in *-*) continue;; esac
+  d="$k/device"; [ -r "$d/power_dpm_force_performance_level" ] || continue
+  echo "$(basename "$k"): güç=$(cat "$d/power_dpm_force_performance_level") bellek=$(grep '\*' "$d/pp_dpm_mclk" 2>/dev/null)"
+done
+b ekranlar; for x in /tmp/.X11-unix/X*; do n=":${x##*X}"; sudo -u "$KUL" DISPLAY="$n" xrandr --listproviders 2>/dev/null; sudo -u "$KUL" DISPLAY="$n" xrandr --listmonitors 2>/dev/null; done
+b "bellek ve disk"; free -h; df -h / /home 2>/dev/null
+b paketler; dpkg -l | awk '/^ii/ && $2 ~ /^(mranduvos|nvidia-driver|firmware-amd|firmware-nvidia|libgl1-mesa-dri:amd64|xserver-xorg-core|linux-image-amd64)/ {print $2, $3}'
+b "ekran karti ve cekirdek hatalari (bu acilis)"
+journalctl -k -b --no-pager 2>/dev/null | grep -i -E "amdgpu|radeon|nouveau|nvidia|i915|drm|dmar|gpu|ring .*timeout|reset|fault|oops|BUG|segfault|thermal|throttl" \
+  | grep -v -E "add ip block|register mmio|ring .* uses VM inv" | tail -150
+b "onceki acilis (son hatalar)"; journalctl -k -b -1 --no-pager 2>/dev/null | grep -i -E "ring .*timeout|GPU reset|fault|oops|BUG|panic" | tail -40
+b "oturum yoneticisi"; journalctl -b --no-pager -u lightdm 2>/dev/null | tail -40
+b "cokme kayitlari"; coredumpctl list --no-pager 2>/dev/null | tail -15
+for f in /var/log/Xorg.0.log.old /var/log/Xorg.0.log; do b "$f"; grep -E "\(EE\)|Backtrace|Fatal|Segmentation" "$f" 2>/dev/null | tail -40; done
+b "son guncelleme"; tail -20 /var/log/unattended-upgrades/unattended-upgrades.log 2>/dev/null
+b "kisinin son islemi"; tail -40 "$EV/.local/state/mranduvos/son-islem.log" 2>/dev/null
+b "oturum hatalari"; tail -40 "$EV/.xsession-errors.old" 2>/dev/null
+} > "$O" 2>&1
+chown "$KUL_UID" "$O"; chmod 600 "$O"
+cat "$O"
+echo
+echo "Rapor kaydedildi: $O"
