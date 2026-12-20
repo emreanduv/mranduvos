@@ -8,6 +8,8 @@
 # Hepsi açık kaynak ve ücretsiz (Discord hariç; kendi koşullarıyla gelir). Twitch, YouTube, Kick hesapları kullanıcınındır.
 set -eu
 hata=0
+# Yarım kalırsa günlük güncelleme (hep-guncel) tamamlar; bitince işaret kalkar
+mkdir -p /var/lib/mranduvos/istenen && touch /var/lib/mranduvos/istenen/yayin
 echo "==> Flathub uygulamaları (biraz sürebilir)"
 /usr/lib/mranduvos/flathub-hazirla
 for uyg in com.obsproject.Studio com.obsproject.Studio.Plugin.OBSVkCapture com.obsproject.Studio.Plugin.Gstreamer \
@@ -29,4 +31,5 @@ if flatpak info --system com.valvesoftware.Steam >/dev/null 2>&1; then
   fi
 fi
 [ "$hata" = 0 ] || exit 1
+rm -f /var/lib/mranduvos/istenen/yayin
 echo "Yayın paketi kuruldu. OBS'yi açınca 'Oyun Yakalama' ya da 'Pencere Yakalama' kaynağı eklemen yeterli."
