@@ -106,6 +106,9 @@ Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kata
 - MrAnduvOS'ta: karşılama → Oyunlar → "Mr. Anduv! oyunları" (tek tek ya da Hepsini kur); `oyun-kur` indirir, denetler, /opt/mranduvos/oyunlar altına kurar, menüye ekler; `hep-guncel` her gün günceller. `mranduvos-oyun-sunucu` her ürünü yalnız 127.0.0.1'de kendi portunda sunar ve sayfaya `window.MRANDUVOS` işaretini ekler; `mranduvos-oyun <anahtar>` kendi penceresinde açar. İnternetsiz çalışır.
 - Tam Sürüm: ortak `tam-surum.js` satışı yalnız iOS/Android mağaza uygulamasında açar; başka bilgisayardaki web sürümleri 23. bölümde durur (kilit ekranı mağaza ve MrAnduvOS bağlantılı; kendi kilidi olan oyunlarda `ortak/web-kilit.js`); MrAnduvOS'taki yerel sürümler tam açılır. Mağazalardaki fiyat ve 23 kuralı değişmez. Mağaza uygulamalarında ve mağaza metinlerinde MrAnduvOS'taki ücretsiz sürüm anılmaz (mağaza kuralları).
 
+## Türk yapımı oyunlar (Emre, 20 Aralık 2026)
+Oyunlar sekmesinde "Türk yapımı oyunlar" bölümü: Türk stüdyolarının Steam oyunları (karsilama.py `TURK_OYUNLARI`). Tıklayınca Steam kuruluysa kendi mağaza sayfası, değilse tarayıcıda Steam sayfası açılır. Oyun dosyası, logo, kapak gömülmez. Yeni oyun eklenmeden önce stüdyonun Türk olduğu ve Linux uyumu (Steam Linux sürümü ya da ProtonDB) doğrulanır; şiddet içeren oyunun kartında 18+ yazar. Kaynaklar KAYNAKLAR.md'de.
+
 ## Oyun katmanı (Emre'nin özel ricası, 18 Aralık 2026)
 "Bu işletim sistemimizde ben dahil kullanıcılar rahatlıkla hem eski oyunları hem yeni oyunları sorunsuz, zahmetsiz oynayabilsin."
 - **Tek tık "Oyun paketi"** (karşılama → Oyunlar): Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, ProtonUp-Qt; Windows .exe için Bottles ve Wine (.exe çift tıkla açılır); eski oyunlar için RetroArch, DOSBox Staging, ScummVM; GameMode, MangoHud, 32 bit sürücüler.

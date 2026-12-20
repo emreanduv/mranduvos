@@ -63,3 +63,14 @@ Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kayn
 - **Komut satırı yardımcıları** (Stüdyo paketi, npm): Claude Code, Gemini CLI (Apache-2.0), OpenAI Codex CLI (Apache-2.0); her biri kendi kullanım koşullarıyla.
 - **e-İmza**: pcscd, pcsc-tools, libccid, opensc, default-jre (Debian). Kartın kendi sürücüsü dağıtıcısından (Kamu SM) kullanıcı tarafından kurulur.
 - **macOS gibi düzen**: xfce4-docklike-plugin (GPL-3.0, Debian). Kişiselleştir ekranı Pisi Linux'un Kaptan'ından (ilk açılış karşılama sihirbazı) ilham alır; kodu ve adı alınmadı.
+
+## Türk yapımı oyunlar (20 Aralık 2026)
+Oyunlar sekmesinde yalnız Steam mağaza bağlantısı; oyun dosyası, logo ya da kapak görseli gömülmez, oyunlar ücretlidir. Uygulama numaraları ve platformlar Steam'in appdetails servisinden, Linux uyumu ProtonDB özetlerinden (20 Aralık 2026) alındı.
+- Mount & Blade: Warband (TaleWorlds, 48700): Steam'de yerel Linux sürümü.
+- Mount & Blade II: Bannerlord (TaleWorlds, 261550): ProtonDB Gold.
+- Erzurum (Proximity Games, 1392060): ProtonDB Platinum (az rapor).
+- Supermarket Simulator (Nokta Games, 2670630): ProtonDB Platinum.
+- Kebab Chefs! (Biotech Gameworks, Kocaeli, 1001270): ProtonDB Platinum.
+- Cats and the Other Lives (Cultic Games, 1360390): ProtonDB Gold.
+- Baron (Storm Rise Studio, 2679790): 22 Ekim 2026'da çıktı; ProtonDB raporu yok; şiddet içerir, kartta 18+ yazar.
+Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmadı.

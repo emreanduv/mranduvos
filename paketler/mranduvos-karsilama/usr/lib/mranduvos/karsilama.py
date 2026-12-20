@@ -41,6 +41,8 @@ METIN = {
         "kur_tikla": "kurmak için tıkla",
         "studyo_kur": "Stüdyo paketini kur",
         "yayin_kur": "Yayın paketini kur",
+        "turk_oyun": "Türk yapımı oyunlar",
+        "turk_oyun_alt": "Steam'deki Türk stüdyolarının oyunları. Tıkla: Steam'de mağaza sayfası açılır; oyunlar ücretli, satın almak sana kalmış. Linux uyumu Steam ve ProtonDB (oyuncuların Linux raporları) bilgisine göre yazıldı.",
         "cm0102": "Championship Manager 01/02",
         "cm0102_alt": "Futbol menajerliği klasiği, yasal olarak ücretsiz. Tıkla: yoksa indirme sayfası açılır, indirince kurar; kuruluysa oynatır.",
         "yayin_kur_alt": "Canlı yayın ve oyun kaydı için: OBS Studio ve oyun yakalama eklentisi, GPU Screen Recorder, EasyEffects (mikrofon gürültü giderme), qpwgraph (ses yönlendirme), Discord ve AntiMicroX birlikte kurulur.",
@@ -164,6 +166,8 @@ METIN = {
         "kur_tikla": "click to install",
         "studyo_kur": "Install the studio pack",
         "yayin_kur": "Install the streaming pack",
+        "turk_oyun": "Games made in Türkiye",
+        "turk_oyun_alt": "Games by Turkish studios on Steam. Click to open the Steam store page; the games are paid and buying is up to you. Linux support is noted from Steam and ProtonDB (players' Linux reports).",
         "cm0102": "Championship Manager 01/02",
         "cm0102_alt": "The football management classic, legally free. Click: opens the download page if needed, installs once downloaded, then plays.",
         "yayin_kur_alt": "For live streaming and game recording: installs OBS Studio with the game capture plugin, GPU Screen Recorder, EasyEffects (mic noise removal), qpwgraph (audio routing), Discord and AntiMicroX together.",
@@ -974,6 +978,37 @@ class Karsilama(Gtk.Window):
         ("oyun_eski", "ScummVM", "org.scummvm.ScummVM", "aciklama_scummvm"),
     ]
 
+    TURK_OYUNLARI = [
+        # (ad, Steam uygulama no, Türkçe açıklama, İngilizce açıklama); Linux uyumu: Steam'in Linux sürümü ya da ProtonDB
+        ("Mount & Blade: Warband", 48700,
+         "TaleWorlds · orta çağ, ordu ve sefer · Linux sürümü var",
+         "TaleWorlds · medieval armies and campaigns · native Linux"),
+        ("Mount & Blade II: Bannerlord", 261550,
+         "TaleWorlds · Proton ile çalışır, çok oyunculu da açık",
+         "TaleWorlds · runs with Proton, multiplayer works too"),
+        ("Erzurum", 1392060,
+         "Proximity Games · Erzurum kışında hayatta kalma · Proton",
+         "Proximity Games · survival in an Erzurum winter · Proton"),
+        ("Supermarket Simulator", 2670630,
+         "Nokta Games · market işletme · Proton",
+         "Nokta Games · run a supermarket · Proton"),
+        ("Kebab Chefs! - Restaurant Simulator", 1001270,
+         "Biotech Gameworks · kebapçı işletme, 4 kişiye kadar · Proton",
+         "Biotech Gameworks · run a kebab restaurant, up to 4 players · Proton"),
+        ("Cats and the Other Lives", 1360390,
+         "Cultic Games · bir kedinin gözünden aile hikâyesi · Proton",
+         "Cultic Games · a family story through a cat's eyes · Proton"),
+        ("Baron", 2679790,
+         "Storm Rise Studio · Ankara'da açık dünya · 18+ şiddet içerir · Linux raporu henüz yok",
+         "Storm Rise Studio · open world in Ankara · 18+, violent · no Linux reports yet"),
+    ]
+
+    def _steam_ac(self, no):
+        if flatpak_var_mi("com.valvesoftware.Steam"):
+            baslat(["flatpak", "run", "com.valvesoftware.Steam", f"steam://store/{no}"])
+        else:
+            baslat(["xdg-open", f"https://store.steampowered.com/app/{no}/"])
+
     YAYIN = ("com.obsproject.Studio", "com.dec05eba.gpu_screen_recorder", "com.github.wwmm.easyeffects")
 
     def sayfa_oyun(self):
@@ -999,6 +1034,16 @@ class Karsilama(Gtk.Window):
             kutu.pack_start(yn, False, False, 0)
         kutu.pack_start(self._izgara([self._kart("applications-games", self.m("cm0102"), self.m("cm0102_alt"),
                                                  lambda: self.calistir([f"{ARACLAR}/cm0102-kur"]))]), False, False, 6)
+        tb = Gtk.Label(label=self.m("turk_oyun"), xalign=0, margin_top=10)
+        tb.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(tb, False, False, 0)
+        ta = Gtk.Label(label=self.m("turk_oyun_alt"), xalign=0, wrap=True)
+        ta.get_style_context().add_class("kart-alt")
+        kutu.pack_start(ta, False, False, 0)
+        en = self.dil == "en"
+        kutu.pack_start(self._izgara([
+            self._kart("applications-games", ad, alt_en if en else alt_tr, lambda n=no: self._steam_ac(n))
+            for ad, no, alt_tr, alt_en in self.TURK_OYUNLARI]), False, False, 0)
         for bolum in ("oyun_yeni", "oyun_windows", "oyun_eski"):
             b = Gtk.Label(label=self.m(bolum), xalign=0, margin_top=10)
             b.get_style_context().add_class("kart-baslik")
