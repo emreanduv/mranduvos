@@ -14,13 +14,14 @@ apt-get update
 apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386 \
   libglx-mesa0:i386 wine wine32:i386 wine64 winetricks gamemode mangohud
 echo "==> Flathub uygulamaları (biraz sürebilir)"
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+/usr/lib/mranduvos/flathub-hazirla
+atlanan=""
 UYGULAMALAR="com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris com.usebottles.bottles net.davidotek.pupgui2 org.libretro.RetroArch io.mgba.mGBA io.github.dosbox-staging org.scummvm.ScummVM"
 # CI denemesinde yalnız küçük bir uygulama (hepsini indirmek saatler sürer)
 [ -n "${OYUN_PAKETI_DENEME:-}" ] && UYGULAMALAR="org.scummvm.ScummVM"
 for uyg in $UYGULAMALAR; do
   echo "--> $uyg"
-  flatpak install -y --noninteractive --system flathub "$uyg" || echo "atlandı: $uyg"
+  flatpak install -y --noninteractive --system flathub "$uyg" || { echo "atlandı: $uyg" >&2; atlanan="$atlanan $uyg"; }
 done
 # Flatpak oyunları MangoHud ve GameMode'u görebilsin
 flatpak install -y --noninteractive flathub org.freedesktop.Platform.VulkanLayer.MangoHud//24.08 2>/dev/null || true
@@ -31,4 +32,9 @@ for t in application/x-ms-dos-executable application/x-msdownload application/vn
 done
 grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list || \
   sed -i '1i [Default Applications]' /etc/xdg/mimeapps.list
+if [ -n "$atlanan" ]; then
+  echo "Oyun paketi eksik kaldı. Kurulamayanlar:$atlanan" >&2
+  echo "Düğmeye yeniden basınca yalnız eksikler kurulur." >&2
+  exit 1
+fi
 echo "Oyun paketi kuruldu."

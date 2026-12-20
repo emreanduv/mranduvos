@@ -53,8 +53,7 @@ def main():
     ortam = dict(os.environ, DEBIAN_FRONTEND="noninteractive")
     print(f"==> {uyg['ad']} kuruluyor", flush=True)
     if uyg["tur"] == "flatpak":
-        subprocess.run(["flatpak", "remote-add", "--if-not-exists", "--system", "flathub",
-                        "https://dl.flathub.org/repo/flathub.flatpakrepo"], check=False)
+        subprocess.run(["/usr/lib/mranduvos/flathub-hazirla"], check=False)
         kimlikler = [uyg["kimlik"]] + ([uyg["ek"]] if uyg.get("ek") else [])
         r = subprocess.run(["flatpak", "install", "-y", "--noninteractive", "--system", "flathub"] + kimlikler)
     elif uyg["tur"] == "depo":

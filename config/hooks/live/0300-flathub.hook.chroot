@@ -1,3 +1,8 @@
 #!/bin/sh
 set -e
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# Flathub kaydı imza anahtarıyla birlikte (anahtar MrAnduvOS paketinde gelir; denetim açık kalır)
+if [ -x /usr/lib/mranduvos/flathub-hazirla ]; then
+  /usr/lib/mranduvos/flathub-hazirla
+else
+  flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+fi

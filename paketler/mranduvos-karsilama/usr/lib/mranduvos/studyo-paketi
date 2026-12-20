@@ -13,15 +13,21 @@ echo "==> Geliştirici araçları (Debian)"
 apt-get update
 apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3
 echo "==> Flathub uygulamaları (biraz sürebilir)"
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+/usr/lib/mranduvos/flathub-hazirla
+atlanan=""
 for uyg in org.blender.Blender org.godotengine.Godot org.kde.krita org.inkscape.Inkscape org.gimp.GIMP \
            com.github.libresprite.LibreSprite org.mapeditor.Tiled org.audacityteam.Audacity org.kde.kdenlive \
            com.google.AndroidStudio io.github.shiftey.Desktop com.unity.UnityHub; do
   echo "--> $uyg"
-  flatpak install -y --noninteractive --system flathub "$uyg" || echo "atlandı: $uyg"
+  flatpak install -y --noninteractive --system flathub "$uyg" || { echo "atlandı: $uyg" >&2; atlanan="$atlanan $uyg"; }
 done
 echo "==> Komut satırı yapay zekâ yardımcıları (Claude Code, Gemini CLI, Codex CLI)"
 for cli in @anthropic-ai/claude-code @google/gemini-cli @openai/codex; do
-  npm install -g "$cli" || echo "atlandı: $cli"
+  npm install -g "$cli" || { echo "atlandı: $cli" >&2; atlanan="$atlanan $cli"; }
 done
+if [ -n "$atlanan" ]; then
+  echo "Stüdyo paketi eksik kaldı. Kurulamayanlar:$atlanan" >&2
+  echo "Düğmeye yeniden basınca yalnız eksikler kurulur." >&2
+  exit 1
+fi
 echo "Stüdyo paketi kuruldu."

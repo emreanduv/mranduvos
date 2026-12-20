@@ -29,7 +29,7 @@ if [ ! -e "$IZ/chatgpt" ] && [ "$(dpkg --print-architecture)" = amd64 ] &&
   apt-get install -y "$d/chatgpt.deb" && touch "$IZ/chatgpt"
   rm -rf "$d"
 fi
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || true
+/usr/lib/mranduvos/flathub-hazirla || true
 for uyg in com.spotify.Client org.telegram.desktop com.discordapp.Discord us.zoom.Zoom \
            com.visualstudio.code com.obsproject.Studio; do
   [ -e "$IZ/$uyg" ] && continue
