@@ -1,0 +1,25 @@
+#!/bin/sh
+# Polaris (RX 460-590, RX 5xx, WX 4100-7100) kartlarda bellek saatini en yüksekte sabitler.
+# Neden: bu kartlar bellek saatini kendiliğinden değiştirirken takılıp kendini sıfırlayabiliyor
+# ("ring gfx timeout", oturum düşer). Dell Precision T7810 + RX 580, 20 Aralık 2026.
+# Çekirdek saati ve fan yine kendiliğinden ayarlanır; yalnız bellek saati sabit kalır.
+# Kullanım: polaris-sabit [cardN]   (udev her amdgpu kartı için çağırır; boşsa hepsi)
+kart_uygula() {
+  d="/sys/class/drm/$1/device"
+  [ -w "$d/power_dpm_force_performance_level" ] && [ -r "$d/pp_dpm_mclk" ] || return 0
+  [ "$(cat "$d/vendor" 2>/dev/null)" = 0x1002 ] || return 0
+  id=$(( $(cat "$d/device") ))
+  # Polaris 10/20/30: 0x67C0-0x67DF, 0x6FDF; Polaris 11/21: 0x67E0-0x67FF; Polaris 12: 0x6980-0x699F
+  if { [ $id -ge $((0x67C0)) ] && [ $id -le $((0x67FF)) ]; } || [ $id -eq $((0x6FDF)) ] ||
+     { [ $id -ge $((0x6980)) ] && [ $id -le $((0x699F)) ]; }; then :; else return 0; fi
+  # Kullanıcı başka bir seviye seçtiyse dokunma
+  case "$(cat "$d/power_dpm_force_performance_level")" in auto|manual) ;; *) return 0 ;; esac
+  en_yuksek=$(sed -n 's/^\([0-9]*\):.*/\1/p' "$d/pp_dpm_mclk" | sort -n | tail -1)
+  [ -n "$en_yuksek" ] || return 0
+  echo manual > "$d/power_dpm_force_performance_level" &&
+  echo "$en_yuksek" > "$d/pp_dpm_mclk" &&
+  logger -t mranduvos "$1: Polaris bellek saati sabitlendi (düzey $en_yuksek)"
+}
+if [ -n "${1:-}" ]; then kart_uygula "$1"
+else for k in /sys/class/drm/card[0-9]*; do case "$k" in *-*) continue;; esac; kart_uygula "$(basename "$k")"; done; fi
+exit 0

@@ -1,0 +1,2 @@
+# MrAnduvOS: Polaris kartlarda bellek saati sabit (takılıp sıfırlanmasın). Ayrıntı: /usr/lib/mranduvos/polaris-sabit
+ACTION=="add|change", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", DRIVERS=="amdgpu", RUN+="/usr/lib/mranduvos/polaris-sabit %k"
