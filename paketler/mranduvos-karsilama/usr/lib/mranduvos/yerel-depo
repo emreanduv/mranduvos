@@ -5,9 +5,35 @@
 # "sudo apt update && sudo apt upgrade" MrAnduvOS'un kendi paketlerini de getirir.
 # Hiçbir koşulda apt'yi durdurmaz; internet yoksa sessizce geçer.
 DEPO=/var/lib/mranduvos/depo
+# Yerel depo her bilgisayarın kendi anahtarıyla imzalanır (apt 3 "Missing Signed-By" uyarısı vermesin).
+# Gizli anahtar yalnız root'ta; açık anahtar .sources dosyasındaki Signed-By yolunda.
+GNUPG=/var/lib/mranduvos/depo-gpg
+ACIK=/var/lib/mranduvos/depo-anahtar.gpg
 ADRES="https://github.com/emreanduv/mranduvos/releases/latest/download"
 [ "$(id -u)" = 0 ] || exit 0
 mkdir -p "$DEPO"
+
+gpg_kapat() { gpgconf --homedir "$GNUPG" --kill all >/dev/null 2>&1 || true; }
+
+anahtar_hazirla() {
+  command -v gpg >/dev/null 2>&1 || return 1
+  # ISO derlenirken üretilen anahtar herkeste aynı olurdu: kurulu sistemde ilk çalışmada yenilenir
+  if [ -f "$GNUPG/iso" ] && ! { command -v ischroot >/dev/null 2>&1 && ischroot; }; then
+    rm -rf "$GNUPG"
+  fi
+  if [ ! -s "$ACIK" ] || [ ! -d "$GNUPG" ]; then
+    rm -rf "$GNUPG"
+    mkdir -p "$GNUPG" && chmod 700 "$GNUPG"
+    gpg --homedir "$GNUPG" --batch --quiet --pinentry-mode loopback --passphrase '' \
+      --quick-gen-key 'MrAnduvOS yerel depo' ed25519 sign never >/dev/null 2>&1 || { gpg_kapat; return 1; }
+    gpg --homedir "$GNUPG" --batch --export > "$ACIK.yeni" 2>/dev/null
+    if [ ! -s "$ACIK.yeni" ]; then rm -f "$ACIK.yeni"; gpg_kapat; return 1; fi
+    chmod 644 "$ACIK.yeni"
+    mv "$ACIK.yeni" "$ACIK"
+    if command -v ischroot >/dev/null 2>&1 && ischroot; then : > "$GNUPG/iso"; fi
+  fi
+  return 0
+}
 
 dizin_yaz() {
   (
@@ -26,11 +52,20 @@ dizin_yaz() {
       echo "SHA256:"
       echo " $(sha256sum Packages | cut -d' ' -f1) $(stat -c %s Packages) Packages"
     } > Release
+    rm -f InRelease
   )
+  if anahtar_hazirla; then
+    gpg --homedir "$GNUPG" --batch --yes --quiet --pinentry-mode loopback --passphrase '' \
+      --clearsign -o "$DEPO/InRelease" "$DEPO/Release" >/dev/null 2>&1 || rm -f "$DEPO/InRelease"
+    gpg_kapat
+  fi
 }
 
 # Dizin her durumda var olsun (yoksa apt "dosya bulunamadı" der); ağ işi yalnız kurulu sistemde
-[ -f "$DEPO/Packages" ] || dizin_yaz
+# İmza ya da açık anahtar eksikse (eski sürümden gelen depo dahil) dizin yeniden yazılıp imzalanır
+if [ ! -f "$DEPO/Packages" ] || [ ! -f "$DEPO/InRelease" ] || [ ! -s "$ACIK" ] || [ -f "$GNUPG/iso" ]; then
+  dizin_yaz
+fi
 grep -qw 'boot=live' /proc/cmdline 2>/dev/null && exit 0
 command -v ischroot >/dev/null 2>&1 && ischroot && exit 0
 [ -n "$MRANDUVOS_YEREL_DEPO_ATLA" ] && exit 0
