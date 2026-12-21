@@ -22,3 +22,11 @@ nemrut-safak, salda, yayla-bulut (.jpg)
   yazı, logo ve bayrak yok". Gerçek fotoğraf değildir; yerlerin görünüşü yorumdur.
   otuken: taştaki uydurma işaretler yazıt sanılmasın diye yumuşatıldı.
   Lisans: Mr. Anduv! (ElevenLabs kullanım koşullarıyla), depo lisansıyla dağıtılır.
+
+kiyi-safak, kiyi-gun, kiyi-aksam, kiyi-gece (.jpg)
+  Gerçekçi görseller; yapay zekâyla üretildi: ElevenLabs (gun: Seedream 5 Pro; safak, aksam, gece:
+  GPT Image 2.5 ile aynı kareden saat değişikliği; Topaz Image Upscale v2 ile 2×), 21 Aralık 2026,
+  Mr. Anduv! hesabından. Dördü aynı kadraja hizalı. Kurgu bir kıyı şehri (boğaz, kubbeli camiler,
+  minareler); gerçek bir fotoğraf ya da belirli bir yerin görüntüsü değildir. İnsan, yazı, logo, bayrak yok.
+  Tek kaynak: emreanduv/emreanduv-tamga-yolu ortak/gorsel/kiyi (Yaşam Rehberi Bugün ekranıyla aynı set).
+  Lisans: Mr. Anduv! (ElevenLabs kullanım koşullarıyla), depo lisansıyla dağıtılır.
