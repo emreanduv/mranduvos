@@ -1,0 +1,5 @@
+# MrAnduvOS'un kendi paketleri: GitHub'dan indirilip SHA256 ile doğrulanarak buraya konur
+Types: deb
+URIs: file:/var/lib/mranduvos/depo
+Suites: ./
+Trusted: yes

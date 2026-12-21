@@ -20,7 +20,7 @@ jobs:
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender belge/kur.sh \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender belge/kur.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python

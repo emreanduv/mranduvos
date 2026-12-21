@@ -1,0 +1,2 @@
+// "apt update" MrAnduvOS'un kendi paketlerini de getirsin (bkz. /usr/lib/mranduvos/yerel-depo)
+APT::Update::Pre-Invoke { "[ -x /usr/lib/mranduvos/yerel-depo ] && /usr/lib/mranduvos/yerel-depo || true"; };
