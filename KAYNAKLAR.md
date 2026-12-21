@@ -77,3 +77,6 @@ Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmad
 
 ## Flathub imza anahtarı (20 Aralık 2026)
 `paketler/mranduvos-karsilama/usr/share/mranduvos/flathub.gpg`: Flathub'ın resmi açık anahtarı, https://dl.flathub.org/repo/flathub.flatpakrepo içindeki GPGKey alanından. Parmak izi 6E5C 05D9 79C7 6DAF 93C0 8135 4184 DD4D 907A 7CAE, alt anahtar 562702E9E3ED7EE8, geçerlilik 14 Haziran 2027'ye kadar.
+
+## Atatürk'ün sözü (21 Aralık 2026)
+"Bu sistem hakkında" sayfasındaki "Hürriyet ve bağımsızlık benim karakterimdir." sözü, T.C. Millî Eğitim Bakanlığı'nın "Atatürk'e Göre Atatürk" sayfasındaki haliyle: https://meb.gov.tr/ataturk/Ataturkdiyorki (eski dildeki hali "Hürriyet ve istiklâl benim karakterimdir"). Kısaltılmış "Bağımsızlık benim karakterimdir" hali kullanılmaz. İngilizcesi çeviridir.

@@ -110,6 +110,8 @@ METIN = {
         "kurulu": "kurulu",
         "yok": "yok",
         "sistem_baslik": "Bu sistem hakkında",
+        "soz": "“Hürriyet ve bağımsızlık benim karakterimdir.”",
+        "soz_sahibi": "Mustafa Kemal Atatürk",
         "surum": "Sürüm",
         "taban": "Taban",
         "taban_deger": "Debian 13, LMDE çizgisi, " + MASAUSTU_ADI,
@@ -235,6 +237,8 @@ METIN = {
         "kurulu": "installed",
         "yok": "missing",
         "sistem_baslik": "About this system",
+        "soz": "“Freedom and independence are my character.”",
+        "soz_sahibi": "Mustafa Kemal Atatürk",
         "surum": "Version",
         "taban": "Base",
         "taban_deger": "Debian 13, LMDE line, " + MASAUSTU_ADI,
@@ -307,6 +311,8 @@ headerbar button:hover { background: #22305A; }
 .durum-iyi { color: #5FD38D; font-weight: 600; }
 .durum-uyari { color: #FFB020; font-weight: 600; }
 .imza { color: #8A96B8; font-size: 12px; }
+.soz { color: #C9D2EA; font-size: 14px; font-style: italic; }
+.soz-sahibi { color: #8A96B8; font-size: 11px; letter-spacing: 1px; }
 .imza-yil { color: #FFCC00; font-weight: 800; font-size: 12px; letter-spacing: 2px; }
 .gunluk { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #C9D2E6; background: #0A0F1F; }
 .gunluk text { background: #0A0F1F; }
@@ -1085,6 +1091,13 @@ class Karsilama(Gtk.Window):
         dil.get_style_context().add_class("ikincil")
         dil.connect("clicked", lambda *_: self.dil_ekrani())
         kutu.pack_start(dil, False, False, 0)
+        # Sessiz durur: yalnız bu sayfada, aslına uygun (kaynak KAYNAKLAR.md)
+        soz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, halign=Gtk.Align.CENTER, margin_top=28)
+        for anahtar, sinif in (("soz", "soz"), ("soz_sahibi", "soz-sahibi")):
+            e = Gtk.Label(label=self.m(anahtar), justify=Gtk.Justification.CENTER, wrap=True)
+            e.get_style_context().add_class(sinif)
+            soz.pack_start(e, False, False, 0)
+        kutu.pack_end(soz, False, False, 0)
         return kutu
 
     def _acilis_degisti(self, anahtar, _):
