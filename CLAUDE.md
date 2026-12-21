@@ -10,12 +10,13 @@ Kural sırası: Emre'nin açık talimatı → evren kitabı (emreanduv/emreanduv
 - İlk kurulum: Emre'nin Casper dizüstüsü, **diskin tamamına** (Emre'nin kararı, 15 Aralık 2026). Kurulum programı varsayılan olarak "Diski sil ve kur" ile açılır.
 - **Dell Precision da MrAnduvOS'a geçiyor** (Emre'nin kararı, 19 Aralık 2026): Windows kaldırılır, diskin tamamına XFCE kurulur. Dell'de RX 580 + Quadro K620 iki ekran kartı birlikte: AMD açık sürücüyle çalışır, NVIDIA kapalı sürücüsü kendiliğinden kurulmaz (`surucu-kur`). Mac'ten RustDesk (Uzaktan erişim kartı) ile bağlanılır.
 
-## Motto (Emre, 18 Aralık 2026)
-**Linux tabanlı, Windows kolaylığı, macOS rahatlığı.**
-Her yeni özellik bu üç ölçüyle tartılır:
+## Motto (Emre, 18 Aralık 2026; dördüncü ayak 21 Aralık 2026)
+**Linux tabanlı, Windows kolaylığı, macOS rahatlığı, kendi bağımsızlığı.**
+Her yeni özellik bu dört ölçüyle tartılır:
 - **Linux tabanlı:** açık kaynak, ücretsiz, güvenli, eski bilgisayarda da hızlı; kendini günceller.
 - **Windows kolaylığı:** Windows'tan gelen kişi hiçbir şey öğrenmeden kullanır: altta görev çubuğu, Windows tuşu menü, alışık olduğu kısayollar, Word/Excel belgeleri, oyunlar.
 - **macOS rahatlığı:** komut yok, ayar derdi yok, her şey kendiliğinden ve şık: hızlı arama, dosyaya göz atma, otomatik yedek, gece ışığı, düzgün yazı tipleri, sessiz güncelleme.
+- **Kendi bağımsızlığı** (Emre: Atatürk'ün "Hürriyet ve bağımsızlık benim karakterimdir." sözünün düşüncesi): bilgisayar kullanıcının kendisinindir. Hesap açmadan kullanılır, sistem veri göndermez; internetsiz de çalışır (Mr. Anduv! oyunları, yerel yapay zekâ, yedek); hiçbir şirkete bağlı kalmaz, her kapalı uygulamanın açık kaynak karşılığı vardır; veri kullanıcının diskinde kalır, istediği an çıkarıp götürür; sistem kendini onarır ve güncel tutar, kimseye muhtaç bırakmaz.
 Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yazılmaz).
 
 ### Yol haritası (Claude yürütür, önem sırasıyla)
@@ -51,7 +52,7 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 
 ## Evren kuralları bu sistemde nasıl uygulanır
 1. **Dil sorusu atlanmaz.** Kurulum programı ilk ekranda dil sorar; karşılama uygulaması da her ilk açılışta önce dili sorar (sistem dili önceden seçili gelir).
-2. **İmza.** Karşılama uygulamasının ana ekranında, kurulum programının slaytlarında ve "Bu sistem hakkında" sayfasında "Bir Mr. Anduv! yapımıdır." · 1923. Seslendirmede marka adı söylenmez.
+2. **İmza.** Atatürk'ün sözü yalnız "Bu sistem hakkında" sayfasında, aslına uygun haliyle durur: "Hürriyet ve bağımsızlık benim karakterimdir." — Mustafa Kemal Atatürk (kısaltılmaz, başka yere yazılmaz, seslendirilmez). Karşılama uygulamasının ana ekranında, kurulum programının slaytlarında ve "Bu sistem hakkında" sayfasında "Bir Mr. Anduv! yapımıdır." · 1923. Seslendirmede marka adı söylenmez.
 3. **Tema hissettirilir, yazılmaz.** Arayüz metinlerinde ve paket adlarında tema kelimeleri geçmez.
 4. **Yalnız Mr. Anduv! markası.** Duvar kâğıtları, açılış ekranı, kurulum slaytları yalnız Mr. Anduv! kimliğini ve ürünlerini gösterir. Linux Mint ve Ubuntu logoları, adları ve sanat paketleri (`mint-artwork`, `mint-meta-*`, `mintsources` markası vb.) kurulmaz; "LMDE/Debian tabanlı" demek serbesttir.
 5. **Bayrak** yalnız 2893 sayılı Kanun ölçüleriyle (Gece Ufku duvar kâğıdındaki gibi). Marka mührü (gün doğumu + 1923) ay-yıldız taşımaz; sistem logosu mühürdür.
