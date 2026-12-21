@@ -2,4 +2,5 @@
 Types: deb
 URIs: file:/var/lib/mranduvos/depo
 Suites: ./
+Signed-By: /var/lib/mranduvos/depo-anahtar.gpg
 Trusted: yes
