@@ -9,6 +9,8 @@ apt-get -y full-upgrade
 /usr/lib/mranduvos/flathub-hazirla || true
 flatpak update -y --noninteractive 2>/dev/null || true
 flatpak uninstall -y --noninteractive --unused 2>/dev/null || true
+# Mr. Anduv! oyunları
+[ -d /opt/mranduvos/oyunlar ] && /usr/lib/mranduvos/oyun-kur --guncelle || true
 # Donanım yazılımı (BIOS, SSD, dokunmatik yüzey…): kullanıcı "Güncellemeler"e dokunduğunda uygulanır
 if command -v fwupdmgr >/dev/null 2>&1; then
   fwupdmgr refresh --force >/dev/null 2>&1 || true

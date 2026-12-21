@@ -1,0 +1,4 @@
+#!/bin/sh
+# Her şeyi şimdi güncelle: Debian, uygulamalar, MrAnduvOS, Flathub, Mr. Anduv! oyunları, donanım yazılımı
+[ "$(id -u)" = 0 ] && exec /usr/lib/mranduvos/guncelle
+exec pkexec /usr/lib/mranduvos/guncelle
