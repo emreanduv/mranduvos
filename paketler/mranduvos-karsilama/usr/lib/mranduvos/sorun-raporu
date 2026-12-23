@@ -15,6 +15,7 @@ b(){ echo; echo "===== $*"; }
 b MrAnduvOS; cat /usr/share/mranduvos/surum 2>/dev/null; date; uptime
 b cekirdek; uname -r; cat /proc/cmdline
 b "ekran kartlari"; lspci -nnk | grep -A3 -E "VGA|3D|Display"
+b "birincil ekran karti"; cat /etc/mranduvos/ekran-karti 2>/dev/null || echo "tek kart"; sed -n "/mranduvos-ekran-karti/,/mranduvos-ekran-karti/p" /etc/environment
 for k in /sys/class/drm/card[0-9]*; do case "$k" in *-*) continue;; esac
   d="$k/device"; [ -r "$d/power_dpm_force_performance_level" ] || continue
   echo "$(basename "$k"): güç=$(cat "$d/power_dpm_force_performance_level") bellek=$(grep '\*' "$d/pp_dpm_mclk" 2>/dev/null)"
