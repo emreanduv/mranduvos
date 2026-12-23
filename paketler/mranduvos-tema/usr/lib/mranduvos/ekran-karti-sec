@@ -13,6 +13,8 @@ BILGI=/etc/mranduvos/ekran-karti
 BAS="# mranduvos-ekran-karti başı"
 SON="# mranduvos-ekran-karti sonu"
 [ -e /etc/mranduvos/ekran-karti-elle ] && exit 0
+# ISO derlenirken (chroot) derleme makinesinin kartları sisteme yazılmaz
+if command -v systemd-detect-virt >/dev/null 2>&1 && systemd-detect-virt -q --chroot; then exit 0; fi
 
 blok_sil() {
   [ -f "$AYAR" ] || return 0
