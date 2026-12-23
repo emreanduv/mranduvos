@@ -1,0 +1,2 @@
+# MrAnduvOS: fiş takılınca/çekilince performans eğilimi yeniden ayarlanır. Ayrıntı: /usr/lib/mranduvos/performans-ayar
+SUBSYSTEM=="power_supply", ACTION=="change", RUN+="/usr/lib/mranduvos/performans-ayar"
