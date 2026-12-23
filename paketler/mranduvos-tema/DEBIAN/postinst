@@ -28,6 +28,8 @@ if [ "$1" = configure ]; then
   rm -f /etc/default/grub.d/95-mranduvos-iommu.cfg
   # Polaris bellek saati: güncelleme gelir gelmez, yeniden başlatmadan uygulanır
   /usr/lib/mranduvos/polaris-sabit || true
+  # Birden çok ekran kartı varsa en güçlüsü birincil olur (bir sonraki girişte geçerli)
+  /usr/lib/mranduvos/ekran-karti-sec || true
   if [ -x /usr/sbin/update-grub ] && [ -d /boot/grub ] && ! grep -qs boot=live /proc/cmdline; then
     update-grub || true
   fi

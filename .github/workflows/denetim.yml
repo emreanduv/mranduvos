@@ -21,7 +21,7 @@ jobs:
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh config/hooks/live/*.hook.chroot \
             paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender belge/kur.sh belge/cokme-deneme.sh \
-            paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar} \
+            paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
         run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py

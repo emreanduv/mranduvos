@@ -1,0 +1,2 @@
+# MrAnduvOS: birden çok ekran kartı varsa en güçlüsü birincil olur. Ayrıntı: /usr/lib/mranduvos/ekran-karti-sec
+ACTION=="add|change", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", RUN+="/usr/lib/mranduvos/ekran-karti-sec"
