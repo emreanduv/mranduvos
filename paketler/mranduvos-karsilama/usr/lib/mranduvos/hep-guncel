@@ -19,6 +19,12 @@ if [ -n "$kurulu" ]; then
   # shellcheck disable=SC2086
   apt-get install -y --only-upgrade -o Dpkg::Options::=--force-confold $kurulu || true
 fi
+# .NET SDK (Stüdyo paketiyle kurulduysa): aynı uzun destekli kanalın son yamasına
+if [ -x /usr/share/dotnet/dotnet ]; then
+  curl -fsSLo /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh &&
+    bash /tmp/dotnet-install.sh --channel LTS --install-dir /usr/share/dotnet >/dev/null 2>&1 || true
+  rm -f /tmp/dotnet-install.sh
+fi
 if command -v flatpak >/dev/null 2>&1; then
   /usr/lib/mranduvos/flathub-hazirla || true
   # Kişinin istediği ama yarım kalan paketler (Flathub anahtarı eksikken "kuruldu" denip atlananlar dahil)

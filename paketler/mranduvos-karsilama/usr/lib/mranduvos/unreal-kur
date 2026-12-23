@@ -1,0 +1,163 @@
+#!/usr/bin/python3
+"""Unreal Engine yardımcısı (kullanıcı olarak çalışır, şifre istemez).
+
+Epic, Unreal Engine'in Linux sürümünü yalnız Epic hesabıyla giriş yapıp lisansını kabul eden kişiye verir; bu yüzden
+motor MrAnduvOS'la dağıtılmaz ve kendiliğinden indirilemez. Kişinin tek işi giriş yapıp dosyayı indirmektir; gerisini
+bu araç yapar: indirilen zip'i bulur, yer var mı bakar, açar (çalıştırma izinleri ve bağlantılar korunur), menüye
+"Unreal Engine" kısayolu koyar. Kuruluysa motoru açar.
+
+  unreal-kur          kurulu değilse kurar (dosya yoksa Epic'in Linux sayfasını açar), kuruluysa motoru başlatır
+  unreal-kur --kur    en yeni indirilen zip'ten yeniden kur"""
+import glob
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import zipfile
+
+EV = os.path.expanduser("~")
+KOK = os.path.join(EV, "UnrealEngine")
+KISAYOL = os.path.join(EV, ".local/share/applications/mranduvos-unreal.desktop")
+SAYFA = "https://www.unrealengine.com/linux"
+KLASORLER = ["Downloads", "İndirilenler", "Indirilenler", "Masaüstü", "Desktop"]
+PAY = 5 * 1024 ** 3  # açılan dosyaların üstüne bırakılacak boş yer
+
+
+def yaz(metin):
+    print(metin, flush=True)
+
+
+def editor_bul(kok):
+    for yol in glob.glob(os.path.join(kok, "**/Engine/Binaries/Linux/UnrealEditor"), recursive=True):
+        if os.path.isfile(yol) and not os.path.islink(yol):
+            return yol
+    return None
+
+
+def kurulu():
+    surumler = sorted(glob.glob(os.path.join(KOK, "*")), key=os.path.getmtime, reverse=True)
+    for s in surumler:
+        e = editor_bul(s)
+        if e:
+            return e
+    return None
+
+
+def zip_bul():
+    adaylar = []
+    for k in KLASORLER:
+        for yol in glob.glob(os.path.join(EV, k, "*.zip")):
+            ad = os.path.basename(yol).lower()
+            if "unreal" in ad and "engine" in ad:
+                adaylar.append(yol)
+    return max(adaylar, key=os.path.getmtime) if adaylar else None
+
+
+def kisayol(editor):
+    os.makedirs(os.path.dirname(KISAYOL), exist_ok=True)
+    with open(KISAYOL, "w", encoding="utf-8") as f:
+        f.write("[Desktop Entry]\nType=Application\nName=Unreal Engine\n"
+                "Comment=Unreal Editor\nComment[tr]=Unreal düzenleyicisi\n"
+                f"Exec=\"{editor}\" %U\nPath={os.path.dirname(editor)}\n"
+                "Icon=applications-development\nTerminal=false\n"
+                "Categories=Development;Game;\nStartupWMClass=UnrealEditor\n")
+    subprocess.run(["update-desktop-database", os.path.dirname(KISAYOL)], check=False,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def ac(zip_yolu):
+    ad = os.path.splitext(os.path.basename(zip_yolu))[0]
+    hedef = os.path.join(KOK, ad)
+    try:
+        z = zipfile.ZipFile(zip_yolu)
+    except (zipfile.BadZipFile, OSError) as h:
+        yaz(f"Zip açılamadı ({h}). İndirme yarım kalmış olabilir; dosyayı yeniden indirip tekrar dene.")
+        return None
+    with z:
+        uyeler = z.infolist()
+        toplam = sum(u.file_size for u in uyeler)
+        os.makedirs(KOK, exist_ok=True)
+        bos = shutil.disk_usage(KOK).free
+        if bos < toplam + PAY:
+            gb = lambda n: f"{n / 1024 ** 3:.0f} GB"
+            yaz(f"Yer yetmiyor: Unreal açılınca {gb(toplam)} tutuyor, diskte {gb(bos)} boş "
+                f"({gb(toplam + PAY)} gerekiyor). Biraz yer açıp yeniden dene.")
+            return None
+        if os.path.isdir(hedef):
+            shutil.rmtree(hedef)
+        os.makedirs(hedef)
+        kok_gercek = os.path.realpath(hedef)
+        yaz(f"Unreal Engine açılıyor: {len(uyeler)} dosya, {toplam / 1024 ** 3:.0f} GB. Bu 10-40 dakika sürebilir…")
+        biten, son_yuzde = 0, -1
+        for u in uyeler:
+            yol = os.path.realpath(os.path.join(hedef, u.filename))
+            if yol != kok_gercek and not yol.startswith(kok_gercek + os.sep):
+                continue  # zip dışına yazmaya çalışan girdi atlanır
+            kip = (u.external_attr >> 16) & 0xFFFF
+            if u.is_dir():
+                os.makedirs(yol, exist_ok=True)
+            elif stat.S_ISLNK(kip):
+                os.makedirs(os.path.dirname(yol), exist_ok=True)
+                hedef_ad = z.read(u).decode("utf-8", "replace")
+                if os.path.isabs(hedef_ad) or ".." in hedef_ad.split("/"):
+                    hedef_ad = None
+                if hedef_ad:
+                    if os.path.lexists(yol):
+                        os.remove(yol)
+                    os.symlink(hedef_ad, yol)
+            else:
+                os.makedirs(os.path.dirname(yol), exist_ok=True)
+                with z.open(u) as kaynak, open(yol, "wb") as cikti:
+                    shutil.copyfileobj(kaynak, cikti, 8 * 1024 * 1024)
+                if kip & 0o777:
+                    os.chmod(yol, kip & 0o755)
+            biten += u.file_size
+            yuzde = int(biten * 100 / toplam) if toplam else 100
+            if yuzde // 5 != son_yuzde // 5:
+                son_yuzde = yuzde
+                yaz(f"  %{yuzde}")
+    editor = editor_bul(hedef)
+    if not editor:
+        yaz("Zip açıldı ama içinde Unreal düzenleyicisi bulunamadı. Epic'in Linux sayfasındaki "
+            "\"Linux_Unreal_Engine\" dosyasını indirdiğinden emin ol.")
+        return None
+    for yol in glob.glob(os.path.join(os.path.dirname(editor), "*")):
+        if os.path.isfile(yol) and not os.path.islink(yol) and "." not in os.path.basename(yol):
+            os.chmod(yol, os.stat(yol).st_mode | 0o755)
+    kisayol(editor)
+    yaz(f"Unreal Engine kuruldu: {hedef}\nMenüde \"Unreal Engine\" olarak duruyor. "
+        f"İndirilen zip'i ({zip_yolu}) artık silebilirsin.")
+    return editor
+
+
+def baslat(editor):
+    subprocess.Popen([editor], cwd=os.path.dirname(editor), start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    yaz("Unreal Engine açılıyor. İlk açılışta gölgelendiriciler derlendiği için birkaç dakika sürebilir.")
+
+
+def main():
+    yeniden = "--kur" in sys.argv[1:]
+    editor = None if yeniden else kurulu()
+    if editor:
+        kisayol(editor)
+        baslat(editor)
+        return 0
+    z = zip_bul()
+    if not z:
+        yaz("Unreal Engine'in Linux sürümünü Epic yalnız kendi hesabıyla giriş yapana veriyor. "
+            "Sayfa açılıyor: giriş yap, \"Linux_Unreal_Engine\" zip'ini İndirilenler'e indir, "
+            "sonra bu karta yeniden dokun; gerisini MrAnduvOS yapar.")
+        subprocess.Popen(["xdg-open", SAYFA], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return 0
+    editor = ac(z)
+    if not editor:
+        return 1
+    baslat(editor)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

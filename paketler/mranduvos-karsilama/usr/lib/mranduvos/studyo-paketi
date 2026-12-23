@@ -1,9 +1,11 @@
 #!/bin/sh
 # Stüdyo paketi: oyun ve uygulama geliştirmek için araçlar tek tıkla.
 #  Çizim ve 3B : Blender, Krita, Inkscape, GIMP, LibreSprite (piksel çizim)
-#  Oyun motoru : Godot, Unity Hub (topluluk paketi; Unity hesabı ve lisansı kullanıcınındır), Tiled (harita)
+#  Oyun motoru : Godot (+ .NET/C# sürümü), Unity Hub (Unity'nin resmî imzalı deposu; Unity hesabı ve lisansı
+#                kullanıcınındır), Tiled (harita). Unreal Engine ayrı kartla: unreal-kur (Epic hesabı gerekir)
 #  Ses ve video: Audacity, Kdenlive
-#  Kod         : Android Studio, GitHub Desktop, Node.js, Python araçları, Git LFS, GitHub CLI,
+#  Kod         : Android Studio, GitHub Desktop, VS Code, DBeaver, Node.js, Python araçları, Git LFS, GitHub CLI,
+#                .NET SDK (LTS), C/C++ (clang, cmake, ninja, gdb), Docker,
 #                Claude Code, Gemini CLI, Codex CLI (uçbirimde yapay zekâ yardımcıları)
 # Büyük olduğu için (10 GB'ı aşar) ISO'ya gömülmez ve herkese kendiliğinden kurulmaz.
 set -e
@@ -13,13 +15,44 @@ mkdir -p /var/lib/mranduvos/istenen && touch /var/lib/mranduvos/istenen/studyo
 echo "==> Geliştirici araçları (Debian)"
 /usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
-apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3
+apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3 \
+  cmake ninja-build clang lld gdb pkg-config docker.io unzip
+atlanan=""
+# Docker'ı şifresiz kullanabilmesi için paketi kuran kullanıcı docker grubuna girer (yeniden oturum açınca geçerli)
+if [ -n "${PKEXEC_UID:-}" ]; then
+  kul="$(id -nu "$PKEXEC_UID" 2>/dev/null || true)"
+  [ -n "$kul" ] && usermod -aG docker "$kul" || true
+fi
+echo "==> Unity Hub (Unity'nin resmî imzalı deposu)"
+if [ "$(dpkg --print-architecture)" = amd64 ] && ! dpkg -s unityhub >/dev/null 2>&1; then
+  if curl -fsSLo /usr/share/keyrings/unityhub.asc https://hub.unity3d.com/linux/keys/public &&
+     gpg --show-keys --with-colons /usr/share/keyrings/unityhub.asc | grep -q A08CA7CD4D006A4128EC2850BE3E6EA534E8243F; then
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/unityhub.asc] https://hub.unity3d.com/linux/repos/deb stable main" \
+      > /etc/apt/sources.list.d/unityhub.list
+    apt-get update || true
+  else
+    rm -f /usr/share/keyrings/unityhub.asc
+  fi
+  apt-get install -y unityhub || echo "Unity Hub resmî depodan kurulamadı, Flathub'daki topluluk paketi denenecek" >&2
+fi
+echo "==> .NET SDK (uzun destekli sürüm; Godot C#, Unity betikleri ve VS Code için)"
+if ! [ -x /usr/share/dotnet/dotnet ]; then
+  if curl -fsSLo /tmp/dotnet-install.sh https://dot.net/v1/dotnet-install.sh &&
+     bash /tmp/dotnet-install.sh --channel LTS --install-dir /usr/share/dotnet; then
+    ln -sf /usr/share/dotnet/dotnet /usr/local/bin/dotnet
+  else
+    atlanan="$atlanan dotnet-sdk"
+  fi
+  rm -f /tmp/dotnet-install.sh
+fi
 echo "==> Flathub uygulamaları (biraz sürebilir)"
 /usr/lib/mranduvos/flathub-hazirla
-atlanan=""
-for uyg in org.blender.Blender org.godotengine.Godot org.kde.krita org.inkscape.Inkscape org.gimp.GIMP \
+unity_flatpak=""
+dpkg -s unityhub >/dev/null 2>&1 || unity_flatpak=com.unity.UnityHub
+for uyg in org.blender.Blender org.godotengine.Godot org.godotengine.GodotSharp org.kde.krita org.inkscape.Inkscape org.gimp.GIMP \
            com.github.libresprite.LibreSprite org.mapeditor.Tiled org.audacityteam.Audacity org.kde.kdenlive \
-           com.google.AndroidStudio io.github.shiftey.Desktop com.unity.UnityHub; do
+           com.google.AndroidStudio io.github.shiftey.Desktop com.visualstudio.code io.dbeaver.DBeaverCommunity \
+           $unity_flatpak; do
   echo "--> $uyg"
   flatpak install -y --noninteractive --system flathub "$uyg" || { echo "atlandı: $uyg" >&2; atlanan="$atlanan $uyg"; }
 done
