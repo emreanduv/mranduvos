@@ -24,6 +24,7 @@ bak "Önyükleyici paketleri ISO havuzunda (internetsiz kurulum)" "grep -q grub-
 bak "Kendini güncelleme zamanlayıcısı var" "[ -f paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-guncelle.timer ]"
 bak "Windows tuşu menüyü açıyor (XFCE)" "grep -q 'Super_L' paketler/mranduvos-tema/usr/lib/mranduvos/oturum-ilk-ayar"
 bak "Hızlı Bak (Boşluk) var" "[ -f paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py ]"
+bak "Çökme kaydı açık, bellek dökümü saklanmıyor" "grep -q systemd-coredump paketler/mranduvos-karsilama/DEBIAN/control && grep -qx 'Storage=none' paketler/mranduvos-karsilama/etc/systemd/coredump.conf.d/50-mranduvos.conf"
 bak "Otomatik yedek zamanlayıcısı var" "[ -f paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-yedek.timer ]"
 bak "Oyun paketinde eski oyunlar (RetroArch, DOSBox, ScummVM)" "grep -q RetroArch paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-paketi && grep -q dosbox paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-paketi && grep -q ScummVM paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-paketi"
 bak "Yerli uygulamalar (Pardus araçları) var" "grep -q pardus-image-writer config/hooks/live/0150-pardus-yerli.hook.chroot"
