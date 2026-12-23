@@ -34,7 +34,9 @@ if command -v coredumpctl >/dev/null; then
   coredumpctl list --no-pager 2>/dev/null | tail -15
   b "son cokmeler: nerede coktu"
   # Yalnız çöken iş parçacığının (ilk yığın) ilk satırları; komut satırı gibi kişisel bilgi alınmaz
-  coredumpctl info -n 5 --no-pager 2>/dev/null | EV="$EV" awk '
+  # (coredumpctl info süreç numarası verilmezse yalnız son çökmeyi gösterir: son beşi tek tek sorulur, en yenisi üstte)
+  coredumpctl list --no-pager --no-legend 2>/dev/null | tail -5 | awk '{print $5}' | tac \
+    | while read -r pid; do coredumpctl info -1 --no-pager "$pid" 2>/dev/null </dev/null; done | EV="$EV" awk '
     function bitir() {
       if (prog == "") return
       print prog; print "  " zaman; print "  " sinyal

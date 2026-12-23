@@ -16,7 +16,7 @@ ulimit -c unlimited
 ./surucude-coken gizli-parametre || true
 ./kendisi-coken || true
 for _ in $(seq 30); do [ "$(sudo coredumpctl list --no-pager 2>/dev/null | grep -c coken)" -ge 2 ] && break; sleep 1; done
-sudo bash "$K/usr/lib/mranduvos/sorun-raporu" > rapor.txt
+sudo bash "$K/usr/lib/mranduvos/sorun-raporu" | tee rapor.txt >/dev/null
 sed -n '/===== cokme kayitlari/,/===== \/var/p' rapor.txt
 hata=0
 bak(){ if eval "$2"; then echo "  ✔ $1"; else echo "  ✘ $1"; hata=1; fi; }
