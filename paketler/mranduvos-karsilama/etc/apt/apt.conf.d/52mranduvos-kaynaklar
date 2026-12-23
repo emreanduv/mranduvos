@@ -11,6 +11,7 @@ Unattended-Upgrade::Origins-Pattern {
         "site=downloads.claude.ai";
         "site=packages.linuxmint.com";
         "site=depo.pardus.org.tr";
+        "site=hub.unity3d.com";
 };
 Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";

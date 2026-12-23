@@ -80,3 +80,11 @@ Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmad
 
 ## Atatürk'ün sözü (21 Aralık 2026)
 "Bu sistem hakkında" sayfasındaki "Hürriyet ve bağımsızlık benim karakterimdir." sözü, T.C. Millî Eğitim Bakanlığı'nın "Atatürk'e Göre Atatürk" sayfasındaki haliyle: https://meb.gov.tr/ataturk/Ataturkdiyorki (eski dildeki hali "Hürriyet ve istiklâl benim karakterimdir"). Kısaltılmış "Bağımsızlık benim karakterimdir" hali kullanılmaz. İngilizcesi çeviridir.
+
+
+## Oyun motorları ve geliştirici araçları (23 Aralık 2026)
+- Unity Hub: Unity Technologies'in resmî Linux deposu https://hub.unity3d.com/linux/repos/deb (anahtar https://hub.unity3d.com/linux/keys/public, parmak izi A08C A7CD 4D00 6A41 28EC 2850 BE3E 6EA5 34E8 243F). Unity'nin kendi lisansı; Unity Editor Unity hesabıyla Hub'dan kurulur.
+- Unreal Engine: Epic Games, https://www.unrealengine.com/linux (Unreal Engine EULA; dağıtılmaz, kullanıcı kendi hesabıyla indirir).
+- .NET SDK: Microsoft, https://dot.net/v1/dotnet-install.sh (MIT).
+- Flathub: org.godotengine.GodotSharp (MIT), io.dbeaver.DBeaverCommunity (Apache-2.0), com.visualstudio.code (Microsoft lisansı).
+- Debian: clang, cmake, ninja-build, gdb, docker.io.

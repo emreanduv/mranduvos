@@ -24,7 +24,7 @@ jobs:
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
-        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
       - name: Uzaktan erişim paket seçimi (RustDesk son sürüm, kurulum yok)
         env:
           GH_TOKEN: ${{ github.token }}

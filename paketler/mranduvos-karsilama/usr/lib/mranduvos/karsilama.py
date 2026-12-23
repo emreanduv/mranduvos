@@ -50,7 +50,12 @@ METIN = {
         "bizim_alt": "MrAnduvOS'a özel hediye: hepsi tam sürüm, internetsiz ve her gün güncel.",
         "hepsini_kur": "Hepsini kur",
         "oyna_tikla": "kurulu · oynamak için tıkla",
-        "studyo_kur_alt": "Oyun ve uygulama geliştirmek için: Blender, Godot, Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, GitHub Desktop, Node.js ve Python araçları birlikte kurulur (10 GB'ı aşar; internet hızına göre 20-60 dk).",
+        "studyo_kur_alt": "Oyun ve uygulama geliştirmek için: Blender, Godot (C# dahil), Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, VS Code, GitHub Desktop, DBeaver, .NET, C/C++ araçları, Docker, Node.js ve Python araçları birlikte kurulur (10 GB'ı aşar; internet hızına göre 20-60 dk).",
+        "gelistirici": "Oyun motorları",
+        "unreal": "Unreal Engine",
+        "unreal_alt": "Epic'in oyun motoru. Tıkla: Epic hesabınla giriş yapıp Linux zip'ini indirirsin, sonra yeniden tıklayınca MrAnduvOS açar, kurar ve menüye koyar; kuruluysa motoru başlatır (60 GB+ boş yer).",
+        "unity": "Unity",
+        "unity_alt": "Unity Hub: Unity hesabınla giriş yapıp istediğin Unity sürümünü tek tıkla kurarsın. Kurulu değilse Stüdyo paketiyle gelir.",
         "ac_tikla": "kurulu · açmak için tıkla",
         "sekme_claude": "Claude",
         "sekme_oyun": "Oyunlar",
@@ -177,7 +182,12 @@ METIN = {
         "bizim_alt": "A gift for MrAnduvOS: every one in full, offline and updated daily.",
         "hepsini_kur": "Install all",
         "oyna_tikla": "installed · click to play",
-        "studyo_kur_alt": "For making games and apps: installs Blender, Godot, Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, GitHub Desktop, Node.js and Python tools together (over 10 GB; 20-60 min depending on your connection).",
+        "studyo_kur_alt": "For making games and apps: installs Blender, Godot (with C#), Unity Hub, Krita, Inkscape, GIMP, Audacity, Kdenlive, Android Studio, VS Code, GitHub Desktop, DBeaver, .NET, C/C++ tools, Docker, Node.js and Python tools together (over 10 GB; 20-60 min depending on your connection).",
+        "gelistirici": "Game engines",
+        "unreal": "Unreal Engine",
+        "unreal_alt": "Epic's game engine. Click: sign in with your Epic account and download the Linux zip, click again and MrAnduvOS unpacks it, installs it and adds it to the menu; once installed it starts the engine (60 GB+ free space).",
+        "unity": "Unity",
+        "unity_alt": "Unity Hub: sign in with your Unity account and install any Unity version in one click. If missing, it comes with the studio pack.",
         "ac_tikla": "installed · click to open",
         "sekme_claude": "Claude",
         "sekme_oyun": "Games",
@@ -916,6 +926,14 @@ class Karsilama(Gtk.Window):
 
     STUDYO = ("org.blender.Blender", "org.godotengine.Godot", "org.kde.krita", "com.google.AndroidStudio")
 
+    def _unity_tikla(self):
+        if shutil.which("unityhub"):
+            subprocess.Popen(["unityhub"], start_new_session=True)
+        elif flatpak_var_mi("com.unity.UnityHub"):
+            subprocess.Popen(["flatpak", "run", "com.unity.UnityHub"], start_new_session=True)
+        else:
+            self.calistir(["pkexec", f"{ARACLAR}/studyo-paketi"], lambda ok: self._sekmeyi_yenile("uygulamalar"))
+
     def sayfa_uygulamalar(self):
         kutu = self._sayfa(self.m("uyg_baslik"), self.m("uyg_alt"))
         if not all(flatpak_var_mi(k) for k in self.STUDYO):
@@ -927,6 +945,14 @@ class Karsilama(Gtk.Window):
             not_ = Gtk.Label(label=self.m("studyo_kur_alt"), xalign=0, wrap=True)
             not_.get_style_context().add_class("kart-alt")
             kutu.pack_start(not_, False, False, 0)
+        b = Gtk.Label(label=self.m("gelistirici"), xalign=0, margin_top=10)
+        b.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(b, False, False, 0)
+        kutu.pack_start(self._izgara([
+            self._kart("applications-development", self.m("unreal"), self.m("unreal_alt"),
+                       lambda: self.calistir([f"{ARACLAR}/unreal-kur"])),
+            self._kart("applications-development", self.m("unity"), self.m("unity_alt"), self._unity_tikla),
+        ]), False, False, 0)
         self._bizim_bolum(kutu, "uygulama", "uygulamalar", False)
         for kat in self._katalog():
             if kat["anahtar"] == "mranduv":
