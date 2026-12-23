@@ -1,0 +1,88 @@
+#!/bin/sh
+# Birden çok ekran kartı varsa en güçlüsünü birincil yapar ("doğal seçilim"; Emre, 23 Aralık 2026).
+# Dell Precision T7810: RX 580 (8 GB, amdgpu) + Quadro K620 (2 GB, nouveau) → oyunlar, Unreal, Unity, Blender RX 580'de.
+# Puan = kartın belleği (MB). Bellek okunamazsa üreticiye göre tahmin; nouveau ile çalışan NVIDIA kartı saatini
+# yükseltemediği için gücünün ancak bir kısmını verir, puanı dörde bölünür. Kapalı NVIDIA sürücüsü kuruluysa
+# gerçek bellek nvidia-smi'den okunur.
+# Seçim herkesin oturumuna /etc/environment ile geçer (bir sonraki girişte):
+#   MESA_VK_DEVICE_SELECT  Vulkan (Steam/Proton, Unreal, Godot, DXVK) seçilen kartla başlar
+#   DRI_PRIME              OpenGL de oraya gider (yalnız seçilen kart açılış kartı değilse)
+# Elle seçmek isteyen /etc/mranduvos/ekran-karti-elle dosyasını koyar; araç o zaman hiçbir şeye dokunmaz.
+AYAR=/etc/environment
+BILGI=/etc/mranduvos/ekran-karti
+BAS="# mranduvos-ekran-karti başı"
+SON="# mranduvos-ekran-karti sonu"
+[ -e /etc/mranduvos/ekran-karti-elle ] && exit 0
+
+blok_sil() {
+  [ -f "$AYAR" ] || return 0
+  if grep -qF "$BAS" "$AYAR"; then
+    sed -i "/^$BAS\$/,/^$SON\$/d" "$AYAR"
+  fi
+}
+
+en="" enpuan=-1 sayi=0 enbilgi=""
+for k in /sys/class/drm/card[0-9]*; do
+  case "$k" in *-*) continue ;; esac
+  d="$k/device"
+  [ -r "$d/vendor" ] && [ -r "$d/class" ] || continue
+  case "$(cat "$d/class")" in 0x03*) ;; *) continue ;; esac
+  sur="$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)"
+  [ -n "$sur" ] || continue
+  uretici="$(cat "$d/vendor")"
+  slot="$(basename "$(readlink -f "$d")")"
+  mb=0
+  if [ -r "$d/mem_info_vram_total" ]; then
+    mb=$(( $(cat "$d/mem_info_vram_total") / 1048576 ))
+  elif [ "$sur" = nvidia ] && command -v nvidia-smi >/dev/null 2>&1; then
+    mb="$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits -i "$slot" 2>/dev/null | tr -dc 0-9)"
+    mb="${mb:-0}"
+  fi
+  if [ "$mb" -le 0 ] 2>/dev/null; then
+    case "$uretici:$sur" in
+      0x10de:*) mb=1024 ;;
+      0x8086:xe) mb=4096 ;;
+      0x8086:*) mb=256 ;;
+      0x1002:*) mb=512 ;;
+      *) mb=128 ;;
+    esac
+  fi
+  puan="$mb"
+  [ "$sur" = nouveau ] && puan=$((mb / 4))
+  sayi=$((sayi + 1))
+  if [ "$puan" -gt "$enpuan" ]; then
+    enpuan="$puan" en="$d" enbilgi="$slot $sur ${mb} MB"
+  fi
+done
+
+if [ "$sayi" -lt 2 ] || [ -z "$en" ]; then
+  blok_sil
+  rm -f "$BILGI"
+  exit 0
+fi
+
+vid="$(sed 's/^0x//' "$en/vendor")"
+did="$(sed 's/^0x//' "$en/device")"
+slot="$(basename "$(readlink -f "$en")")"
+yeni="MESA_VK_DEVICE_SELECT=$vid:$did"
+if [ "$(cat "$en/boot_vga" 2>/dev/null)" != 1 ]; then
+  yeni="$yeni
+DRI_PRIME=pci-$(echo "$slot" | tr ':.' '__')"
+  if [ "$(basename "$(readlink "$en/driver")")" = nvidia ]; then
+    yeni="$yeni
+__NV_PRIME_RENDER_OFFLOAD=1
+__GLX_VENDOR_LIBRARY_NAME=nvidia"
+  fi
+fi
+
+# Aynıysa dosyaya dokunma (her udev olayında yeniden yazılmasın)
+eski="$( [ -f "$AYAR" ] && sed -n "/^$BAS\$/,/^$SON\$/p" "$AYAR" | sed '1d;$d')"
+if [ "$eski" != "$yeni" ]; then
+  blok_sil
+  [ -f "$AYAR" ] || : > "$AYAR"
+  printf '%s\n%s\n%s\n' "$BAS" "$yeni" "$SON" >> "$AYAR"
+  logger -t mranduvos "Birincil ekran kartı: $enbilgi ($sayi kart arasından); bir sonraki girişte geçerli" 2>/dev/null || true
+fi
+mkdir -p /etc/mranduvos
+echo "$enbilgi ($sayi kart arasından en güçlüsü)" > "$BILGI"
+exit 0
