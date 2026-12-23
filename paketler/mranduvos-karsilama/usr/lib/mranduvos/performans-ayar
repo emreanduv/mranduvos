@@ -1,0 +1,47 @@
+#!/bin/sh
+# Performans ilkesi (Emre, 23 Aralık 2026: "işletim sistemimizin eğilimi hep en iyi, en yüksek, en verimli
+# performans olmalı; Dell'den, ekran kartından, x y z'den bağımsız"). Her makinede:
+#   Fişe takılıyken ya da pil yokken (masaüstü): işlemci "performance" (en yüksek saat, en hızlı tepki).
+#   Pildeyken: "balance_performance" eğilimi: hızlı tepki kalır, pil boşuna erimez (verimli performans).
+# power-profiles-daemon varsa onun üzerinden, yoksa doğrudan çekirdeğe yazar.
+# Elle seçmek isteyen /etc/mranduvos/performans-elle dosyasını koyar; araç o zaman dokunmaz.
+[ -e /etc/mranduvos/performans-elle ] && exit 0
+# ISO derlenirken (chroot) derleme makinesinin işlemcisine dokunulmaz
+if command -v systemd-detect-virt >/dev/null 2>&1 && systemd-detect-virt -q --chroot; then exit 0; fi
+
+prizde=1
+for p in /sys/class/power_supply/*; do
+  [ -r "$p/type" ] || continue
+  if [ "$(cat "$p/type")" = Battery ] && [ "$(cat "$p/scope" 2>/dev/null)" != Device ]; then
+    prizde=0
+    for a in /sys/class/power_supply/*; do
+      case "$(cat "$a/type" 2>/dev/null)" in Mains|USB|USB_C|USB_PD) [ "$(cat "$a/online" 2>/dev/null)" = 1 ] && prizde=1 ;; esac
+    done
+    break
+  fi
+done
+
+if command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl list >/dev/null 2>&1; then
+  if [ "$prizde" = 1 ]; then powerprofilesctl set performance 2>/dev/null || powerprofilesctl set balanced
+  else powerprofilesctl set balanced; fi
+  exit 0
+fi
+
+for pol in /sys/devices/system/cpu/cpufreq/policy*; do
+  [ -d "$pol" ] || continue
+  mevcut="$(cat "$pol/scaling_available_governors" 2>/dev/null)"
+  if [ "$prizde" = 1 ]; then
+    case " $mevcut " in *" performance "*) echo performance > "$pol/scaling_governor" 2>/dev/null ;; esac
+    [ -w "$pol/energy_performance_preference" ] && echo performance > "$pol/energy_performance_preference" 2>/dev/null
+  else
+    # intel_pstate/amd_pstate: powersave + balance_performance; diğer sürücüler: schedutil
+    if [ -w "$pol/energy_performance_preference" ]; then
+      echo powersave > "$pol/scaling_governor" 2>/dev/null
+      echo balance_performance > "$pol/energy_performance_preference" 2>/dev/null
+    else
+      case " $mevcut " in *" schedutil "*) echo schedutil > "$pol/scaling_governor" 2>/dev/null ;; esac
+    fi
+  fi
+done
+logger -t mranduvos "Performans: $( [ "$prizde" = 1 ] && echo 'en yüksek (prizde)' || echo 'dengeli-hızlı (pilde)')" 2>/dev/null || true
+exit 0

@@ -16,4 +16,15 @@ if [ "$1" = configure ]; then
   systemctl enable mranduvos-oyun-sunucu.service >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-oyun-sunucu.service /etc/systemd/system/multi-user.target.wants/mranduvos-oyun-sunucu.service
   systemctl restart mranduvos-oyun-sunucu.service >/dev/null 2>&1 || true
+  # Performans ilkesi: işlemci en yüksek performansa, bellek ayarları ve zram hemen geçerli
+  systemctl enable mranduvos-performans.service >/dev/null 2>&1 || \
+    ln -sf /lib/systemd/system/mranduvos-performans.service /etc/systemd/system/multi-user.target.wants/mranduvos-performans.service
+  /usr/lib/mranduvos/performans-ayar || true
+  sysctl -q -p /etc/sysctl.d/90-mranduvos-performans.conf >/dev/null 2>&1 || true
+  # zram: belleğin yarısı, zstd (zram-tools'un kendi ayar dosyası; kişi değiştirdiyse dokunulmaz)
+  Z=/etc/default/zramswap
+  if [ -f "$Z" ] && ! grep -q '^# mranduvos' "$Z" && ! grep -Eq '^(ALGO|PERCENT|SIZE)=' "$Z"; then
+    printf '# mranduvos: belleğin yarısı kadar zstd sıkıştırmalı takas\nALGO=zstd\nPERCENT=50\nPRIORITY=100\n' >> "$Z"
+  fi
+  systemctl restart zramswap.service >/dev/null 2>&1 || true
 fi
