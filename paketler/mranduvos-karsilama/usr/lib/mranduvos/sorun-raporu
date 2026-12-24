@@ -22,13 +22,40 @@ for k in /sys/class/drm/card[0-9]*; do case "$k" in *-*) continue;; esac
 done
 b ekranlar; for x in /tmp/.X11-unix/X*; do n=":${x##*X}"; sudo -u "$KUL" DISPLAY="$n" xrandr --listproviders 2>/dev/null; sudo -u "$KUL" DISPLAY="$n" xrandr --listmonitors 2>/dev/null; done
 b "bellek ve disk"; free -h; df -h / /home 2>/dev/null
-b paketler; dpkg -l | awk '/^ii/ && $2 ~ /^(mranduvos|nvidia-driver|firmware-amd|firmware-nvidia|libgl1-mesa-dri:amd64|xserver-xorg-core|linux-image-amd64)/ {print $2, $3}'
+b paketler; dpkg -l | awk '/^ii/ && $2 ~ /^(mranduvos|nvidia-driver|firmware-amd|firmware-nvidia|libgl1-mesa-dri:amd64|mesa-vulkan-drivers:amd64|libdrm-amdgpu1:amd64|systemd-coredump|xserver-xorg-core|linux-image-amd64)/ {print $2, $3}'
 b "ekran karti ve cekirdek hatalari (bu acilis)"
 journalctl -k -b --no-pager 2>/dev/null | grep -i -E "amdgpu|radeon|nouveau|nvidia|i915|drm|dmar|gpu|ring .*timeout|reset|fault|oops|BUG|segfault|thermal|throttl" \
   | grep -v -E "add ip block|register mmio|ring .* uses VM inv" | tail -150
 b "onceki acilis (son hatalar)"; journalctl -k -b -1 --no-pager 2>/dev/null | grep -i -E "ring .*timeout|GPU reset|fault|oops|BUG|panic" | tail -40
 b "oturum yoneticisi"; journalctl -b --no-pager -u lightdm 2>/dev/null | tail -40
-b "cokme kayitlari"; coredumpctl list --no-pager 2>/dev/null | tail -15
+# Uygulamaların Flathub'dan gelen çizim sürücüsü sistemdekinden ayrı sürümde olabilir
+command -v flatpak >/dev/null && flatpak list --system --runtime --columns=application,version,branch 2>/dev/null | grep -E '\.GL(32)?\.'
+b "cokme kayitlari"
+if command -v coredumpctl >/dev/null; then
+  coredumpctl list --no-pager 2>/dev/null | tail -15
+  b "son cokmeler: nerede coktu"
+  # Yalnız çöken iş parçacığının (ilk yığın) ilk satırları; komut satırı gibi kişisel bilgi alınmaz
+  # (coredumpctl info süreç numarası verilmezse yalnız son çökmeyi gösterir: son beşi tek tek sorulur, en yenisi üstte)
+  coredumpctl list --no-pager --no-legend 2>/dev/null | tail -5 | awk '{print $5}' | tac \
+    | while read -r pid; do coredumpctl info -1 --no-pager "$pid" 2>/dev/null </dev/null; done | EV="$EV" awk '
+    function bitir() {
+      if (prog == "") return
+      print prog; print "  " zaman; print "  " sinyal
+      if (surucu != "") print "  >>> EKRAN KARTI SURUCUSUNDE COKTU: " surucu
+      if (yigin != "") printf "%s", yigin; else print "  (yigin bilgisi yok)"
+    }
+    /^ *PID: /        { bitir(); prog="?"; zaman=sinyal=surucu=yigin=""; n=blok=0; next }
+    /^ *Signal: /     { sub(/^ */, ""); sinyal=$0; next }
+    /^ *Timestamp: /  { sub(/^ */, ""); zaman=$0; next }
+    /^ *Executable: / { sub(/^ *Executable: /, ""); prog=$0
+                        if (index(prog, ENVIRON["EV"] "/") == 1) prog="~" substr(prog, length(ENVIRON["EV"]) + 1); next }
+    /Stack trace of thread/ { blok++; next }
+    blok == 1 && /^ *#[0-9]+ / && n < 12 {
+      n++; sub(/^ */, "    "); yigin=yigin $0 "\n"
+      if (surucu == "" && match($0, /(libvulkan_[a-z_]+|libgallium[^ ]*|[a-z0-9_]+_dri|libGLX_[a-z]+|libnvidia[^ ]*|libEGL_[a-z]+)\.so/)) surucu=substr($0, RSTART, RLENGTH)
+    }
+    END { bitir() }'
+else echo "systemd-coredump kurulu değil: çökmeler kaydedilmiyor"; fi
 for f in /var/log/Xorg.0.log.old /var/log/Xorg.0.log; do b "$f"; grep -E "\(EE\)|Backtrace|Fatal|Segmentation" "$f" 2>/dev/null | tail -40; done
 b "son guncelleme"; tail -20 /var/log/unattended-upgrades/unattended-upgrades.log 2>/dev/null
 b "kisinin son islemi"; tail -40 "$EV/.local/state/mranduvos/son-islem.log" 2>/dev/null

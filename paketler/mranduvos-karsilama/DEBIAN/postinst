@@ -21,6 +21,10 @@ if [ "$1" = configure ]; then
     ln -sf /lib/systemd/system/mranduvos-performans.service /etc/systemd/system/multi-user.target.wants/mranduvos-performans.service
   /usr/lib/mranduvos/performans-ayar || true
   sysctl -q -p /etc/sysctl.d/90-mranduvos-performans.conf >/dev/null 2>&1 || true
+  # Çökme kaydı: systemd-coredump çekirdekte yeniden başlatmadan devreye girsin (yalnız çalışan sistemde)
+  if [ -d /run/systemd/system ] && [ -f /usr/lib/sysctl.d/50-coredump.conf ]; then
+    sysctl -q -p /usr/lib/sysctl.d/50-coredump.conf >/dev/null 2>&1 || true
+  fi
   # zram: belleğin yarısı, zstd (zram-tools'un kendi ayar dosyası; kişi değiştirdiyse dokunulmaz)
   Z=/etc/default/zramswap
   if [ -f "$Z" ] && ! grep -q '^# mranduvos' "$Z" && ! grep -Eq '^(ALGO|PERCENT|SIZE)=' "$Z"; then

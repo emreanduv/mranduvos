@@ -20,7 +20,7 @@ jobs:
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender belge/kur.sh \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender belge/kur.sh belge/cokme-deneme.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
@@ -50,6 +50,15 @@ jobs:
               w.kisisel_ekrani()
               Gtk.main_quit()
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"
+
+  cokme-kaydi:
+    # Gerçekten çöken iki program: Sorun raporu nerede çöktüğünü yazıyor mu, bellek dökümü diskte kalmıyor mu?
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Çökme kaydı denemesi
+        run: bash belge/cokme-deneme.sh
 
   oyun-paketi:
     # Oyun paketi temiz Debian 13'te, MrAnduvOS'un depo ayarlarıyla kurulabiliyor mu?
