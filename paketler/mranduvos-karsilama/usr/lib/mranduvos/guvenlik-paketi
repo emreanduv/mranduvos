@@ -1,0 +1,84 @@
+#!/bin/sh
+# Güvenlik paketi (Emre, 25 Aralık 2026: "ihtiyaç halinde ihtiyacı olanlara opsiyonel olarak sunmuş olalım"):
+# siber güvenlik çalışanları, öğrenciler ve kendi ağını/sistemini denetlemek isteyenler için, isteğe bağlı, tek tıkla.
+#  1) Debian'ın kendi deposundaki araçlar: sistemle uyumlu, kendiliğinden güncellenir.
+#  2) Kali Linux kutusu: Kali'nin resmi kalıbı Distrobox ile ayrı bir kapta; sistemin paketlerine dokunmaz.
+#     Kali'nin deposu sisteme EKLENMEZ (Kali sürekli değişen dal, Debian 13 kararlı; karışınca sistem bozulur).
+# Bu araçlar yalnız kendi sistemlerinde ya da yazılı izin alınmış işlerde kullanılır.
+set -eu
+hata=0
+ISARET=/var/lib/mranduvos/istenen/guvenlik
+mkdir -p /var/lib/mranduvos/istenen
+# Yarım kalırsa günlük güncelleme tamamlar; işaret paketi isteyenin kimliğini taşır
+uid="${PKEXEC_UID:-}"
+[ -z "$uid" ] && [ -s "$ISARET" ] && uid=$(cat "$ISARET")
+printf '%s\n' "$uid" > "$ISARET"
+export DEBIAN_FRONTEND=noninteractive
+# Wireshark: yönetici olmadan da paket yakalanabilsin (wireshark grubu)
+echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections
+
+echo "==> Debian güvenlik araçları"
+apt-get update -qq || true
+for p in nmap wireshark tshark tcpdump bind9-dnsutils whois netcat-openbsd \
+         sqlmap nikto whatweb wfuzz ffuf gobuster dirb dnsrecon sublist3r recon-ng \
+         hydra john hashcat aircrack-ng masscan sslscan testssl.sh \
+         lynis rkhunter chkrootkit distrobox podman; do
+  dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" && continue
+  echo "--> $p"
+  apt-get install -y -q "$p" || { echo "atlandı: $p" >&2; hata=1; }
+done
+
+# Kutuyu ve menü kısayolunu, paketi kuran kişi için hazırla
+kul=""
+[ -n "$uid" ] && kul=$(getent passwd "$uid" | cut -d: -f1)
+if [ -z "$kul" ] || [ "$uid" = 0 ]; then
+  echo "Kali kutusu için kullanıcı bulunamadı; Debian araçları kuruldu." >&2
+  [ "$hata" = 0 ] || exit 1
+  rm -f "$ISARET"
+  exit 0
+fi
+ev=$(getent passwd "$uid" | cut -d: -f6)
+usermod -aG wireshark "$kul" 2>/dev/null || true
+
+# Kapsayıcı (podman) için kullanıcıya alt kimlik aralığı
+if ! grep -q "^$kul:" /etc/subuid 2>/dev/null; then
+  bas=$(awk -F: 'BEGIN{m=100000} {e=$2+$3; if(e>m)m=e} END{print m}' /etc/subuid 2>/dev/null || echo 100000)
+  usermod --add-subuids "$bas-$((bas+65535))" --add-subgids "$bas-$((bas+65535))" "$kul" || hata=1
+fi
+
+kullanici() {
+  runuser -u "$kul" -- env HOME="$ev" USER="$kul" XDG_RUNTIME_DIR="/run/user/$uid" \
+    DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" PATH=/usr/local/bin:/usr/bin:/bin "$@"
+}
+
+echo "==> Kali kutusu (Kali'nin resmi kalıbı; ilk kurulum birkaç GB indirir)"
+if ! kullanici distrobox list 2>/dev/null | grep -qw kali; then
+  kullanici distrobox create --yes --name kali --image docker.io/kalilinux/kali-rolling:latest || { echo "atlandı: Kali kutusu" >&2; hata=1; }
+fi
+if kullanici distrobox list 2>/dev/null | grep -qw kali; then
+  echo "--> Kali'nin en çok kullanılan araçları (kali-tools-top10)"
+  kullanici distrobox enter kali -- sudo env DEBIAN_FRONTEND=noninteractive sh -c \
+    'apt-get update -qq && apt-get install -y -q kali-tools-top10' || { echo "atlandı: kali-tools-top10" >&2; hata=1; }
+fi
+
+# Menüde "Kali uçbirimi": kutunun içinde açılan uçbirim
+mkdir -p "$ev/.local/share/applications"
+cat > "$ev/.local/share/applications/mranduvos-kali.desktop" <<'D'
+[Desktop Entry]
+Type=Application
+Name=Kali uçbirimi
+Name[en]=Kali terminal
+Comment=Kali Linux araçları ayrı bir kutuda; sisteme dokunmaz
+Comment[en]=Kali Linux tools in a separate box; does not touch the system
+Exec=x-terminal-emulator -e distrobox enter kali
+Icon=utilities-terminal
+Terminal=false
+Categories=System;Security;
+D
+chown "$kul:" "$ev/.local/share/applications" "$ev/.local/share/applications/mranduvos-kali.desktop"
+
+[ "$hata" = 0 ] || exit 1
+rm -f "$ISARET"
+echo "Güvenlik paketi kuruldu. Debian araçları menüde ve uçbirimde; Kali araçları için menüden 'Kali uçbirimi'ni aç."
+echo "Wireshark'ı yönetici olmadan kullanmak için bir kez oturumu kapatıp aç."
+echo "Bu araçları yalnız kendi sistemlerinde ya da izin aldığın işlerde kullan."

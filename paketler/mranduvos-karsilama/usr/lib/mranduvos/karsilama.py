@@ -56,6 +56,9 @@ METIN = {
         "unreal_alt": "Epic'in oyun motoru. Tıkla: Epic hesabınla giriş yapıp Linux zip'ini indirirsin, sonra yeniden tıklayınca MrAnduvOS açar, kurar ve menüye koyar; kuruluysa motoru başlatır (60 GB+ boş yer).",
         "unity": "Unity",
         "unity_alt": "Unity Hub: Unity hesabınla giriş yapıp istediğin Unity sürümünü tek tıkla kurarsın. Kurulu değilse Stüdyo paketiyle gelir.",
+        "guvenlik": "Güvenlik (isteğe bağlı)",
+        "guvenlik_kart": "Güvenlik paketi ve Kali araçları",
+        "guvenlik_alt": "Siber güvenlik çalışanları ve öğrenciler için. Tıkla: nmap, Wireshark, sqlmap, hydra, John, hashcat, aircrack-ng ve sistem denetim araçları Debian'dan; Kali Linux'un araçları da ayrı bir kutuda kurulur (sisteme dokunmaz, birkaç GB). Kuruluysa Kali uçbirimini açar. Yalnız kendi sistemlerinde ya da izinli işlerde kullan.",
         "ac_tikla": "kurulu · açmak için tıkla",
         "sekme_claude": "Claude",
         "sekme_oyun": "Oyunlar",
@@ -188,6 +191,9 @@ METIN = {
         "unreal_alt": "Epic's game engine. Click: sign in with your Epic account and download the Linux zip, click again and MrAnduvOS unpacks it, installs it and adds it to the menu; once installed it starts the engine (60 GB+ free space).",
         "unity": "Unity",
         "unity_alt": "Unity Hub: sign in with your Unity account and install any Unity version in one click. If missing, it comes with the studio pack.",
+        "guvenlik": "Security (optional)",
+        "guvenlik_kart": "Security pack and Kali tools",
+        "guvenlik_alt": "For security professionals and students. Click: nmap, Wireshark, sqlmap, hydra, John, hashcat, aircrack-ng and system audit tools from Debian; Kali Linux's tools are installed in a separate box (does not touch the system, a few GB). Once installed it opens the Kali terminal. Use only on your own systems or with permission.",
         "ac_tikla": "installed · click to open",
         "sekme_claude": "Claude",
         "sekme_oyun": "Games",
@@ -934,6 +940,13 @@ class Karsilama(Gtk.Window):
         else:
             self.calistir(["pkexec", f"{ARACLAR}/studyo-paketi"], lambda ok: self._sekmeyi_yenile("uygulamalar"))
 
+    def _guvenlik_tikla(self):
+        kisayol = os.path.expanduser("~/.local/share/applications/mranduvos-kali.desktop")
+        if os.path.exists(kisayol) and shutil.which("distrobox") and shutil.which("nmap"):
+            subprocess.Popen(["x-terminal-emulator", "-e", "distrobox", "enter", "kali"], start_new_session=True)
+        else:
+            self.calistir(["pkexec", f"{ARACLAR}/guvenlik-paketi"], lambda ok: self._sekmeyi_yenile("uygulamalar"))
+
     def sayfa_uygulamalar(self):
         kutu = self._sayfa(self.m("uyg_baslik"), self.m("uyg_alt"))
         if not all(flatpak_var_mi(k) for k in self.STUDYO):
@@ -952,6 +965,12 @@ class Karsilama(Gtk.Window):
             self._kart("applications-development", self.m("unreal"), self.m("unreal_alt"),
                        lambda: self.calistir([f"{ARACLAR}/unreal-kur"])),
             self._kart("applications-development", self.m("unity"), self.m("unity_alt"), self._unity_tikla),
+        ]), False, False, 0)
+        g = Gtk.Label(label=self.m("guvenlik"), xalign=0, margin_top=10)
+        g.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(g, False, False, 0)
+        kutu.pack_start(self._izgara([
+            self._kart("security-high", self.m("guvenlik_kart"), self.m("guvenlik_alt"), self._guvenlik_tikla),
         ]), False, False, 0)
         self._bizim_bolum(kutu, "uygulama", "uygulamalar", False)
         for kat in self._katalog():
