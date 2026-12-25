@@ -40,6 +40,8 @@ if command -v flatpak >/dev/null 2>&1; then
   flatpak update -y --noninteractive --system || true
   flatpak uninstall -y --noninteractive --unused --system || true
 fi
+# İstenip yarım kalan Güvenlik paketi (Debian araçları + Kali kutusu)
+[ -e /var/lib/mranduvos/istenen/guvenlik ] && { /usr/lib/mranduvos/guvenlik-paketi >/var/log/mranduvos-guvenlik-paketi.log 2>&1 || true; }
 # MrAnduvOS'a özel Mr. Anduv! oyunları: kurulu olanlar her gün main'deki son sürüme
 [ -d /opt/mranduvos/oyunlar ] && /usr/lib/mranduvos/oyun-kur --guncelle >/dev/null 2>&1 || true
 command -v fwupdmgr >/dev/null 2>&1 && fwupdmgr refresh --force >/dev/null 2>&1 || true

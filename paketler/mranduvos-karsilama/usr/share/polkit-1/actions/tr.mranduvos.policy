@@ -67,6 +67,14 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/yayin-paketi</annotate>
   </action>
+  <action id="tr.mranduvos.guvenlik-paketi">
+    <description>Install the security pack</description>
+    <description xml:lang="tr">Güvenlik paketini kur</description>
+    <message>Installing the security pack needs your password</message>
+    <message xml:lang="tr">Güvenlik paketini kurmak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/guvenlik-paketi</annotate>
+  </action>
   <action id="tr.mranduvos.studyo-paketi">
     <description>Install the studio pack</description>
     <description xml:lang="tr">Stüdyo paketini kur</description>

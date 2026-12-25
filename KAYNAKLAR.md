@@ -88,3 +88,8 @@ Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmad
 - .NET SDK: Microsoft, https://dot.net/v1/dotnet-install.sh (MIT).
 - Flathub: org.godotengine.GodotSharp (MIT), io.dbeaver.DBeaverCommunity (Apache-2.0), com.visualstudio.code (Microsoft lisansı).
 - Debian: clang, cmake, ninja-build, gdb, docker.io.
+
+## Güvenlik paketi (isteğe bağlı)
+- Debian 13 deposu (main, non-free: nikto): nmap, Wireshark, tcpdump, sqlmap, nikto, whatweb, wfuzz, ffuf, gobuster, dirb, dnsrecon, sublist3r, recon-ng, hydra, John the Ripper, hashcat, aircrack-ng, masscan, sslscan, testssl.sh, lynis, rkhunter, chkrootkit; her biri kendi açık kaynak lisansıyla.
+- Distrobox (GPL-3.0) ve Podman (Apache-2.0): Kali kutusu.
+- Kali Linux resmi kapsayıcı kalıbı `docker.io/kalilinux/kali-rolling` (OffSec; paketler kendi lisanslarıyla), içine `kali-tools-top10`. Kali deposu MrAnduvOS'un kendi kaynaklarına eklenmez.
