@@ -1,0 +1,12 @@
+[Unit]
+Description=Mr. Anduv! oyunlarını son sürüme getirir (yalnız değişen indirilir)
+Wants=network-online.target
+After=network-online.target
+ConditionPathIsDirectory=/opt/mranduvos/oyunlar
+
+[Service]
+Type=oneshot
+ExecCondition=/bin/sh -c '! grep -qw boot=live /proc/cmdline'
+ExecStart=-/usr/lib/mranduvos/oyun-kur --guncelle
+Nice=10
+IOSchedulingClass=idle

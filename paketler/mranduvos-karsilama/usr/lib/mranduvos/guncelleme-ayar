@@ -9,13 +9,13 @@ DOSYA=/etc/apt/apt.conf.d/22mranduvos-sor
 case "$1" in
   otomatik)
     rm -f "$ISARET" "$DOSYA"
-    systemctl enable --now mranduvos-guncelle.timer || true
+    systemctl enable --now mranduvos-guncelle.timer mranduvos-oyun-guncelle.timer || true
     echo "Güncellemeler kendiliğinden kurulacak." ;;
   sor)
     mkdir -p /etc/mranduvos
     : > "$ISARET"
     printf '// MrAnduvOS: kullanıcı güncellemeleri kendisi kurmayı seçti.\nAPT::Periodic::Unattended-Upgrade "0";\n' > "$DOSYA"
-    systemctl disable --now mranduvos-guncelle.timer || true
+    systemctl disable --now mranduvos-guncelle.timer mranduvos-oyun-guncelle.timer || true
     echo "Güncellemeler artık sorulacak; bildirime ya da karşılamadaki Güncellemeler'e dokun." ;;
   *) echo "Kullanım: guncelleme-ayar otomatik|sor" >&2; exit 2 ;;
 esac
