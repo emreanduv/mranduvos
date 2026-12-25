@@ -26,6 +26,7 @@ Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yaz�
 4. ✅ Gece ışığı: XFCE'de redshift (konum saat diliminden, internetsiz), Cinnamon'da kendi gece ışığı.
 5. ✅ Windows kısayolları (XFCE, oturum adımı 3): Win+E, Win+D, Win+L, Win+R, Win+I, Win+oklar, Shift+Win+S, Print, Ctrl+Alt+Del, Ctrl+Shift+Esc, Ctrl+Alt+T, Alt+Tab önizlemeli. Cinnamon'un kendi varsayılanları benzer.
 6. ✅ Yazıcı ve telefon: cups-browsed + ipp-usb + gutenprint + HP sürücüleri ISO'da; telefon (KDE Connect) karşılamadan tek tıkla.
+7. ⏳ ARM sürümü (Emre, 25 Aralık 2026: "mutlaka ekleyelim", ama sınayacak cihaz yokken emek harcanmaz): arm64 ISO; açacağı kapılar M1/M2 Mac (Asahi), Mac'te UTM sanal makinesi, Android'in yerleşik Linux terminali, Raspberry Pi ve bazı tabletler. Başlama şartı: sınanacak gerçek bir cihaz (M çipli Mac'te UTM ya da bir ARM kart). O zamana kadar yeni kodu ARM'ı bozmayacak biçimde yaz (mimariye bağlı satırlarda `dpkg --print-architecture` denetimi, yalnız amd64 olanı açıkça işaretle). iPhone/iPad'e kurulum Apple'ın kilidi yüzünden yok; onlar uzaktan erişimle (RustDesk) bağlanır.
 
 ## Yerli ve milli (Emre, 18 Aralık 2026: "her zaman her yerde tam destek")
 Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her köşesinde hissettirilir:
