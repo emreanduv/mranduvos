@@ -2,5 +2,7 @@
 # Google Chrome'un resmi deposu. Chrome ISO'ya gömülmez (dağıtım hakkı Google'da);
 # ilk açılışta internet varsa resmi depodan kendiliğinden kurulur.
 set -e
+# Chrome'un Linux sürümü yalnız amd64; ARM'da Firefox (ve Flathub'dan Chromium) kalır
+[ "$(dpkg --print-architecture)" = amd64 ] || exit 0
 echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.asc] https://dl.google.com/linux/chrome/deb/ stable main" \
   > /etc/apt/sources.list.d/google-chrome.list

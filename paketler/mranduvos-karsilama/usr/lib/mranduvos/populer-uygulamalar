@@ -8,13 +8,15 @@ mkdir -p "$IZ"
 curl -fsS --max-time 10 -o /dev/null https://dl.flathub.org/repo/flathub.flatpakrepo || exit 0
 export DEBIAN_FRONTEND=noninteractive
 # Daha önce kurulmuş sistemlerde depo kayıtları yoksa ekle (ISO'dan kurulanlarda zaten var)
-if [ ! -s /etc/apt/sources.list.d/google-chrome.list ]; then
+# Chrome'un Linux sürümü yalnız 64 bit Intel/AMD için
+MIMARI=$(dpkg --print-architecture)
+if [ "$MIMARI" = amd64 ] && [ ! -s /etc/apt/sources.list.d/google-chrome.list ]; then
   curl -fsSLo /usr/share/keyrings/google-chrome.asc https://dl.google.com/linux/linux_signing_key.pub &&
   gpg --show-keys --with-colons /usr/share/keyrings/google-chrome.asc | grep -q EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 &&
   echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.asc] https://dl.google.com/linux/chrome/deb/ stable main" \
     > /etc/apt/sources.list.d/google-chrome.list
 fi
-if [ ! -e "$IZ/google-chrome" ]; then
+if [ "$MIMARI" = amd64 ] && [ ! -e "$IZ/google-chrome" ]; then
   /usr/lib/mranduvos/canli-kaynak-temizle || true
   apt-get update -qq || true
   apt-get install -y google-chrome-stable && touch "$IZ/google-chrome"

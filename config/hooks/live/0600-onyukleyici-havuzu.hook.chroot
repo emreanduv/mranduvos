@@ -6,7 +6,17 @@
 # apt deposuna koyuyoruz; hedef sistem canlı sistemin kopyası olduğundan depo orada da var.
 set -e
 DEPO=/usr/share/mranduvos/onyukleyici
-ISTENEN="grub-pc grub-efi grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr os-prober cryptsetup cryptsetup-initramfs keyutils"
+MIMARI=$(dpkg --print-architecture)
+if [ "$MIMARI" = arm64 ]; then
+  # ARM'da BIOS yok: yalnız UEFI (grub-efi-arm64)
+  ISTENEN="grub-efi grub-efi-arm64 grub-efi-arm64-signed shim-signed efibootmgr os-prober cryptsetup cryptsetup-initramfs keyutils"
+  ZORUNLU="grub-efi-arm64 shim-signed"
+  HEDEFLER="grub-efi"
+else
+  ISTENEN="grub-pc grub-efi grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr os-prober cryptsetup cryptsetup-initramfs keyutils"
+  ZORUNLU="grub-pc grub-efi-amd64 shim-signed"
+  HEDEFLER="grub-pc grub-efi"
+fi
 mkdir -p "$DEPO"
 cd "$DEPO"
 apt-get update
@@ -23,7 +33,7 @@ echo "Önyükleyici havuzu:$GEREKEN"
 apt-get download $GEREKEN
 apt-ftparchive packages . > Packages
 gzip -kf Packages
-for p in grub-pc grub-efi-amd64 shim-signed; do
+for p in $ZORUNLU; do
   grep -qx "Package: $p" Packages || { echo "HATA: önyükleyici havuzunda $p yok"; exit 1; }
 done
 echo "deb [trusted=yes] file:$DEPO ./" > /etc/apt/sources.list.d/mranduvos-onyukleyici.list
@@ -35,7 +45,7 @@ APTYALNIZ="-o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts=$YALNIZ -o
 mkdir -p "$YALNIZ/lists/partial"
 # shellcheck disable=SC2086
 apt-get $APTYALNIZ update
-for hedef in grub-pc grub-efi; do
+for hedef in $HEDEFLER; do
   # shellcheck disable=SC2086
   apt-get $APTYALNIZ -s install "$hedef" > "$YALNIZ/prova.txt" || { cat "$YALNIZ/prova.txt"; echo "HATA: $hedef internetsiz kurulamıyor"; exit 1; }
   echo "Prova tamam: $hedef internetsiz kurulabiliyor"

@@ -17,8 +17,10 @@ firmware-atheros
 firmware-mediatek
 firmware-brcm80211
 firmware-sof-signed
+#if ARCHITECTURES amd64
 intel-microcode
 amd64-microcode
+#endif
 fwupd
 # Kurulum programı
 calamares
