@@ -164,3 +164,11 @@ Emre: "insanlara zahmet vermeyen, mümkünse full otomasyon, mümkünse sade bas
 - **Az ama öz:** menüde 6'dan fazla ana kapı yok; seyrek kullanılan her şey Menü'de. Yeni bir özellik eklemeden önce "bunu var olan bir akışın içine koyabilir miyim, ya da kendiliğinden yapabilir miyim" diye bakılır.
 - **Sağlam:** internet yoksa, izin verilmemişse, veri bulunamazsa uygulama çalışmaya devam eder (yedek yol sessizce devreye girer: konum izni yoksa il listesi, ürün adı bulunamazsa barkod numarası).
 - **Denetim:** her yeni ekran ve özellik için "kaç dokunuşta, kaç yazmayla biter" sayılır; yayından önce en sık iş en az dokunuşla yapılabiliyor mu bakılır. Kullanıcıdan bir şey isteyen her satır için "bunu biz bulabilir miyiz" sorusu cevaplanır.
+
+### Seçenekli her satırda Otomatik (Emre'nin kuralı, 25 Aralık 2026; bütün oyun, uygulama ve projeler, mevcut ve yeni)
+Emre: "her daim böyle seçenekli sekmeli kısımlarda tüm projelerimizde oyunlarımızda ve uygulamalarımızda mevcutta ve gelecekte." Kaynak: Kervan Yolu Serbest Sürüş'te Hava satırı yalnız Açık / Yağmurlu idi; Otomatik / Açık / Yağmurlu / Karlı / Sisli oldu. Gelişim Defteri G163. Sadelik kuralının (G157) seçim satırlarındaki karşılığıdır.
+- **Birden çok seçenek sunan her ayar, sekme ya da seçim satırında bir Otomatik seçeneği olur** (hava, mevsim, saat, grafik, tema, kamera, zorluk, bölge/rota, müzik istasyonu…). Yeni oyuncuda varsayılan Otomatik'tir; ilk ekrandaki dil sorusu hariç (o her zaman sorulur).
+- **Otomatik gerçekçi ve anlamlı karar verir:** cihazın takvimine, saatine, bölgenin iklimine, cihaz gücüne ya da oyunun durumuna bakar; zar atar gibi değil, gerçek hayattaki gibi (kışın Sivas'ta kar, yazın Ege'de açık hava). Ne seçtiğini oyuncuya kısa bir uyarıyla söyler ya da satırda gösterir ("Otomatik (Karlı)").
+- **Seçenekler eksiksiz olur:** oyunun gerçekten yapabildiği her durum satırda yer alır (yalnız iki seçenek kalıp öbürleri gizli kalmaz).
+- **Oyuncu istediği an elle seçer;** seçim cihazda kalır, "Verilerimi sil" Otomatik'e döndürür. Kariyer/bölüm gibi senaryolu modlarda senaryonun koyduğu durum değişmez.
+- **Denetim:** her seçenek kendi durumunu kurar, Otomatik gerçek dağılıma uyar (örnek: Kervan Yolu `araclar/testler/hava-secim-denetimi.py`); denetimler (webdriver) Otomatik'te sabit bir seçimle koşar, sonuçları zara bağlı olmaz.
