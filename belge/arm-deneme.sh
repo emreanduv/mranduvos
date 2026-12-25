@@ -48,5 +48,9 @@ done
 # Son ekran düz tek renk olmamalı (açılış takılmışsa siyah ya da boş kalır)
 oynak=$(convert "$son" -colorspace Gray -format '%[fx:standard_deviation*100]' info:)
 echo "==> son ekran: $son (oynaklık $oynak)"
-awk -v o="$oynak" 'BEGIN{exit !(o>3)}' || { echo "Son ekran boş görünüyor: açılış tamamlanmamış"; exit 1; }
+# KVM'siz (yalnız öykünme) masaüstünün tamamı çok yavaş çizilir: sistemin oturum açma
+# noktasına gelmesi (seri konsolda giriş satırı) ve ekranın boş olmaması aranır.
+grep -aq 'login:' "$CIKTI/seri.log" || { echo "Sistem oturum açma noktasına gelmedi"; tail -n 30 "$CIKTI/seri.log"; exit 1; }
+awk -v o="$oynak" 'BEGIN{exit !(o>1)}' || { echo "Son ekran boş görünüyor: grafik oturum açılmadı"; exit 1; }
+awk -v o="$oynak" 'BEGIN{exit !(o>3)}' && echo "Masaüstü tamamlandı." || echo "Masaüstü öykünmede henüz tam çizilmedi (KVM yok); grafik oturum açık."
 echo "arm64 açılış denemesi geçti."
