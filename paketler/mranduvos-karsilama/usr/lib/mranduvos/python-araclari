@@ -1,0 +1,36 @@
+#!/bin/sh
+# Oyun ve uygulama denetimi araçları: Stüdyo paketi çağırır; paketi kurmuş bilgisayarlarda günlük güncelleme
+# (hep-guncel) de çağırır ki sonradan eklenen araç kendiliğinden gelsin. Kurulu ve güncelse hemen çıkar.
+#  Debian      : numpy, Pillow, fontTools ve benzeri Python paketleri, jq, ripgrep, shellcheck, adb, vulkan-tools
+#  Playwright  : sistemin Python'una karışmadan /opt/mranduvos/python altında, Chromium'uyla
+set -e
+# Sürüm sabittir: her Playwright kendi Chromium'unu ister. Yükseltmek ya da listeye araç eklemek için DUZEN artırılır.
+PLAYWRIGHT=1.66.1
+DUZEN="$PLAYWRIGHT-1"
+ORTAM="${MRANDUVOS_PYTHON:-/opt/mranduvos/python}"
+export PLAYWRIGHT_BROWSERS_PATH="$ORTAM/tarayicilar"
+[ "$(cat "$ORTAM/duzen" 2>/dev/null)" = "$DUZEN" ] && { echo "Geliştirici denetim araçları güncel ($DUZEN)"; exit 0; }
+if [ "$(id -u)" = 0 ]; then
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get install -y python3-venv jq ripgrep shellcheck adb vulkan-tools \
+    python3-numpy python3-pil python3-fonttools python3-brotli python3-jwt python3-cryptography \
+    python3-google-auth python3-requests \
+    libnss3 libgbm1 libasound2t64 libatk-bridge2.0-0t64 libcups2t64 libxkbcommon0 libxcomposite1 libxdamage1 \
+    libxfixes3 libxrandr2 libpango-1.0-0 libcairo2
+fi
+# --system-site-packages: numpy, Pillow gibi Debian paketleri de görünsün, iki kez inmesin
+[ -x "$ORTAM/bin/python" ] || python3 -m venv --system-site-packages "$ORTAM"
+"$ORTAM/bin/python" -m pip install --quiet --disable-pip-version-check "playwright==$PLAYWRIGHT"
+"$ORTAM/bin/python" -m playwright install chromium
+# Kuruldu demek yetmez: tarayıcı gerçekten açılıyor mu?
+"$ORTAM/bin/python" - <<'PY'
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    t = p.chromium.launch(args=["--no-sandbox"])
+    s = t.new_page()
+    s.set_content("<title>tamam</title>")
+    assert s.title() == "tamam"
+    print("Tarayıcı denetimi hazır: Chromium", t.version)
+    t.close()
+PY
+echo "$DUZEN" > "$ORTAM/duzen"

@@ -2,15 +2,25 @@
 set -e
 if [ "$1" = configure ]; then
   /usr/lib/mranduvos/canli-kaynak-temizle || true
+  # Yeni birim dosyaları okunsun. Bekleyen zamanlayıcı yeni takvimini böyle alır; "elapsed" kalmış olan yeniden
+  # başlatılmadan uyanmaz, start da ona dokunmaz (Dell, 21-25 Aralık 2026)
+  [ -d /run/systemd/system ] && systemctl daemon-reload >/dev/null 2>&1 || true
   # Kullanıcı "güncellemeleri bana sor" dediyse (guncelleme-ayar sor) zamanlayıcı açılmaz
+  zamanla() {
+    if [ "$(systemctl show -p SubState --value "$1" 2>/dev/null)" = elapsed ]; then
+      systemctl restart "$1" >/dev/null 2>&1 || true
+    else
+      systemctl start "$1" >/dev/null 2>&1 || true
+    fi
+  }
   if [ ! -e /etc/mranduvos/guncelleme-sor ]; then
     systemctl enable mranduvos-guncelle.timer >/dev/null 2>&1 || \
       ln -sf /lib/systemd/system/mranduvos-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-guncelle.timer
-    systemctl start mranduvos-guncelle.timer >/dev/null 2>&1 || true
+    zamanla mranduvos-guncelle.timer
     # Mr. Anduv! oyunları saatte bir: yalnız değişen oyun indirilir (Emre, 25 Ara 2026)
     systemctl enable mranduvos-oyun-guncelle.timer >/dev/null 2>&1 || \
       ln -sf /lib/systemd/system/mranduvos-oyun-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-oyun-guncelle.timer
-    systemctl start mranduvos-oyun-guncelle.timer >/dev/null 2>&1 || true
+    zamanla mranduvos-oyun-guncelle.timer
   fi
   systemctl enable mranduvos-yedek.timer >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-yedek.timer /etc/systemd/system/timers.target.wants/mranduvos-yedek.timer
@@ -33,6 +43,9 @@ if [ "$1" = configure ]; then
   Z=/etc/default/zramswap
   if [ -f "$Z" ] && ! grep -q '^# mranduvos' "$Z" && ! grep -Eq '^(ALGO|PERCENT|SIZE)=' "$Z"; then
     printf '# mranduvos: belleğin yarısı kadar zstd sıkıştırmalı takas\nALGO=zstd\nPERCENT=50\nPRIORITY=100\n' >> "$Z"
+    systemctl restart zramswap.service >/dev/null 2>&1 || true
+  else
+    # Ayar değişmediyse dokunulmaz: dolu takası boşaltmak, bellek sıkışıkken açık programları düşürebilir
+    systemctl start zramswap.service >/dev/null 2>&1 || true
   fi
-  systemctl restart zramswap.service >/dev/null 2>&1 || true
 fi

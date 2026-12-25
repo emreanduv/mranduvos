@@ -22,6 +22,7 @@ bak "Sevgi hitabı ve kalp yok" "! grep -rIlE 'sevgilim|♥|❤' --exclude-dir=.
 bak "İki masaüstü sürümü de var (XFCE + Cinnamon)" "[ -f masaustu/xfce.list.chroot ] && [ -f masaustu/cinnamon.list.chroot ]"
 bak "Önyükleyici paketleri ISO havuzunda (internetsiz kurulum)" "grep -q grub-pc config/hooks/live/0600-onyukleyici-havuzu.hook.chroot && grep -q grub-efi-amd64 config/hooks/live/0600-onyukleyici-havuzu.hook.chroot"
 bak "Kendini güncelleme zamanlayıcısı var" "[ -f paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-guncelle.timer ]"
+bak "Güncelleme zamanlayıcıları takvimli (yeniden yüklemede ölmez)" "grep -q '^OnCalendar=' paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-guncelle.timer && grep -q '^OnCalendar=' paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-oyun-guncelle.timer"
 bak "Windows tuşu menüyü açıyor (XFCE)" "grep -q 'Super_L' paketler/mranduvos-tema/usr/lib/mranduvos/oturum-ilk-ayar"
 bak "Hızlı Bak (Boşluk) var" "[ -f paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py ]"
 bak "Çökme kaydı açık, bellek dökümü saklanmıyor" "grep -q systemd-coredump paketler/mranduvos-karsilama/DEBIAN/control && grep -qx 'Storage=none' paketler/mranduvos-karsilama/etc/systemd/coredump.conf.d/50-mranduvos.conf"

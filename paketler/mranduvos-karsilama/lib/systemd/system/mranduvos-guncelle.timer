@@ -3,7 +3,8 @@ Description=MrAnduvOS güncellemesi: açılıştan 5 dk sonra ve günde bir
 
 [Timer]
 OnBootSec=5min
-OnUnitActiveSec=1d
+# Takvimle: OnUnitActiveSec, servis bu açılışta hiç çalışmadıysa zamanlayıcıyı bir daha uyandırmaz (Dell, 21-25 Aralık)
+OnCalendar=daily
 RandomizedDelaySec=15min
 Persistent=true
 

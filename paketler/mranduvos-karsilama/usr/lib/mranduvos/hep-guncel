@@ -32,11 +32,19 @@ if command -v flatpak >/dev/null 2>&1; then
   mkdir -p "$I"
   ad_var() { flatpak info --system "$1" >/dev/null 2>&1; }
   dpkg-query -W -f='${Status}' wine 2>/dev/null | grep -q "install ok installed" && ! ad_var com.valvesoftware.Steam && touch "$I/oyun"
-  command -v git-lfs >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 && ! ad_var org.blender.Blender && touch "$I/studyo"
+  command -v git-lfs >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 && ! ad_var org.blender.Blender && ! command -v blender >/dev/null 2>&1 && touch "$I/studyo"
   for paket in oyun studyo yayin; do
     [ -e "$I/$paket" ] || continue
     /usr/lib/mranduvos/$paket-paketi >"/var/log/mranduvos-$paket-paketi.log" 2>&1 || true
   done
+  # Stüdyo paketine sonradan eklenen araçlar, paketi kurmuş olana gelir; bütün paket yeniden koşmaz. Kayıt
+  # tutulmadan önce kuranlar, paketin yan yana getirdiği seyrek uygulamalardan tanınır (25 Aralık 2026)
+  K=/var/lib/mranduvos/kurulan
+  if [ ! -e "$K/studyo" ] && [ ! -e "$I/studyo" ] && ad_var com.github.libresprite.LibreSprite &&
+     ad_var org.mapeditor.Tiled && ad_var org.blender.Blender && command -v git-lfs >/dev/null 2>&1; then
+    mkdir -p "$K" && touch "$K/studyo"
+  fi
+  [ -e "$K/studyo" ] && { /usr/lib/mranduvos/python-araclari >/var/log/mranduvos-python-araclari.log 2>&1 || true; }
   flatpak update -y --noninteractive --system || true
   flatpak uninstall -y --noninteractive --unused --system || true
 fi

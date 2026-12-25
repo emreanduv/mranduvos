@@ -4,6 +4,7 @@
 #  Oyun motoru : Godot (+ .NET/C# sürümü), Unity Hub (Unity'nin resmî imzalı deposu; Unity hesabı ve lisansı
 #                kullanıcınındır), Tiled (harita). Unreal Engine ayrı kartla: unreal-kur (Epic hesabı gerekir)
 #  Ses ve video: Audacity, Kdenlive
+#  Denetim     : Playwright + Chromium (mranduvos-python), numpy, Pillow, fontTools, jq, ripgrep, shellcheck, adb
 #  Kod         : Android Studio, GitHub Desktop, VS Code, DBeaver, Node.js, Python araçları, Git LFS, GitHub CLI,
 #                .NET SDK (LTS), C/C++ (clang, cmake, ninja, gdb), Docker,
 #                Claude Code, Gemini CLI, Codex CLI (uçbirimde yapay zekâ yardımcıları)
@@ -18,6 +19,8 @@ apt-get update
 apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3 \
   cmake ninja-build clang lld gdb pkg-config docker.io unzip
 atlanan=""
+echo "==> Denetim araçları (Playwright + Chromium, Python paketleri)"
+/usr/lib/mranduvos/python-araclari || { echo "atlandı: denetim araçları" >&2; atlanan="$atlanan denetim-araclari"; }
 # Docker'ı şifresiz kullanabilmesi için paketi kuran kullanıcı docker grubuna girer (yeniden oturum açınca geçerli)
 if [ -n "${PKEXEC_UID:-}" ]; then
   kul="$(id -nu "$PKEXEC_UID" 2>/dev/null || true)"
@@ -47,12 +50,19 @@ if ! [ -x /usr/share/dotnet/dotnet ]; then
 fi
 echo "==> Flathub uygulamaları (biraz sürebilir)"
 /usr/lib/mranduvos/flathub-hazirla
-unity_flatpak=""
-dpkg -s unityhub >/dev/null 2>&1 || unity_flatpak=com.unity.UnityHub
-for uyg in org.blender.Blender org.godotengine.Godot org.godotengine.GodotSharp org.kde.krita org.inkscape.Inkscape org.gimp.GIMP \
+# Android Studio ve Unity Hub yalnız amd64 için yayınlanır; ARM'da listeye girmez, eksik de sayılmaz.
+# Blender'ın Flathub paketi de yalnız amd64; ARM'da Debian'ınki kurulur
+yalniz_amd64=""
+if [ "$(dpkg --print-architecture)" = amd64 ]; then
+  yalniz_amd64="org.blender.Blender com.google.AndroidStudio"
+  dpkg -s unityhub >/dev/null 2>&1 || yalniz_amd64="$yalniz_amd64 com.unity.UnityHub"
+else
+  apt-get install -y blender || { echo "atlandı: blender" >&2; atlanan="$atlanan blender"; }
+fi
+for uyg in org.godotengine.Godot org.godotengine.GodotSharp org.kde.krita org.inkscape.Inkscape org.gimp.GIMP \
            com.github.libresprite.LibreSprite org.mapeditor.Tiled org.audacityteam.Audacity org.kde.kdenlive \
-           com.google.AndroidStudio io.github.shiftey.Desktop com.visualstudio.code io.dbeaver.DBeaverCommunity \
-           $unity_flatpak; do
+           io.github.shiftey.Desktop com.visualstudio.code io.dbeaver.DBeaverCommunity \
+           $yalniz_amd64; do
   echo "--> $uyg"
   flatpak install -y --noninteractive --system flathub "$uyg" || { echo "atlandı: $uyg" >&2; atlanan="$atlanan $uyg"; }
 done
@@ -66,4 +76,6 @@ if [ -n "$atlanan" ]; then
   exit 1
 fi
 rm -f /var/lib/mranduvos/istenen/studyo
+# Kayıt: günlük güncelleme sonradan eklenen araçları yalnız bu paketi kuranlara getirir
+mkdir -p /var/lib/mranduvos/kurulan && touch /var/lib/mranduvos/kurulan/studyo
 echo "Stüdyo paketi kuruldu."
