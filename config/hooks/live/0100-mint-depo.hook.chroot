@@ -2,6 +2,36 @@
 # LMDE araçları: Güncelleme Yöneticisi, Yazılım Yöneticisi, Mint-Y temaları.
 # Mint'in sanat ve marka paketleri alınmaz (CLAUDE.md, kural 4).
 set -e
+MINT_PAKETLER="mint-themes mint-y-icons mintinstall mint-translations"
+if [ "$(dpkg --print-architecture)" != amd64 ]; then
+  # Mint deposu yalnız i386/amd64 yayınlar. Bizim aldıklarımız mimariden bağımsız
+  # (Architecture: all) olduğundan, imzalı dizinden doğrulayarak doğrudan indirilir.
+  K=/usr/share/keyrings/linuxmint-keyring.gpg
+  command -v curl >/dev/null && command -v gpg >/dev/null || apt-get install -y --no-install-recommends curl gnupg gpgv
+  G=$(mktemp -d); cd "$G"
+  # Mint, dizini Release + ayrı imza (Release.gpg) olarak yayınlar
+  curl -fsSL -o Release http://packages.linuxmint.com/dists/gigi/Release
+  curl -fsSL -o Release.gpg http://packages.linuxmint.com/dists/gigi/Release.gpg
+  # Anahtar halkası zırhlı (ASCII) olabilir; gpgv ikili ister
+  if head -c 5 "$K" | grep -q -- '-----'; then gpg --batch --dearmor < "$K" > halka.gpg; else cp "$K" halka.gpg; fi
+  gpgv --keyring ./halka.gpg Release.gpg Release
+  OZET=$(awk '/^SHA256:/{f=1;next} /^[A-Za-z]/{f=0} f && $3=="main/binary-amd64/Packages.gz"{print $1}' Release)
+  [ -n "$OZET" ] || { echo "Mint dizin özeti bulunamadı"; exit 1; }
+  curl -fsSL -o Packages.gz http://packages.linuxmint.com/dists/gigi/main/binary-amd64/Packages.gz
+  echo "$OZET  Packages.gz" | sha256sum -c -
+  gzip -dc Packages.gz > Packages
+  for p in $MINT_PAKETLER; do
+    satir=$(awk -v p="$p" 'BEGIN{RS=""} $0 ~ "(^|\n)Package: "p"\n" && $0 ~ /\nArchitecture: all/ {print; exit}' Packages)
+    yol=$(printf '%s\n' "$satir" | awk '/^Filename:/{print $2}')
+    oz=$(printf '%s\n' "$satir" | awk '/^SHA256:/{print $2}')
+    [ -n "$yol" ] && [ -n "$oz" ] || { echo "atlandı: $p (mimariden bağımsız sürüm yok)"; continue; }
+    curl -fsSL -o "$p.deb" "http://packages.linuxmint.com/$yol"
+    echo "$oz  $p.deb" | sha256sum -c - || { echo "atlandı: $p (özet tutmadı)"; continue; }
+    apt-get install -y --no-install-recommends "./$p.deb" || echo "atlandı: $p"
+  done
+  cd /; rm -rf "$G"
+  exit 0
+fi
 cat > /etc/apt/sources.list.d/lmde.list <<LISTE
 deb [signed-by=/usr/share/keyrings/linuxmint-keyring.gpg] http://packages.linuxmint.com gigi main upstream import backport
 LISTE
@@ -20,6 +50,6 @@ if ! apt-get update; then
   rm -f /etc/apt/sources.list.d/lmde.list; apt-get update; exit 0
 fi
 # mintupdate alınmaz: Mint depo ayarı arar, MrAnduvOS'ta "APT bozuk" der (Acer denemesi, 18 Aralık 2026)
-for p in mint-themes mint-y-icons mintinstall mint-translations; do
+for p in $MINT_PAKETLER; do
   apt-get install -y --no-install-recommends "$p" || echo "atlandı: $p"
 done

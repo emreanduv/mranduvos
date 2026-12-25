@@ -35,12 +35,16 @@ jobs:
 
   iso:
     needs: surum
-    runs-on: ubuntu-latest
-    timeout-minutes: 150
+    runs-on: ${{ matrix.makine }}
+    timeout-minutes: 200
     strategy:
       fail-fast: false
       matrix:
-        masaustu: [xfce, cinnamon]
+        include:
+          - { masaustu: xfce, mimari: amd64, makine: ubuntu-latest }
+          - { masaustu: cinnamon, mimari: amd64, makine: ubuntu-latest }
+          # M çipli Mac (UTM), ARM kartlar; yol haritası 7
+          - { masaustu: xfce, mimari: arm64, makine: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@v4
 
@@ -53,12 +57,13 @@ jobs:
       - name: Gece Ufku'yu eşitle (tek kaynak emreanduv/turkiye-yuzyil)
         run: TEMA_REF="${{ needs.surum.outputs.tema }}" bash tasarim/gece-ufku-esitle.sh
 
-      - name: ISO'yu Debian 13 içinde derle (${{ matrix.masaustu }})
+      - name: ISO'yu Debian 13 içinde derle (${{ matrix.masaustu }}, ${{ matrix.mimari }})
         run: |
           sudo docker run --rm --privileged \
             -v "$PWD":/mranduvos -w /mranduvos \
             -e MRANDUVOS_SURUM="${{ needs.surum.outputs.surum }}" \
             -e MRANDUVOS_MASAUSTU="${{ matrix.masaustu }}" \
+            -e MRANDUVOS_MIMARI="${{ matrix.mimari }}" \
             -e MRANDUVOS_CALISMA=/tmp/derleme \
             debian:trixie ./derle.sh
 
@@ -66,11 +71,12 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: derleme-gunlugu-${{ matrix.masaustu }}
+          name: derleme-gunlugu-${{ matrix.masaustu }}-${{ matrix.mimari }}
           path: _cikti/derleme-*.log
           if-no-files-found: ignore
 
       - name: Ventoy'lu USB'den açılış denemesi (KVM)
+        if: matrix.mimari == 'amd64'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq qemu-system-x86 ovmf socat exfatprogs exfat-fuse dosfstools imagemagick parted >/dev/null
@@ -78,18 +84,26 @@ jobs:
           sudo ./belge/ventoy-deneme.sh _cikti/*.iso _ventoy 240
           ls _ventoy
 
+      - name: arm64 UEFI açılış denemesi (UTM'deki gibi)
+        if: matrix.mimari == 'arm64'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-arm qemu-efi-aarch64 socat imagemagick >/dev/null
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+          sudo ./belge/arm-deneme.sh _cikti/*.iso _ventoy 1800
+
       - name: Ventoy ekran görüntüleri
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ventoy-ekranlar-${{ matrix.masaustu }}
+          name: ventoy-ekranlar-${{ matrix.masaustu }}-${{ matrix.mimari }}
           path: _ventoy
           if-no-files-found: ignore
 
       - name: ISO'yu sonraki adıma aktar
         uses: actions/upload-artifact@v4
         with:
-          name: iso-${{ matrix.masaustu }}
+          name: iso-${{ matrix.masaustu }}-${{ matrix.mimari }}
           path: |
             _cikti/*.iso
             _cikti/*.sha256
@@ -133,6 +147,7 @@ jobs:
 
           - **XFCE** (\`…-xfce-amd64.iso\`): hafif; eski bilgisayarlar için de uygun. Önerilen.
           - **Cinnamon** (\`…-cinnamon-amd64.iso\`): Linux Mint Cinnamon gibi, daha gösterişli; yeni bilgisayarlar için.
+          - **ARM** (\`…-xfce-arm64.iso\`): M çipli Mac'te UTM ile sanal makinede ve ARM bilgisayarlarda. Deneme aşamasında; Steam, Wine ve Chrome ARM'da yok.
 
           Kurulum:
           1. İstediğin .iso dosyasını indir.

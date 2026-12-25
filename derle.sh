@@ -9,6 +9,9 @@ SURUM="${MRANDUVOS_SURUM:-$(date -u +%Y.%m.%d)}"
 # Masaüstü sürümü: xfce (varsayılan, eski bilgisayar dostu) ya da cinnamon
 MASAUSTU="${MRANDUVOS_MASAUSTU:-xfce}"
 [ -f "$KOK/masaustu/$MASAUSTU.list.chroot" ] || { echo "bilinmeyen masaüstü: $MASAUSTU"; exit 1; }
+# Mimari: amd64 (varsayılan) ya da arm64 (M çipli Mac'te UTM, ARM kartlar; yol haritası 7)
+MIMARI="${MRANDUVOS_MIMARI:-amd64}"
+case "$MIMARI" in amd64|arm64) ;; *) echo "bilinmeyen mimari: $MIMARI"; exit 1 ;; esac
 CALISMA="${MRANDUVOS_CALISMA:-$KOK/_derleme}"
 CIKTI="${MRANDUVOS_CIKTI:-$KOK/_cikti}"
 
@@ -17,8 +20,16 @@ CIKTI="${MRANDUVOS_CIKTI:-$KOK/_cikti}"
 echo "==> Araçlar"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
+if [ "$MIMARI" = arm64 ]; then
+  ONYUKLEYICI_ARAC="grub-efi-arm64-bin"
+  ONYUKLEYICILER="grub-efi"
+else
+  ONYUKLEYICI_ARAC="grub-efi-amd64-bin grub-pc-bin syslinux-common isolinux"
+  ONYUKLEYICILER="grub-efi,syslinux"
+fi
+# shellcheck disable=SC2086
 apt-get install -y -qq live-build debootstrap squashfs-tools xorriso \
-  grub-efi-amd64-bin grub-pc-bin mtools dosfstools syslinux-common isolinux \
+  $ONYUKLEYICI_ARAC mtools dosfstools \
   curl gnupg ca-certificates binutils xz-utils >/dev/null
 
 echo "==> Kendi paketlerimiz"
@@ -69,8 +80,9 @@ rm -rf "$GECICI"
 test -s "$CALISMA/config/includes.chroot/usr/share/keyrings/linuxmint-keyring.gpg"
 
 cd "$CALISMA"
-echo "==> live-build ayarları (sürüm $SURUM, $MASAUSTU)"
+echo "==> live-build ayarları (sürüm $SURUM, $MASAUSTU, $MIMARI)"
 lb config \
+  --architecture "$MIMARI" \
   --distribution trixie \
   --archive-areas "main contrib non-free non-free-firmware" \
   --mirror-bootstrap http://deb.debian.org/debian/ \
@@ -78,9 +90,9 @@ lb config \
   --security true --updates true \
   --debian-installer none \
   --binary-images iso-hybrid \
-  --bootloaders "grub-efi,syslinux" \
+  --bootloaders "$ONYUKLEYICILER" \
   --firmware-chroot false --firmware-binary false \
-  --linux-flavours amd64 \
+  --linux-flavours "$MIMARI" \
   --chroot-squashfs-compression-type xz \
   --iso-application "MrAnduvOS" \
   --iso-publisher "Mr. Anduv!" \
@@ -102,7 +114,7 @@ echo "==> ISO derleniyor (20-40 dk)"
 lb build 2>&1 | tee "$CIKTI/derleme-$MASAUSTU.log"
 
 ISO="$(ls -1 ./*.iso | head -n1)"
-HEDEF="$CIKTI/MrAnduvOS-$SURUM-$MASAUSTU-amd64.iso"
+HEDEF="$CIKTI/MrAnduvOS-$SURUM-$MASAUSTU-$MIMARI.iso"
 mv "$ISO" "$HEDEF"
 echo "==> Önyükleyici havuzu (internetsiz kurulum)"
 grep -E "Önyükleyici havuzu:|onyukleyici$" "$CIKTI/derleme-$MASAUSTU.log" | tail -n 2 || true

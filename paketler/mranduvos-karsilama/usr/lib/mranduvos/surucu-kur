@@ -17,7 +17,7 @@ if echo "$KART" | grep -qi '^10de:' && echo "$KART" | grep -qiE '^(1002|8086):' 
 elif echo "$KART" | grep -qi '^10de:'; then
   echo "NVIDIA kartı bulundu; Debian'ın NVIDIA sürücüsü kuruluyor (yeniden başlatma gerekir)."
   apt-get update
-  apt-get install -y linux-headers-amd64 nvidia-driver firmware-nvidia-graphics
+  apt-get install -y "linux-headers-$(dpkg --print-architecture)" nvidia-driver firmware-nvidia-graphics
   echo "Kuruldu. Bilgisayarı yeniden başlat."
 else
   echo "Ek sürücü gerekmiyor: Intel ve AMD kartları sistemle birlikte çalışır."

@@ -9,16 +9,25 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 # Yarım kalırsa günlük güncelleme (hep-guncel) tamamlar; bitince işaret kalkar
 mkdir -p /var/lib/mranduvos/istenen && touch /var/lib/mranduvos/istenen/oyun
-echo "==> 32 bit destek ve sürücüler"
-dpkg --add-architecture i386
+MIMARI=$(dpkg --print-architecture)
 /usr/lib/mranduvos/canli-kaynak-temizle || true
-apt-get update
-apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386 \
-  libglx-mesa0:i386 wine wine32:i386 wine64 winetricks gamemode mangohud
+if [ "$MIMARI" = amd64 ]; then
+  echo "==> 32 bit destek ve sürücüler"
+  dpkg --add-architecture i386
+  apt-get update
+  apt-get install -y mesa-vulkan-drivers mesa-vulkan-drivers:i386 libgl1-mesa-dri:i386 \
+    libglx-mesa0:i386 wine wine32:i386 wine64 winetricks gamemode mangohud
+else
+  # ARM'da Steam, Wine ve 32 bit Intel kitaplıkları yok: eski konsollar, DOS ve klasik maceralar kalır
+  echo "==> Sürücüler (ARM)"
+  apt-get update
+  apt-get install -y mesa-vulkan-drivers gamemode mangohud
+fi
 echo "==> Flathub uygulamaları (biraz sürebilir)"
 /usr/lib/mranduvos/flathub-hazirla
 atlanan=""
 UYGULAMALAR="com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris com.usebottles.bottles net.davidotek.pupgui2 org.libretro.RetroArch io.mgba.mGBA io.github.dosbox-staging org.scummvm.ScummVM"
+[ "$MIMARI" = amd64 ] || UYGULAMALAR="org.libretro.RetroArch io.mgba.mGBA io.github.dosbox-staging org.scummvm.ScummVM"
 # CI denemesinde yalnız küçük bir uygulama (hepsini indirmek saatler sürer)
 [ -n "${OYUN_PAKETI_DENEME:-}" ] && UYGULAMALAR="org.scummvm.ScummVM"
 for uyg in $UYGULAMALAR; do
@@ -28,12 +37,14 @@ done
 # Flatpak oyunları MangoHud ve GameMode'u görebilsin
 flatpak install -y --noninteractive flathub org.freedesktop.Platform.VulkanLayer.MangoHud//24.08 2>/dev/null || true
 echo "==> .exe dosyaları çift tıklayınca Wine ile açılsın"
-for t in application/x-ms-dos-executable application/x-msdownload application/vnd.microsoft.portable-executable application/x-msi; do
-  grep -q "^$t=" /etc/xdg/mimeapps.list 2>/dev/null || \
-    printf '%s=wine.desktop\n' "$t" >> /etc/xdg/mimeapps.list
-done
-grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list || \
-  sed -i '1i [Default Applications]' /etc/xdg/mimeapps.list
+if [ "$MIMARI" = amd64 ]; then
+  for t in application/x-ms-dos-executable application/x-msdownload application/vnd.microsoft.portable-executable application/x-msi; do
+    grep -q "^$t=" /etc/xdg/mimeapps.list 2>/dev/null || \
+      printf '%s=wine.desktop\n' "$t" >> /etc/xdg/mimeapps.list
+  done
+  grep -q '^\[Default Applications\]' /etc/xdg/mimeapps.list || \
+    sed -i '1i [Default Applications]' /etc/xdg/mimeapps.list
+fi
 if [ -n "$atlanan" ]; then
   echo "Oyun paketi eksik kaldı. Kurulamayanlar:$atlanan" >&2
   echo "Düğmeye yeniden basınca yalnız eksikler kurulur." >&2
