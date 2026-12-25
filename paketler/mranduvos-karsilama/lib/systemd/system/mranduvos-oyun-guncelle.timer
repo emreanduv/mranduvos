@@ -1,0 +1,11 @@
+[Unit]
+Description=Mr. Anduv! oyunları: açılıştan 10 dk sonra ve saatte bir yalnız değişen oyunu günceller
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=1h
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

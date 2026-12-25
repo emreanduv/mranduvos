@@ -2,13 +2,16 @@ name: Mr. Anduv! oyunları (MrAnduvOS paketi)
 
 # Bütün Mr. Anduv! oyun ve uygulamalarının main'deki son web sürümünü paketler ve
 # "oyunlar" Release'ine koyar. MrAnduvOS bunları indirip bilgisayarda yerel çalıştırır.
+# Saatte bir (Emre, 25 Ara 2026): yalnız son paketten beri deposu değişen ürün yeniden paketlenir;
+# değişmeyenin dosyası ve özeti olduğu gibi kalır (bilgisayarlar onu yeniden indirmez).
+# Elle çalıştırma ya da liste/iş akışı değişince hepsi baştan paketlenir.
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['oyunlar/**', '.github/workflows/oyunlar.yml']
   schedule:
-    - cron: '41 3 * * *'   # her gün: mağazadaki gibi her zaman en son sürüm
+    - cron: '23 * * * *'   # saatte bir: değişen ürün varsa yalnız o paketlenir
 
 permissions:
   contents: write
@@ -26,10 +29,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Önceki paketin sürümleri
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p onceki
+          if [ "${{ github.event_name }}" = schedule ]; then
+            gh release download oyunlar -p oyunlar-surum.json -p oyunlar-SHA256SUMS -D onceki 2>/dev/null || true
+          fi
+          ls onceki
       - name: Oyunları al, gerekeni derle, paketle
         run: |
           set -euo pipefail
           mkdir -p cikti is
+          : > is/korunan
+          # Sürüm: deponun dalındaki son commit (KM3 görünümü olanlarda + kaptan-mecit main)
+          km3_bas=$(git ls-remote https://github.com/emreanduv/kaptan-mecit refs/heads/main | cut -c1-12)
+          onceki_surum() { python3 -c "import json,sys;d=json.load(open('onceki/oyunlar-surum.json'));print(d.get(sys.argv[1],''))" "$1" 2>/dev/null || true; }
+          onceki_ozet() { awk -v d="oyun-$1.tar.gz" '$2==d||$2=="*"d{print $1}' onceki/oyunlar-SHA256SUMS 2>/dev/null || true; }
           python3 - <<'PY' > is/liste.tsv
           import json
           for o in json.load(open('oyunlar/oyunlar.json'))['oyunlar']:
@@ -51,6 +69,16 @@ jobs:
           while IFS=$'\t' read -r anahtar repo dizin yapi dal km3; do
             echo "::group::$anahtar ($repo${dal:+ @$dal})"
             [ "$dal" = - ] && dal=""
+            bas=$(git ls-remote "https://github.com/emreanduv/$repo" "$([ -n "$dal" ] && echo "refs/heads/$dal" || echo HEAD)" 2>/dev/null | head -1 | cut -c1-12 || true)
+            [ "$km3" = km3 ] && bas="$bas+$km3_bas"
+            eski=$(onceki_surum "$anahtar"); ozet=$(onceki_ozet "$anahtar")
+            if [ -n "$bas" ] && [ "$bas" = "$eski" ] && [ -n "$ozet" ]; then
+              echo "değişmedi ($bas), önceki paket kalır"
+              printf '%s  oyun-%s.tar.gz\n' "$ozet" "$anahtar" >> is/korunan
+              [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
+              printf '  "%s": "%s"' "$anahtar" "$bas" >> cikti/oyunlar-surum.json
+              echo "::endgroup::"; continue
+            fi
             if ! git clone -q --depth 1 ${dal:+--branch "$dal"} "https://github.com/emreanduv/$repo" "is/$anahtar"; then
               echo "::warning::$repo alınamadı, atlandı"; echo "::endgroup::"; continue
             fi
@@ -79,6 +107,7 @@ jobs:
             done
             tar -czf "cikti/oyun-$anahtar.tar.gz" --exclude='.git' -C "is/$anahtar/$dizin" .
             surum=$(git -C "is/$anahtar" rev-parse --short=12 HEAD)
+            [ "$km3" = km3 ] && surum="$surum+$km3_bas"
             [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
             printf '  "%s": "%s"' "$anahtar" "$surum" >> cikti/oyunlar-surum.json
             du -h "cikti/oyun-$anahtar.tar.gz"
@@ -87,12 +116,13 @@ jobs:
           done < is/liste.tsv
           printf '\n}\n' >> cikti/oyunlar-surum.json
           cp oyunlar/oyunlar.json cikti/
-          ( cd cikti && sha256sum oyun-*.tar.gz oyunlar.json oyunlar-surum.json > oyunlar-SHA256SUMS )
+          ( cd cikti && { ls oyun-*.tar.gz >/dev/null 2>&1 && sha256sum oyun-*.tar.gz; cat ../is/korunan; sha256sum oyunlar.json oyunlar-surum.json; } > oyunlar-SHA256SUMS )
+          echo "yeniden paketlenen: $(ls cikti/oyun-*.tar.gz 2>/dev/null | wc -l), değişmeyen: $(wc -l < is/korunan)"
           cat cikti/oyunlar-surum.json; du -sh cikti
       - name: Oyunlar Release'ine koy
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view oyunlar >/dev/null 2>&1 || gh release create oyunlar --title "Mr. Anduv! oyunları (MrAnduvOS)" \
-            --notes "MrAnduvOS'a özel: Mr. Anduv! oyun ve uygulamalarının yerel sürümleri. Her gün kendiliğinden yenilenir." --latest=false
+            --notes "MrAnduvOS'a özel: Mr. Anduv! oyun ve uygulamalarının yerel sürümleri. Saatte bir kendiliğinden yenilenir." --latest=false
           gh release upload oyunlar cikti/* --clobber
