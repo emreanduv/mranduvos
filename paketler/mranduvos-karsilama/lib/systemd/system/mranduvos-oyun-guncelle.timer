@@ -3,7 +3,8 @@ Description=Mr. Anduv! oyunları: açılıştan 10 dk sonra ve saatte bir yalnı
 
 [Timer]
 OnBootSec=10min
-OnUnitActiveSec=1h
+# Takvimle: OnUnitActiveSec, servis bu açılışta hiç çalışmadıysa zamanlayıcıyı bir daha uyandırmaz (Dell, 21-25 Aralık)
+OnCalendar=hourly
 RandomizedDelaySec=10min
 Persistent=true
 

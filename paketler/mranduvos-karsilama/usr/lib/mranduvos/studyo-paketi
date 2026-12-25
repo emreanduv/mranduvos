@@ -4,6 +4,7 @@
 #  Oyun motoru : Godot (+ .NET/C# sürümü), Unity Hub (Unity'nin resmî imzalı deposu; Unity hesabı ve lisansı
 #                kullanıcınındır), Tiled (harita). Unreal Engine ayrı kartla: unreal-kur (Epic hesabı gerekir)
 #  Ses ve video: Audacity, Kdenlive
+#  Denetim     : Playwright + Chromium (mranduvos-python), numpy, Pillow, fontTools, jq, ripgrep, shellcheck, adb
 #  Kod         : Android Studio, GitHub Desktop, VS Code, DBeaver, Node.js, Python araçları, Git LFS, GitHub CLI,
 #                .NET SDK (LTS), C/C++ (clang, cmake, ninja, gdb), Docker,
 #                Claude Code, Gemini CLI, Codex CLI (uçbirimde yapay zekâ yardımcıları)
@@ -16,8 +17,12 @@ echo "==> Geliştirici araçları (Debian)"
 /usr/lib/mranduvos/canli-kaynak-temizle || true
 apt-get update
 apt-get install -y nodejs npm gh git-lfs python3-venv python3-pip build-essential ffmpeg imagemagick sqlite3 \
-  cmake ninja-build clang lld gdb pkg-config docker.io unzip
+  cmake ninja-build clang lld gdb pkg-config docker.io unzip \
+  jq ripgrep shellcheck adb vulkan-tools \
+  python3-numpy python3-pil python3-fonttools python3-brotli python3-jwt python3-cryptography python3-google-auth python3-requests
 atlanan=""
+echo "==> Tarayıcı denetimi (Playwright + Chromium)"
+/usr/lib/mranduvos/python-araclari || { echo "atlandı: playwright" >&2; atlanan="$atlanan playwright"; }
 # Docker'ı şifresiz kullanabilmesi için paketi kuran kullanıcı docker grubuna girer (yeniden oturum açınca geçerli)
 if [ -n "${PKEXEC_UID:-}" ]; then
   kul="$(id -nu "$PKEXEC_UID" 2>/dev/null || true)"

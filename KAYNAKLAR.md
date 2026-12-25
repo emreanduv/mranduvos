@@ -61,6 +61,7 @@ Kendi ürünlerimiz (emreanduv/* public depoları); her ürünün lisans ve kayn
 - **İnternetsiz yapay zekâ**: Alpaca (GPL-3.0, Flathub `com.jeffser.Alpaca` + `com.jeffser.Alpaca.Plugins.Ollama`). Kumru-2B: VNGRS, Apache-2.0 (huggingface.co/vngrs-ai/Kumru-2B; Ollama'da `alibayram/kumru`). BİLGE kendi lisansını her kullanıcıya onaylattığı için kendiliğinden kurulmaz.
 - **Speech Note** (MPL-2.0, Flathub `net.mkiol.SpeechNote`; Whisper ile internetsiz konuşmadan yazıya), **Upscayl** (AGPL-3.0, Flathub `org.upscayl.Upscayl`).
 - **Komut satırı yardımcıları** (Stüdyo paketi, npm): Claude Code, Gemini CLI (Apache-2.0), OpenAI Codex CLI (Apache-2.0); her biri kendi kullanım koşullarıyla.
+- **Tarayıcı denetimi ve betik araçları** (Stüdyo paketi): Playwright (Apache-2.0, PyPI) + Chromium (BSD-3-Clause, Playwright'ın kendi indirme adresinden); Debian'dan numpy (BSD), Pillow (HPND), fontTools (MIT), brotli (MIT), PyJWT (MIT), cryptography (Apache-2.0/BSD), google-auth (Apache-2.0), requests (Apache-2.0), jq (MIT), ripgrep (MIT/Unlicense), shellcheck (GPL-3.0), adb (Apache-2.0), vulkan-tools (Apache-2.0).
 - **e-İmza**: pcscd, pcsc-tools, libccid, opensc, default-jre (Debian). Kartın kendi sürücüsü dağıtıcısından (Kamu SM) kullanıcı tarafından kurulur.
 - **macOS gibi düzen**: xfce4-docklike-plugin (GPL-3.0, Debian). Kişiselleştir ekranı Pisi Linux'un Kaptan'ından (ilk açılış karşılama sihirbazı) ilham alır; kodu ve adı alınmadı.
 

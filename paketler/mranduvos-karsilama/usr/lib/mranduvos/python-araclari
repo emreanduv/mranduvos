@@ -1,0 +1,21 @@
+#!/bin/sh
+# Tarayıcı denetimi araçları (Stüdyo paketi çağırır): Playwright ve Chromium, sistemin Python'una
+# karışmadan /opt/mranduvos/python altında. Yeniden çalışınca yalnız eksik ya da eski olanı tamamlar.
+set -e
+ORTAM="${MRANDUVOS_PYTHON:-/opt/mranduvos/python}"
+export PLAYWRIGHT_BROWSERS_PATH="$ORTAM/tarayicilar"
+# --system-site-packages: numpy, Pillow gibi Debian paketleri de görünsün, iki kez inmesin
+[ -x "$ORTAM/bin/python" ] || python3 -m venv --system-site-packages "$ORTAM"
+"$ORTAM/bin/python" -m pip install --quiet --disable-pip-version-check --upgrade playwright
+"$ORTAM/bin/python" -m playwright install chromium
+# Kuruldu demek yetmez: tarayıcı gerçekten açılıyor mu?
+"$ORTAM/bin/python" - <<'PY'
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    t = p.chromium.launch(args=["--no-sandbox"])
+    s = t.new_page()
+    s.set_content("<title>tamam</title>")
+    assert s.title() == "tamam"
+    print("Tarayıcı denetimi hazır: Chromium", t.version)
+    t.close()
+PY

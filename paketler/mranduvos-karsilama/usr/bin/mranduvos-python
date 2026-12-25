@@ -1,0 +1,14 @@
+#!/bin/sh
+# Oyun ve uygulama denetimleri için hazır Python: içinde Playwright (tarayıcıyı betikle sürme), numpy, Pillow,
+# fontTools gelir. Claude ve otomasyon betikleri de bunu kullanır.
+#   mranduvos-python deneme.py [argümanlar]
+# Araçlar Stüdyo paketiyle kurulur (/opt/mranduvos/python); tarayıcılar bütün kullanıcılara ortaktır.
+set -eu
+ORTAM="${MRANDUVOS_PYTHON:-/opt/mranduvos/python}"
+if [ ! -x "$ORTAM/bin/python" ]; then
+  echo "Geliştirici araçları kurulu değil. Karşılama → Uygulamalar → Stüdyo paketi ile kurabilirsin." >&2
+  exit 1
+fi
+PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$ORTAM/tarayicilar}"
+export PLAYWRIGHT_BROWSERS_PATH
+exec "$ORTAM/bin/python" "$@"

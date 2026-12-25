@@ -33,6 +33,9 @@ if command -v flatpak >/dev/null 2>&1; then
   ad_var() { flatpak info --system "$1" >/dev/null 2>&1; }
   dpkg-query -W -f='${Status}' wine 2>/dev/null | grep -q "install ok installed" && ! ad_var com.valvesoftware.Steam && touch "$I/oyun"
   command -v git-lfs >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 && ! ad_var org.blender.Blender && touch "$I/studyo"
+  # Stüdyo paketi eskiden kurulduysa sonradan eklenen araçlar da gelsin (tarayıcı denetimi, 25 Aralık 2026)
+  ad_var org.blender.Blender && command -v git-lfs >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 &&
+    [ ! -x /opt/mranduvos/python/bin/playwright ] && touch "$I/studyo"
   for paket in oyun studyo yayin; do
     [ -e "$I/$paket" ] || continue
     /usr/lib/mranduvos/$paket-paketi >"/var/log/mranduvos-$paket-paketi.log" 2>&1 || true
