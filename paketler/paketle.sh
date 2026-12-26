@@ -32,6 +32,15 @@ K="$GECICI/mranduvos-karsilama"
 install -Dm644 "$PNG/karsilama/baslik.png" "$K/usr/share/mranduvos/karsilama/baslik.png"
 install -Dm644 "$PNG/simge/256/mranduvos.png" "$K/usr/share/mranduvos/karsilama/muhur.png"
 install -Dm644 "$KOK/oyunlar/oyunlar.json" "$K/usr/share/mranduvos/oyunlar.json"
+# İmza anahtarlığı (belge/IMZA.md): bilgisayar yalnız bu açık anahtarlardan biriyle imzalanmış güncellemeyi kurar.
+# Anahtarsız paket hiçbir güncellemeyi kuramaz; main'den yayında (MRANDUVOS_IMZA_SART=1) bu yüzden derleme durur.
+if "$KOK/imza/anahtarlik-yap.sh" "$GECICI/anahtarlik.gpg"; then
+  install -Dm644 "$GECICI/anahtarlik.gpg" "$K/usr/share/mranduvos/imza/anahtarlik.gpg"
+elif [ -n "${MRANDUVOS_IMZA_SART:-}" ]; then
+  echo "HATA: imza/anahtarlar boş; anahtarsız paket yayınlanmaz (belge/IMZA-ANAHTARI.md)" >&2; exit 1
+else
+  echo "  UYARI: imza anahtarı yok; bu paketler güncelleme kuramaz (yalnız deneme)" >&2
+fi
 
 for paket in mranduvos-tema mranduvos-karsilama; do
   sed -i "s/@SURUM@/$SURUM/" "$GECICI/$paket/DEBIAN/control"

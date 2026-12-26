@@ -14,7 +14,9 @@ Emre onayladı (26 Aralık 2026). Hedef: **23 Nisan 2027'de 1.0**. Tarihler hede
 
 ## Yapılacaklar
 1. **İmzalı güncelleme.** Bugün `kendini-guncelle` yalnız SHA256 özetine bakıyor; özet de paketle aynı yerden geliyor, yani paketin bizden geldiğini kanıtlamıyor. Yerel depo da `Trusted: yes`. Paketler, oyun paketleri ve ISO özetleri imzalanır; imza tutmazsa kurulmaz. Özel anahtar depoya, kayda ya da sohbete yazılmaz.
+   🔄 Uygulandı, anahtar bekleniyor: tasarım `belge/IMZA.md`, Emre'nin adımları `belge/IMZA-ANAHTARI.md`, deneme `belge/imza-deneme.sh`.
 2. **Eski sistemlerin geçişi.** İmza getiren güncelleme, imzasız sürümden gelen bilgisayarı güncellemesiz bırakmaz; anahtar değiştirme yolu baştan düşünülür.
+   🔄 Özet dosyası biçimi aynı kaldı, imza yanına eklendi: eski betikler yeni sürümü kuruyor (denendi); asıl + yedek anahtar, çalınırsa yedekle iptal (`belge/IMZA.md`).
 3. **Kararlı ve deneme kanalı.** Günlük derlemeler "deneme"; kullanıcıya önerilen indirme "kararlı". Bozuk sürümden geri dönüş denenir.
 4. **Donanım listesi.** Denenen her bilgisayar: ekran kartı, ses, Wi-Fi, uyku, yazıcı sonucu.
 5. **Site ve belgeler.** Türkçe ve İngilizce: indirme, kurulum, imza doğrulama, hata bildirme, sürüm notları.

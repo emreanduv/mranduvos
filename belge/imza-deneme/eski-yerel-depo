@@ -1,0 +1,89 @@
+#!/bin/sh
+# "apt update" başlamadan çalışır (APT::Update::Pre-Invoke, 06mranduvos-yerel-depo).
+# GitHub'daki son MrAnduvOS sürümü kuruludan yeniyse paketlerini indirir, SHA256SUMS ile
+# doğrular ve /var/lib/mranduvos/depo yerel deposuna koyar. Böylece uçbirimde
+# "sudo apt update && sudo apt upgrade" MrAnduvOS'un kendi paketlerini de getirir.
+# Hiçbir koşulda apt'yi durdurmaz; internet yoksa sessizce geçer.
+DEPO=/var/lib/mranduvos/depo
+# Yerel depo her bilgisayarın kendi anahtarıyla imzalanır (apt 3 "Missing Signed-By" uyarısı vermesin).
+# Gizli anahtar yalnız root'ta; açık anahtar .sources dosyasındaki Signed-By yolunda.
+GNUPG=/var/lib/mranduvos/depo-gpg
+ACIK=/var/lib/mranduvos/depo-anahtar.gpg
+ADRES="https://github.com/emreanduv/mranduvos/releases/latest/download"
+[ "$(id -u)" = 0 ] || exit 0
+mkdir -p "$DEPO"
+
+gpg_kapat() { gpgconf --homedir "$GNUPG" --kill all >/dev/null 2>&1 || true; }
+
+anahtar_hazirla() {
+  command -v gpg >/dev/null 2>&1 || return 1
+  # ISO derlenirken üretilen anahtar herkeste aynı olurdu: kurulu sistemde ilk çalışmada yenilenir
+  if [ -f "$GNUPG/iso" ] && ! { command -v ischroot >/dev/null 2>&1 && ischroot; }; then
+    rm -rf "$GNUPG"
+  fi
+  if [ ! -s "$ACIK" ] || [ ! -d "$GNUPG" ]; then
+    rm -rf "$GNUPG"
+    mkdir -p "$GNUPG" && chmod 700 "$GNUPG"
+    gpg --homedir "$GNUPG" --batch --quiet --pinentry-mode loopback --passphrase '' \
+      --quick-gen-key 'MrAnduvOS yerel depo' ed25519 sign never >/dev/null 2>&1 || { gpg_kapat; return 1; }
+    gpg --homedir "$GNUPG" --batch --export > "$ACIK.yeni" 2>/dev/null
+    if [ ! -s "$ACIK.yeni" ]; then rm -f "$ACIK.yeni"; gpg_kapat; return 1; fi
+    chmod 644 "$ACIK.yeni"
+    mv "$ACIK.yeni" "$ACIK"
+    if command -v ischroot >/dev/null 2>&1 && ischroot; then : > "$GNUPG/iso"; fi
+  fi
+  return 0
+}
+
+dizin_yaz() {
+  (
+    cd "$DEPO" || exit 0
+    : > Packages.yeni
+    for d in ./*.deb; do
+      [ -f "$d" ] || continue
+      dpkg-deb -f "$d" >> Packages.yeni
+      printf 'Filename: %s\nSize: %s\nSHA256: %s\n\n' "$d" "$(stat -c %s "$d")" "$(sha256sum "$d" | cut -d' ' -f1)" >> Packages.yeni
+    done
+    mv Packages.yeni Packages
+    {
+      echo "Origin: MrAnduvOS"
+      echo "Label: MrAnduvOS"
+      echo "Date: $(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S UTC')"
+      echo "SHA256:"
+      echo " $(sha256sum Packages | cut -d' ' -f1) $(stat -c %s Packages) Packages"
+    } > Release
+    rm -f InRelease
+  )
+  if anahtar_hazirla; then
+    gpg --homedir "$GNUPG" --batch --yes --quiet --pinentry-mode loopback --passphrase '' \
+      --clearsign -o "$DEPO/InRelease" "$DEPO/Release" >/dev/null 2>&1 || rm -f "$DEPO/InRelease"
+    gpg_kapat
+  fi
+}
+
+# Dizin her durumda var olsun (yoksa apt "dosya bulunamadı" der); ağ işi yalnız kurulu sistemde
+# İmza ya da açık anahtar eksikse (eski sürümden gelen depo dahil) dizin yeniden yazılıp imzalanır
+if [ ! -f "$DEPO/Packages" ] || [ ! -f "$DEPO/InRelease" ] || [ ! -s "$ACIK" ] || [ -f "$GNUPG/iso" ]; then
+  dizin_yaz
+fi
+grep -qw 'boot=live' /proc/cmdline 2>/dev/null && exit 0
+command -v ischroot >/dev/null 2>&1 && ischroot && exit 0
+[ -n "$MRANDUVOS_YEREL_DEPO_ATLA" ] && exit 0
+YENI="$(curl -fsSL --max-time 15 "$ADRES/SURUM" 2>/dev/null | tr -d '[:space:]')"
+[ -n "$YENI" ] || exit 0
+SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo 0)"
+dpkg --compare-versions "$YENI" gt "$SIMDIKI" || exit 0
+# Bu sürüm zaten depodaysa yeniden indirme
+[ -f "$DEPO/SURUM" ] && [ "$(cat "$DEPO/SURUM")" = "$YENI" ] && exit 0
+echo "MrAnduvOS $YENI indiriliyor…"
+GECICI="$(mktemp -d)"
+trap 'rm -rf "$GECICI"' EXIT
+for f in SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb; do
+  curl -fsSLo "$GECICI/$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: indirilemedi, sonra denenecek"; exit 0; }
+done
+( cd "$GECICI" && sha256sum -c --quiet SHA256SUMS ) || { echo "MrAnduvOS: doğrulama tutmadı, paketler alınmadı"; exit 0; }
+rm -f "$DEPO"/*.deb
+mv "$GECICI"/*.deb "$DEPO"/
+echo "$YENI" > "$DEPO/SURUM"
+dizin_yaz
+exit 0

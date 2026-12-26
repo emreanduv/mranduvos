@@ -121,6 +121,11 @@ jobs:
           ( cd cikti && { ls oyun-*.tar.gz >/dev/null 2>&1 && sha256sum oyun-*.tar.gz; cat ../is/korunan; sha256sum oyunlar.json oyunlar-surum.json; } > oyunlar-SHA256SUMS )
           echo "yeniden paketlenen: $(ls cikti/oyun-*.tar.gz 2>/dev/null | wc -l), değişmeyen: $(wc -l < is/korunan)"
           cat cikti/oyunlar-surum.json; du -sh cikti
+      - name: İmzala (belge/IMZA.md; anahtar yoksa yayın durur)
+        env:
+          MRANDUVOS_IMZA_ANAHTARI: ${{ github.ref == 'refs/heads/main' && secrets.MRANDUVOS_IMZA_ANAHTARI || '' }}
+          MRANDUVOS_IMZA_PAROLA: ${{ github.ref == 'refs/heads/main' && secrets.MRANDUVOS_IMZA_PAROLA || '' }}
+        run: ./imza/imzala.sh cikti/oyunlar-SHA256SUMS
       - name: Oyunlar Release'ine koy
         env:
           GH_TOKEN: ${{ github.token }}
