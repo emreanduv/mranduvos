@@ -23,6 +23,13 @@ done
 b ekranlar; for x in /tmp/.X11-unix/X*; do n=":${x##*X}"; sudo -u "$KUL" DISPLAY="$n" xrandr --listproviders 2>/dev/null; sudo -u "$KUL" DISPLAY="$n" xrandr --listmonitors 2>/dev/null; done
 b "bellek ve disk"; free -h; df -h / /home 2>/dev/null
 b paketler; dpkg -l | awk '/^ii/ && $2 ~ /^(mranduvos|nvidia-driver|firmware-amd|firmware-nvidia|libgl1-mesa-dri:amd64|mesa-vulkan-drivers:amd64|libdrm-amdgpu1:amd64|systemd-coredump|xserver-xorg-core|linux-image-amd64)/ {print $2, $3}'
+b "oyunlar ve uygulamalar (hangi commit)"
+# Commit paketin içinden gelir; eski paketlerde yoktur, o zaman paket özetinin başı yazılır
+for d in /opt/mranduvos/oyunlar/*/; do
+  [ -f "$d.mranduvos-surum" ] || continue
+  c="$(head -c 40 "$d.mranduvos-commit" 2>/dev/null | tr -cd '0-9a-f+')"
+  echo "$(basename "$d"): ${c:-commit bilinmiyor}, paket $(head -c 12 "$d.mranduvos-surum")"
+done
 b "ekran karti ve cekirdek hatalari (bu acilis)"
 journalctl -k -b --no-pager 2>/dev/null | grep -i -E "amdgpu|radeon|nouveau|nvidia|i915|drm|dmar|gpu|ring .*timeout|reset|fault|oops|BUG|segfault|thermal|throttl" \
   | grep -v -E "add ip block|register mmio|ring .* uses VM inv" | tail -150

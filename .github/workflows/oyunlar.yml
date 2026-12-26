@@ -105,9 +105,11 @@ jobs:
                 cp "is/$anahtar/$s" "is/$anahtar/$dizin/mranduvos-simge.png"; break
               fi
             done
-            tar -czf "cikti/oyun-$anahtar.tar.gz" --exclude='.git' -C "is/$anahtar/$dizin" .
             surum=$(git -C "is/$anahtar" rev-parse --short=12 HEAD)
             [ "$km3" = km3 ] && surum="$surum+$km3_bas"
+            # hangi commit'ten paketlendiği bilgisayarda da okunsun (Karşılama → Sorun raporu)
+            printf '%s\n' "$surum" > "is/$anahtar/$dizin/.mranduvos-commit"
+            tar -czf "cikti/oyun-$anahtar.tar.gz" --exclude='.git' -C "is/$anahtar/$dizin" .
             [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
             printf '  "%s": "%s"' "$anahtar" "$surum" >> cikti/oyunlar-surum.json
             du -h "cikti/oyun-$anahtar.tar.gz"
