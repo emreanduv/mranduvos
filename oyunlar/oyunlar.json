@@ -258,6 +258,17 @@
    "port": 19253,
    "tr": "Kapadokya'da hanını işlet",
    "en": "Run your inn in Cappadocia"
+  },
+  {
+   "anahtar": "gezi-pasaportu",
+   "ad": "Gezi Pasaportu",
+   "repo": "yasam-rehberi",
+   "dizin": "gezi-pasaportu/www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19254,
+   "tr": "Gittiğin ülkeleri ve şehirleri işaretle, haritan dolsun",
+   "en": "Mark the countries and cities you have visited and fill your map"
   }
  ]
 }
