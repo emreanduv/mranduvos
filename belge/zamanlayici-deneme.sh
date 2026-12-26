@@ -40,7 +40,7 @@ sudo sed -i 's/^RandomizedDelaySec=.*/RandomizedDelaySec=5s/' $B/mranduvos-gunce
 ISLEV="$(sed -n '/^  zamanla() {/,/^  }/p' "$K/DEBIAN/postinst")"
 bak "postinst'te zamanla işlevi var" '[ -n "$ISLEV" ]'
 printf 'systemctl daemon-reload\n%s\nzamanla mranduvos-guncelle.timer\nzamanla mranduvos-oyun-guncelle.timer\n' "$ISLEV" | sudo sh -e
-for ad in guncelle oyun-guncelle; do bak "mranduvos-$ad.timer yeniden bekliyor" "[ \"\$(alt mranduvos-$ad.timer)\" = waiting ]"; done
+for ad in guncelle oyun-guncelle; do bak "mranduvos-$ad.timer artık takılı değil" "alt mranduvos-$ad.timer | grep -qxE 'waiting|running'"; done
 
 bak "kaçırdığı güncellemeyi hemen yaptı" "bekle guncelle 1"
 
