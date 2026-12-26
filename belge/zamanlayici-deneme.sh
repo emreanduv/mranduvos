@@ -11,7 +11,7 @@ trap geri EXIT
 hata=0
 bak(){ if eval "$2"; then echo "  ✔ $1"; else echo "  ✘ $1"; hata=1; fi; }
 alt(){ systemctl show -p SubState --value "$1"; }
-kez(){ sudo cat "/run/deneme-$1" 2>/dev/null | wc -l; }
+kez(){ sudo sh -c "cat /run/deneme-$1 2>/dev/null | wc -l"; }
 bekle(){ for _ in $(seq 60); do [ "$(kez "$1")" -ge "$2" ] && return 0; sleep 1; done; return 1; }
 
 sudo timedatectl set-ntp false 2>/dev/null || true
@@ -28,6 +28,7 @@ echo "1) Eski düzen gerçekten takılıyor mu (denemenin kendisi hatayı göreb
 sudo cp $B/mranduvos-guncelle.timer /tmp/yeni.timer
 sudo sed -i 's/^OnCalendar=.*/OnUnitActiveSec=1d/' $B/mranduvos-guncelle.timer
 sudo systemctl daemon-reload; sudo systemctl start mranduvos-guncelle.timer
+sudo systemctl daemon-reload   # açılış tetiği rastgele beklerken paket kurulumu: geçmişte kalan tetik düşer
 bak "OnBootSec + OnUnitActiveSec: elapsed, bir daha uyanmıyor" '[ "$(alt mranduvos-guncelle.timer)" = elapsed ]'
 
 echo "2) Takılı kalan bilgisayara yeni paket gelince"
