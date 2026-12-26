@@ -107,6 +107,7 @@ Karşılama → Uygulamalar sekmesi: `usr/share/mranduvos/uygulamalar.json` kata
 ## Mr. Anduv! oyunları MrAnduvOS'ta tam ve ücretsiz (Emre, 19 Aralık 2026)
 "Mevcut ve gelecekteki tüm oyun ve uygulamalarımız yalnız MrAnduvOS'ta ücretsiz oynanabilmeli; diğer platform ve mağazalarda mevcut kurallarımız geçerli. Amaç işletim sistemimizi kullanmaya teşvik ve kullananlara hediye."
 - `oyunlar/oyunlar.json`: bütün oyun ve uygulamalar (anahtar, depo, web klasörü, gerekirse vite derlemesi, **sabit port**). Yeni ürün listenin sonuna yeni portla eklenir; port hiç değişmez (kayıtlar porta bağlıdır).
+- Bir deponun alt klasöründeki ürün de eklenir (`"dizin": "gezi-pasaportu/www"`): simgesi deponun kökünden değil, kendi klasöründen alınır.
 - `.github/workflows/oyunlar.yml`: her gün her ürünün main'deki son web sürümünü alır, gerekeni derler, `oyunlar` Release'ine paketler (SHA256SUMS ile).
 - **Hepsi kendiliğinden kurulur (Emre, 19 Aralık 2026: "bütün oyun ve uygulamalarımızı mranduvos'a yüklememiz lazım"):** kurulu sistemin ilk internet bağlantısında `ilk-acilis` bir kez `oyun-kur --hepsi` çalıştırır; `.hepsi` işaretiyle listeye sonradan giren ürünler de günlük güncellemeyle gelir. Kişinin kaldırdığı ürün geri getirilmez.
 - **Liste sistem paketini beklemez:** `oyun-kur` her çalışmada Release'teki `oyunlar.json`'ı SHA256SUMS ile denetleyip `/var/lib/mranduvos/oyunlar.json`'a yazar; `oyun-sunucu`, karşılama ve `mranduvos-oyun` önce onu okur. Yeni oyun `oyunlar/oyunlar.json`'a eklenince ertesi gün bütün kurulu MrAnduvOS'lara gider.
