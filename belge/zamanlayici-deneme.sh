@@ -27,6 +27,8 @@ done
 echo "1) Eski düzen gerçekten takılıyor mu (denemenin kendisi hatayı görebiliyor mu)"
 sudo cp $B/mranduvos-guncelle.timer /tmp/yeni.timer
 sudo sed -i 's/^OnCalendar=.*/OnUnitActiveSec=1d/' $B/mranduvos-guncelle.timer
+# daha önce en az bir kez güncellenmiş bilgisayar: Persistent damgası var (düşme yalnız o zaman olur)
+sudo mkdir -p /var/lib/systemd/timers; sudo touch -d yesterday /var/lib/systemd/timers/stamp-mranduvos-guncelle.timer
 sudo systemctl daemon-reload; sudo systemctl start mranduvos-guncelle.timer
 sudo systemctl daemon-reload   # açılış tetiği rastgele beklerken paket kurulumu: geçmişte kalan tetik düşer
 bak "OnBootSec + OnUnitActiveSec: elapsed, bir daha uyanmıyor" '[ "$(alt mranduvos-guncelle.timer)" = elapsed ]'
