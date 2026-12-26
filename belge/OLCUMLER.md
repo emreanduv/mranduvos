@@ -27,7 +27,7 @@ Makine: iki işlemcili iş istasyonu (32 iş parçacığı), 16 GB bellek, döne
 - Boşta satırları yalın sistem değildir: geliştirme uygulaması (Claude masaüstü) açıktı. Çizimi ekran kartıyla yapıyor, yine de sonradan bakıldığında tek başına yaklaşık 2,4 çekirdek kullanıyordu; ölçülen %7,9 ise yaklaşık 2,5 çekirdek eder. Sistemin kendi payı %1 dolayında görünüyor, uygulama kapalıyken ölçülmedi.
 - Dolu takasın çoğu da çalışma artığı: geçici klasör bellekte durur ve içinde 2,5 GB dosya vardı.
 - Sistem, takas ve oyunlar aynı dönen diskte; 4 KB rastgele okumanın düşüklüğü bundandır.
-- `graphical.target` giriş ekranından çok geç geliyor: onu `e2scrub_reap.service` tutuyor (21,2 → 61,0 sn, 40 sn). İşlemcide yalnız 0,03 sn harcıyor, yani süreyi bekleyerek geçiriyor.
+- `graphical.target` giriş ekranından çok geç geliyor: onu `e2scrub_reap.service` tutuyor (21,2 → 61,0 sn, 40 sn). İşlemcide yalnız 0,03 sn harcıyor, yani süreyi bekleyerek geçiriyor. Sebep: hizmet diske "boşta" önceliğiyle erişiyor, dönen diskte açılış sürerken sırası gelmiyor; yaptığı iş ise yalnız yarım kalmış denetim kopyası var mı diye bakmak. Düzeltme `e2scrub_reap.service.d/50-mranduvos.conf`: aynı bakışı systemd yapar, kopya yoksa hizmet başlamaz. **"Sonra" ölçümü bekliyor.** Ölçerken `systemd-analyze critical-chain graphical.target` çıktısına da bakılır; arkasında bekleyen başka hizmet varsa o görünür.
 
 ## Yük altında
 
