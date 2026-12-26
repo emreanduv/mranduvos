@@ -24,7 +24,9 @@ Makine: iki işlemcili iş istasyonu (32 iş parçacığı), 16 GB bellek, döne
 | Başarısız hizmet | 0 |
 
 - Açılış süreleri çekirdekten sonra sayılır ve **tek açılıştan** gelir. Öbür satırlar üç koşunun ortancasıdır.
-- Boşta ölçümde tarayıcı ve geliştirme uygulaması açıktı; bellek ve işlemci satırı yalın masaüstü değildir.
+- Boşta satırları yalın sistem değildir: geliştirme uygulaması (Claude masaüstü) açıktı. Sonradan bakıldığında tek başına yaklaşık 2,4 çekirdek kullanıyordu; ölçülen %7,9 ise yaklaşık 2,5 çekirdek eder. Sistemin kendi payı %1 dolayında görünüyor, uygulama kapalıyken ölçülmedi.
+- Dolu takasın çoğu da çalışma artığı: `/tmp` bellekte durur ve içinde 2,5 GB geçici dosya vardı.
+- Sistem, takas ve oyunlar aynı dönen diskte; 4 KB rastgele okumanın düşüklüğü bundandır.
 - `graphical.target` giriş ekranından çok geç geliyor: onu `e2scrub_reap.service` tutuyor (21,2 → 61,0 sn, 40 sn). İşlemcide yalnız 0,03 sn harcıyor, yani süreyi bekleyerek geçiriyor.
 
 ## Yük altında
