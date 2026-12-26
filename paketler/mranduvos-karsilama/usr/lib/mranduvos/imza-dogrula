@@ -1,0 +1,28 @@
+#!/bin/sh
+# İndirilen MrAnduvOS dosyalarının bizden geldiğini denetler (belge/IMZA.md).
+# Kullanım: imza-dogrula <dizin> <özet dosyası> [dosya...]
+#   1. <özet>.sig, paketle gelen anahtarlıktaki bir anahtarla imzalanmış olmalı (gpgv; apt'nin doğrulayıcısı).
+#   2. Verilen her dosyanın özette TEK satırı olmalı ve SHA-256'sı tutmalı (sha256sum -c listede olmayan
+#      dosyaya hiç bakmaz; burada eksik satır da red sebebidir).
+# Çıkış 0: hepsi tuttu. Çıkış 1: bir şey tutmadı; çağıran hiçbir şey kurmaz.
+ANAHTARLIK="${MRANDUVOS_ANAHTARLIK:-/usr/share/mranduvos/imza/anahtarlik.gpg}"
+[ $# -ge 2 ] || { echo "kullanım: imza-dogrula <dizin> <özet> [dosya...]" >&2; exit 2; }
+DIZIN="$1"; OZET="$2"; shift 2
+case "$ANAHTARLIK" in /*) ;; *) ANAHTARLIK="$(pwd)/$ANAHTARLIK" ;; esac
+cd "$DIZIN" || { echo "imza: $DIZIN yok"; exit 1; }
+[ -s "$ANAHTARLIK" ] || { echo "imza: bu sistemde imza anahtarı yok, kurulmadı"; exit 1; }
+[ -s "$OZET" ] || { echo "imza: $OZET yok ya da boş, kurulmadı"; exit 1; }
+[ -s "$OZET.sig" ] || { echo "imza: $OZET imzasız, kurulmadı"; exit 1; }
+EV="$(mktemp -d)" || exit 1
+trap 'rm -rf "$EV"' EXIT
+if ! GNUPGHOME="$EV" gpgv --keyring "$ANAHTARLIK" "$OZET.sig" "$OZET" >/dev/null 2>&1; then
+  echo "imza: $OZET imzası tutmadı, kurulmadı"; exit 1
+fi
+for f in "$@"; do
+  beklenen="$(awk -v d="$f" '$2 == d || $2 == "*" d { print $1; n++ } END { if (n != 1) exit 1 }' "$OZET")" \
+    || { echo "imza: $f özette yok (ya da birden çok kez var), kurulmadı"; exit 1; }
+  [ -f "$f" ] || { echo "imza: $f inmedi, kurulmadı"; exit 1; }
+  gercek="$(sha256sum "$f" | cut -d' ' -f1)"
+  [ "$gercek" = "$beklenen" ] || { echo "imza: $f bozuk ya da yarım inmiş, kurulmadı"; exit 1; }
+done
+exit 0

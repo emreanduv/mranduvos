@@ -1,6 +1,6 @@
-# MrAnduvOS'un kendi paketleri: GitHub'dan indirilip SHA256 ile doğrulanarak buraya konur
+# MrAnduvOS'un kendi paketleri: GitHub'dan indirilip imzası doğrulanarak buraya konur (yerel-depo).
+# Depo bu bilgisayarın kendi anahtarıyla imzalıdır; apt imzayı denetler ("Trusted: yes" yok).
 Types: deb
 URIs: file:/var/lib/mranduvos/depo
 Suites: ./
 Signed-By: /var/lib/mranduvos/depo-anahtar.gpg
-Trusted: yes

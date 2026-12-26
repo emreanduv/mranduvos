@@ -1,7 +1,8 @@
 #!/bin/sh
 # "apt update" başlamadan çalışır (APT::Update::Pre-Invoke, 06mranduvos-yerel-depo).
-# GitHub'daki son MrAnduvOS sürümü kuruludan yeniyse paketlerini indirir, SHA256SUMS ile
-# doğrular ve /var/lib/mranduvos/depo yerel deposuna koyar. Böylece uçbirimde
+# GitHub'daki son MrAnduvOS sürümü kuruludan yeniyse paketlerini indirir, imzasını ve özetlerini
+# doğrular (imza-dogrula, belge/IMZA.md) ve /var/lib/mranduvos/depo yerel deposuna koyar.
+# İmza tutmayan paket depoya hiç girmez; depo da bilgisayarın kendi anahtarıyla imzalanır ve apt bu imzayı denetler. Böylece uçbirimde
 # "sudo apt update && sudo apt upgrade" MrAnduvOS'un kendi paketlerini de getirir.
 # Hiçbir koşulda apt'yi durdurmaz; internet yoksa sessizce geçer.
 DEPO=/var/lib/mranduvos/depo
@@ -9,7 +10,7 @@ DEPO=/var/lib/mranduvos/depo
 # Gizli anahtar yalnız root'ta; açık anahtar .sources dosyasındaki Signed-By yolunda.
 GNUPG=/var/lib/mranduvos/depo-gpg
 ACIK=/var/lib/mranduvos/depo-anahtar.gpg
-ADRES="https://github.com/emreanduv/mranduvos/releases/latest/download"
+ADRES="${MRANDUVOS_ADRES:-https://github.com/emreanduv/mranduvos/releases/latest/download}"
 [ "$(id -u)" = 0 ] || exit 0
 mkdir -p "$DEPO"
 
@@ -78,10 +79,14 @@ dpkg --compare-versions "$YENI" gt "$SIMDIKI" || exit 0
 echo "MrAnduvOS $YENI indiriliyor…"
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
-for f in SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb; do
+for f in SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do
   curl -fsSLo "$GECICI/$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: indirilemedi, sonra denenecek"; exit 0; }
 done
-( cd "$GECICI" && sha256sum -c --quiet SHA256SUMS ) || { echo "MrAnduvOS: doğrulama tutmadı, paketler alınmadı"; exit 0; }
+/usr/lib/mranduvos/imza-dogrula "$GECICI" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb \
+  || { echo "MrAnduvOS: doğrulama tutmadı, paketler alınmadı"; exit 0; }
+for p in mranduvos-tema mranduvos-karsilama; do
+  [ "$(dpkg-deb -f "$GECICI/$p.deb" Version 2>/dev/null)" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü duyurulanla aynı değil, alınmadı"; exit 0; }
+done
 rm -f "$DEPO"/*.deb
 mv "$GECICI"/*.deb "$DEPO"/
 echo "$YENI" > "$DEPO/SURUM"
