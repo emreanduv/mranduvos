@@ -19,8 +19,8 @@ jobs:
           sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb fonts-inter >/dev/null
       - name: Kabuk betikleri
         run: |
-          shellcheck -S warning derle.sh paketler/paketle.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/arm-deneme.sh \
+          shellcheck -S warning derle.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh belge/imza-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/arm-deneme.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
@@ -59,6 +59,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Çökme kaydı denemesi
         run: bash belge/cokme-deneme.sh
+
+  imza:
+    # İmzalı güncelleme (belge/IMZA.md): geçici anahtarlarla doğru/bozuk/yanlış anahtar/eksik imza/yarım dosya
+    # ve imzasız eski sürümden geçiş; temiz Debian 13'te gerçek paketler, gerçek apt.
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: apt-get update -qq && apt-get install -y -qq gnupg gpgv curl python3 ca-certificates >/dev/null
+      - name: İmza denemesi
+        run: bash belge/imza-deneme.sh
 
   oyun-paketi:
     # Oyun paketi temiz Debian 13'te, MrAnduvOS'un depo ayarlarıyla kurulabiliyor mu?

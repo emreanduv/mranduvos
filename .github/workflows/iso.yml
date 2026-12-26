@@ -65,6 +65,7 @@ jobs:
             -e MRANDUVOS_MASAUSTU="${{ matrix.masaustu }}" \
             -e MRANDUVOS_MIMARI="${{ matrix.mimari }}" \
             -e MRANDUVOS_CALISMA=/tmp/derleme \
+            -e MRANDUVOS_IMZA_SART="${{ github.ref == 'refs/heads/main' && '1' || '' }}" \
             debian:trixie ./derle.sh
 
       - name: Derleme günlüğü
@@ -119,6 +120,7 @@ jobs:
       - name: Kendini güncelleme dosyaları (kurulu sistemler bunları günde bir kez çeker)
         env:
           SURUM: ${{ needs.surum.outputs.surum }}
+          MRANDUVOS_IMZA_SART: ${{ github.ref == 'refs/heads/main' && '1' || '' }}
         run: |
           mkdir -p _cikti
           TEMA_REF="${{ needs.surum.outputs.tema }}" bash tasarim/gece-ufku-esitle.sh _cikti/gece-ufku-kaynak.txt
@@ -134,6 +136,22 @@ jobs:
           pattern: iso-*
           merge-multiple: true
           path: _cikti
+
+      - name: İmzala (belge/IMZA.md; main'de anahtar yoksa yayın durur)
+        env:
+          MRANDUVOS_IMZA_ANAHTARI: ${{ github.ref == 'refs/heads/main' && secrets.MRANDUVOS_IMZA_ANAHTARI || '' }}
+          MRANDUVOS_IMZA_PAROLA: ${{ github.ref == 'refs/heads/main' && secrets.MRANDUVOS_IMZA_PAROLA || '' }}
+        run: |
+          set -uo pipefail
+          ( cd _cikti && cat ./*.iso.sha256 > ISO-SHA256SUMS )
+          ./imza/imzala.sh _cikti/SHA256SUMS _cikti/ISO-SHA256SUMS; s=$?
+          if [ $s -ne 0 ]; then
+            if [ "$GITHUB_REF_NAME" = main ] || [ $s -ne 3 ]; then
+              echo "::error::İmzasız yayın yapılmaz: imzalı güncellemeyi bekleyen bilgisayarlar onu kurmaz."; exit 1
+            fi
+            echo "::warning::Deneme yayını imzasız (main dışı)."
+          fi
+          # gizli değişken bu adımdan sonra hiçbir yerde kullanılmaz
 
       - name: Release'e koy
         env:

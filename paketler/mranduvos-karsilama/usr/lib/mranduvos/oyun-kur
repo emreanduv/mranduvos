@@ -2,7 +2,8 @@
 """Mr. Anduv! oyunlarını MrAnduvOS'a kurar ve günceller (pkexec ile root).
 
 Kaynak: emreanduv/mranduvos "oyunlar" Release'i (her gün main'deki son sürümle yenilenir).
-Her dosya SHA256SUMS ile denetlenir; yalnız listedeki anahtarlar kurulur.
+oyunlar-SHA256SUMS bizim anahtarımızla imzalı olmalı (imza-dogrula, belge/IMZA.md); her dosya bu
+imzalı özetle denetlenir. İmza tutmazsa hiçbir şey kurulmaz, kurulu sürümler kalır. Yalnız listedeki anahtarlar kurulur.
 Kullanım: oyun-kur <anahtar>... | --hepsi | --guncelle | --kaldir <anahtar>
 """
 import hashlib
@@ -13,12 +14,18 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 
 SISTEM_LISTE = "/usr/share/mranduvos/oyunlar.json"
-GUNCEL_LISTE = "/var/lib/mranduvos/oyunlar.json"  # Release'teki son liste (SHA256SUMS ile denetlenir)
+GUNCEL_LISTE = "/var/lib/mranduvos/oyunlar.json"  # Release'teki son liste (imzalı özetle denetlenir)
 KOK = "/opt/mranduvos/oyunlar"
 ADRES = "https://github.com/emreanduv/mranduvos/releases/download/oyunlar/"
+DOGRULA = "/usr/lib/mranduvos/imza-dogrula"
+
+
+class ImzaHatasi(Exception):
+    pass
 SIMGELER = ("mranduvos-simge.png", "simge-512.png", "icon-512.png", "simge-192.png", "icon-192.png", "icons/icon-512.webp",
             "icons/icon-512.png", "assets/icon.png", "icon.png", "simge.png", "favicon.png")
 
@@ -33,8 +40,28 @@ def indir(ad, hedef=None):
 
 
 def ozetler():
-    satirlar = indir("oyunlar-SHA256SUMS").decode().splitlines()
-    return {p[1].lstrip("*"): p[0] for p in (s.split() for s in satirlar) if len(p) == 2}
+    """İmzası doğrulanmış özet listesi; imza yoksa ya da tutmuyorsa ImzaHatasi."""
+    with tempfile.TemporaryDirectory() as d:
+        ozet = os.path.join(d, "oyunlar-SHA256SUMS")
+        indir("oyunlar-SHA256SUMS", ozet)
+        try:
+            indir("oyunlar-SHA256SUMS.sig", ozet + ".sig")
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+        s = subprocess.run([DOGRULA, d, "oyunlar-SHA256SUMS"], capture_output=True, text=True)
+        if s.returncode != 0:
+            raise ImzaHatasi((s.stdout + s.stderr).strip() or "imza tutmadı")
+        with open(ozet, encoding="utf-8") as f:
+            satirlar = f.read().splitlines()
+    oz = {}
+    for p in (s.split() for s in satirlar):
+        if len(p) == 2:
+            ad = p[1].lstrip("*")
+            if ad in oz:  # aynı dosyaya iki özet: hangisinin doğru olduğu bilinemez
+                raise ImzaHatasi(f"{ad} özette iki kez var")
+            oz[ad] = p[0]
+    return oz
 
 
 def sha(yol):
@@ -132,6 +159,8 @@ def main():
             oz = ozetler()
             liste_tazele(oz)
             oyunlar = liste_oku()
+        except ImzaHatasi as e:
+            sys.exit(f"Oyun güncellemesi doğrulanamadı, kurulu sürümler kalıyor: {e}")
         except (OSError, ValueError) as e:
             sys.exit(f"Oyun listesine ulaşılamadı (internet?): {e}")
     if a[0] == "--kaldir":
