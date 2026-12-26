@@ -16,7 +16,7 @@ bekle(){ for _ in $(seq 60); do [ "$(kez "$1")" -ge "$2" ] && return 0; sleep 1;
 
 sudo timedatectl set-ntp false 2>/dev/null || true
 sudo systemctl stop chrony chronyd systemd-timesyncd 2>/dev/null || true
-sudo mkdir -p /usr/lib/mranduvos
+sudo mkdir -p /opt/mranduvos/oyunlar   # oyun güncellemesinin koşulu
 for ad in guncelle oyun-guncelle; do
   sudo cp "$K/lib/systemd/system/mranduvos-$ad.service" "$K/lib/systemd/system/mranduvos-$ad.timer" $B/
   # servisin kendisi yerine sayaç; açılış tetiği geçmişte kalsın (bilgisayar çoktan açık)
