@@ -20,7 +20,7 @@ sudo mkdir -p /opt/mranduvos/oyunlar   # oyun güncellemesinin koşulu
 for ad in guncelle oyun-guncelle; do
   sudo cp "$K/lib/systemd/system/mranduvos-$ad.service" "$K/lib/systemd/system/mranduvos-$ad.timer" $B/
   # servisin kendisi yerine sayaç; açılış tetiği geçmişte kalsın (bilgisayar çoktan açık)
-  sudo sed -i -e '/^ExecStart=/d' -e "/^\[Service\]/a ExecStart=/bin/sh -c 'date >>/run/deneme-$ad'" "$B/mranduvos-$ad.service"
+  sudo sed -i -e '/^ExecStart=/d' -e "/^\[Service\]/a ExecStart=/bin/sh -c 'date +%%F_%%T >>/run/deneme-$ad'" "$B/mranduvos-$ad.service"
   sudo sed -i 's/^OnBootSec=.*/OnBootSec=1s/' "$B/mranduvos-$ad.timer"
 done
 
@@ -35,19 +35,27 @@ bak "OnBootSec + OnUnitActiveSec: elapsed, bir daha uyanmıyor" '[ "$(alt mrandu
 
 echo "2) Takılı kalan bilgisayara yeni paket gelince"
 sudo cp /tmp/yeni.timer $B/mranduvos-guncelle.timer
+# rastgele bekleme kısaltılır: saat ileri alınınca systemd bunu yeni açılıştan sayar, 15 dk denemeyi uzatırdı
+sudo sed -i 's/^RandomizedDelaySec=.*/RandomizedDelaySec=5s/' $B/mranduvos-guncelle.timer $B/mranduvos-oyun-guncelle.timer
 ISLEV="$(sed -n '/^  zamanla() {/,/^  }/p' "$K/DEBIAN/postinst")"
 bak "postinst'te zamanla işlevi var" '[ -n "$ISLEV" ]'
 printf 'systemctl daemon-reload\n%s\nzamanla mranduvos-guncelle.timer\nzamanla mranduvos-oyun-guncelle.timer\n' "$ISLEV" | sudo sh -e
 for ad in guncelle oyun-guncelle; do bak "mranduvos-$ad.timer yeniden bekliyor" "[ \"\$(alt mranduvos-$ad.timer)\" = waiting ]"; done
 
+bak "kaçırdığı güncellemeyi hemen yaptı" "bekle guncelle 1"
+
 echo "3) Bilgisayar hiç kapanmadan, arada paket kurulumları olurken üç gün"
 sudo systemctl daemon-reload
-G0=$(kez guncelle); O0=$(kez oyun-guncelle)
+G0=$(kez guncelle); O0=$(kez oyun-guncelle); echo "  önceki çalışma: $G0 / $O0"
 for gun in 1 2 3; do
-  sudo date -s "$(date -d 'tomorrow 00:20' '+%F %T')" >/dev/null   # 15 dk'lık rastgele bekleme geçmiş olur
+  sudo date -s "$(date -d 'tomorrow 00:20' '+%F %T')" >/dev/null
   bak "$gun. gün: güncelleme çalıştı" "bekle guncelle $((G0 + gun))"
   bak "$gun. gün: oyun güncellemesi çalıştı" "bekle oyun-guncelle $((O0 + gun))"
   sudo systemctl daemon-reload
 done
-[ $hata = 0 ] || systemctl list-timers --all --no-pager | grep -E 'NEXT|mranduvos' || true
+if [ $hata != 0 ]; then
+  systemctl list-timers --all --no-pager | grep -E 'NEXT|mranduvos' || true
+  sudo tail -n 9 /run/deneme-guncelle /run/deneme-oyun-guncelle || true
+  sudo journalctl -b -o short-precise --no-pager -u 'mranduvos-*' | tail -n 60 || true
+fi
 exit $hata
