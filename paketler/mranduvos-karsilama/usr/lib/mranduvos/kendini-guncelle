@@ -2,8 +2,10 @@
 # MrAnduvOS'un kendi paketlerini (görünüm, karşılama, düzeltmeler) GitHub'daki son
 # sürümden kendiliğinden günceller. Kullanıcıya iş düşmez; günde bir ve açılıştan
 # birkaç dakika sonra çalışır. Debian güvenlik güncellemelerini unattended-upgrades yapar.
+# İmzalı güncelleme (belge/IMZA.md): SHA256SUMS bizim anahtarımızla imzalı değilse, bir paket
+# özette yoksa ya da tutmuyorsa hiçbir şey kurulmaz; kurulu sürüm çalışmaya devam eder.
 set -e
-ADRES="https://github.com/emreanduv/mranduvos/releases/latest/download"
+ADRES="${MRANDUVOS_ADRES:-https://github.com/emreanduv/mranduvos/releases/latest/download}"
 grep -qw 'boot=live' /proc/cmdline && exit 0
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
@@ -15,10 +17,16 @@ if ! dpkg --compare-versions "$YENI" gt "$SIMDIKI"; then
 fi
 echo "MrAnduvOS $SIMDIKI → $YENI"
 cd "$GECICI"
-for f in SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb; do
-  curl -fsSLo "$f" --max-time 300 "$ADRES/$f"
+for f in SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do
+  curl -fsSLo "$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: $f indirilemedi, kurulu sürüm kalıyor"; exit 1; }
 done
-sha256sum -c SHA256SUMS
+/usr/lib/mranduvos/imza-dogrula "$GECICI" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb \
+  || { echo "MrAnduvOS: güncelleme doğrulanamadı, kurulu sürüm ($SIMDIKI) kalıyor"; exit 1; }
+# İmzalı paketin içindeki sürüm, duyurulan sürümle aynı olmalı (eski bir imzalı paket yeni diye sunulamaz)
+for p in mranduvos-tema mranduvos-karsilama; do
+  v="$(dpkg-deb -f "$p.deb" Version 2>/dev/null)"
+  [ "$v" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü ($v) duyurulanla ($YENI) aynı değil, kurulmadı"; exit 1; }
+done
 export DEBIAN_FRONTEND=noninteractive
 /usr/lib/mranduvos/canli-kaynak-temizle || true
 MRANDUVOS_YEREL_DEPO_ATLA=1 apt-get update -qq || true

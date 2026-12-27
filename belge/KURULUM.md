@@ -32,4 +32,7 @@ Açılışta **F2** (bazı modellerde **Del**) ile BIOS'a gir:
 - Claude'u aç, hesabınla giriş yap.
 - Oyun istersen: Karşılama → **Oyunlar** → **Oyun paketini kur**.
 
+## Güncelleme gelmiyorsa
+Güncellemeler kendiliğinden gelir. Günlerdir gelmediyse bilgisayarı yeniden başlat, internete bağlı bırak: güncelleme açılıştan sonraki yarım saat içinde başlar. Beklemek istemezsen Karşılama → **Güncellemeler**'e dokun. (21 Aralık 2026 sürümünde günlük güncelleme durabiliyordu; bu, yeni sürümde düzeldi.)
+
 Bir Mr. Anduv! yapımıdır. · 1923

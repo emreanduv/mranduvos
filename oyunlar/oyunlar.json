@@ -229,7 +229,6 @@
    "dal": "champion-4",
    "dizin": "www",
    "yapi": "",
-   "km3": true,
    "tur": "oyun",
    "port": 19251,
    "tr": "Kulübünü seç, sezonu yönet",
@@ -258,6 +257,39 @@
    "port": 19253,
    "tr": "Kapadokya'da hanını işlet",
    "en": "Run your inn in Cappadocia"
+  },
+  {
+   "anahtar": "gezi-pasaportu",
+   "ad": "Gezi Pasaportu",
+   "repo": "yasam-rehberi",
+   "dizin": "gezi-pasaportu/www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19254,
+   "tr": "Gittiğin ülkeleri ve şehirleri işaretle, haritan dolsun",
+   "en": "Mark the countries and cities you have visited and fill your map"
+  },
+  {
+   "anahtar": "saat-vitrini",
+   "ad": "Saat Vitrini",
+   "repo": "yasam-rehberi",
+   "dizin": "saat-vitrini/www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19255,
+   "tr": "Markaların mağazalarındaki saatler tek vitrinde (internet ister)",
+   "en": "Watches from brand stores in Türkiye in one showcase (Turkish, needs internet)"
+  },
+  {
+   "anahtar": "firsat-vitrini",
+   "ad": "Fırsat Vitrini",
+   "repo": "yasam-rehberi",
+   "dizin": "firsat-akisi/www",
+   "yapi": "",
+   "tur": "uygulama",
+   "port": 19256,
+   "tr": "Market katalogları ve mağaza kampanyaları tek yerde (internet ister)",
+   "en": "Turkish store catalogues and deals in one place (Turkish, needs internet)"
   }
  ]
 }

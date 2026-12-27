@@ -1,0 +1,219 @@
+#!/bin/bash
+# İmzalı güncelleme denemesi (belge/IMZA.md, yol haritası 1 ve 2).
+# Geçici iki anahtar üretir (biri doğru, biri yabancı), gerçek paketleri derler, yayını yerel bir sunucudan verir ve
+# gerçek kendini-guncelle / yerel-depo / oyun-kur / imzala.sh ile şunları dener:
+#   doğru imza · bozuk paket · yanlış anahtar · eksik imza · yarım inen dosya (iki türlü) · özette eksik satır ·
+#   eski imzalı paketin yeni diye sunulması · imzasız eski sürümden geçiş (eski betikler) · apt'nin yerel depo imzası.
+# Gerçek anahtar kullanılmaz, hiçbir anahtar diske kalıcı yazılmaz. root ister (Debian 13 kapsayıcısında: CI "imza" işi).
+# MrAnduvOS kurulu bir bilgisayarda çalışmaz (kendi araçlarının üstüne yazardı).
+set -uo pipefail
+KOK="$(cd "$(dirname "$0")/.." && pwd)"
+[ "$(id -u)" -eq 0 ] || { echo "root olarak çalıştır"; exit 1; }
+if [ -e /usr/lib/mranduvos/karsilama.py ] && [ -z "${MRANDUVOS_DENEME_ZORLA:-}" ]; then
+  echo "Bu bilgisayarda MrAnduvOS kurulu; deneme yalnız kapsayıcıda çalışır."; exit 1
+fi
+for k in gpg gpgv curl python3 dpkg-deb sha256sum; do command -v "$k" >/dev/null || { echo "eksik: $k"; exit 1; }; done
+
+T="$(mktemp -d)"
+SUNUCU=""
+# Deneme yalnız kendi koyduğunu kaldırır (kapsayıcıda önceden bu dizinler yoksa)
+KALDIR=""; for d in /usr/lib/mranduvos /usr/share/mranduvos /var/lib/mranduvos; do [ -e "$d" ] || KALDIR="$KALDIR $d"; done
+temizle() {
+  [ -n "$SUNUCU" ] && kill "$SUNUCU" 2>/dev/null
+  gpgconf --homedir "$T/g" --kill all >/dev/null 2>&1; rm -rf "$T"
+  # shellcheck disable=SC2086
+  [ -n "$KALDIR" ] && rm -rf $KALDIR
+}
+trap temizle EXIT
+hata=0
+tamam() { echo "tamam  $*"; }
+kotu() { echo "HATA   $*"; hata=$((hata + 1)); }
+
+echo "==> Geçici anahtarlar (yalnız bu deneme için; sonunda silinir)"
+export GNUPGHOME="$T/g"; mkdir -m 700 "$GNUPGHOME"
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' --quick-gen-key 'Deneme dogru' ed25519 sign never 2>/dev/null
+gpg --batch --quiet --pinentry-mode loopback --passphrase '' --quick-gen-key 'Deneme yabanci' ed25519 sign never 2>/dev/null
+FA="$(gpg --with-colons --list-keys 'Deneme dogru' | awk -F: '/^fpr/{print $10; exit}')"
+FB="$(gpg --with-colons --list-keys 'Deneme yabanci' | awk -F: '/^fpr/{print $10; exit}')"
+mkdir -p "$T/anahtarlar"
+gpg --armor --export "$FA" > "$T/anahtarlar/deneme.asc"
+GIZLI_A="$(gpg --batch --pinentry-mode loopback --passphrase '' --armor --export-secret-keys "$FA")"
+GIZLI_B="$(gpg --batch --pinentry-mode loopback --passphrase '' --armor --export-secret-keys "$FB")"
+unset GNUPGHOME
+export MRANDUVOS_ANAHTAR_DIZIN="$T/anahtarlar"
+
+echo "==> Paketler (1.0 kurulu sanılan, 2.0 yeni)"
+"$KOK/paketler/paketle.sh" "$T/p1" 1.0 >/dev/null || { echo "paketleme 1.0 olmadı"; exit 1; }
+"$KOK/paketler/paketle.sh" "$T/p2" 2.0 >/dev/null || { echo "paketleme 2.0 olmadı"; exit 1; }
+mkdir -p "$T/kok"; dpkg-deb -x "$T"/p2/mranduvos-karsilama_2.0_all.deb "$T/kok"
+[ -s "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" ] && tamam "pakette imza anahtarlığı var" || kotu "pakette anahtarlık yok"
+# Yalnız denenen araçlar ve anahtarlık sisteme konur (apt ayarlarına dokunulmaz)
+install -d /usr/lib/mranduvos /usr/share/mranduvos/imza
+for a in kendini-guncelle yerel-depo imza-dogrula oyun-kur; do install -m755 "$T/kok/usr/lib/mranduvos/$a" /usr/lib/mranduvos/; done
+install -m644 "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" /usr/share/mranduvos/imza/
+
+# Taklit komutlar: apt-get kurmaz, yalnız çağrıldığını yazar; kurulu sürüm 1.0 sanılır
+mkdir -p "$T/bin"
+printf '#!/bin/sh\necho "$*" >> %s/apt.log\n' "$T" > "$T/bin/apt-get"
+printf '#!/bin/sh\necho 1.0\n' > "$T/bin/dpkg-query"
+chmod +x "$T/bin/"*
+export PATH="$T/bin:$PATH"
+
+echo "==> Yayınlar"
+Y="$T/yayin"
+yayin() {  # yayin <ad> <anahtar: A|B|yok> [paket dizini]
+  local d="$Y/$1" p="${3:-$T/p2}"
+  mkdir -p "$d"; echo 2.0 > "$d/SURUM"
+  cp "$p"/mranduvos-tema_*_all.deb "$d/mranduvos-tema.deb"; cp "$p"/mranduvos-karsilama_*_all.deb "$d/mranduvos-karsilama.deb"
+  ( cd "$d" && sha256sum mranduvos-tema.deb mranduvos-karsilama.deb > SHA256SUMS )
+  case "$2" in
+    A) MRANDUVOS_IMZA_ANAHTARI="$GIZLI_A" "$KOK/imza/imzala.sh" "$d/SHA256SUMS" >/dev/null ;;
+    B) # yabancı anahtar imzala.sh'den geçemez; saldırgan kendi gpg'siyle imzalar
+       GNUPGHOME="$T/g" gpg --batch --yes --quiet --pinentry-mode loopback --passphrase '' -u "$FB" --detach-sign -o "$d/SHA256SUMS.sig" "$d/SHA256SUMS" ;;
+  esac
+}
+yayin dogru A
+yayin yanlis B
+yayin eksik yok
+yayin bozuk A; printf 'x' >> "$Y/bozuk/mranduvos-karsilama.deb"
+yayin yarim A; head -c 4000 "$Y/yarim/mranduvos-tema.deb" > "$Y/yarim/t" && mv "$Y/yarim/t" "$Y/yarim/mranduvos-tema.deb"
+yayin kesik A
+yayin eksiksatir A; ( cd "$Y/eksiksatir" && sha256sum mranduvos-karsilama.deb > SHA256SUMS && rm -f SHA256SUMS.sig \
+  && MRANDUVOS_IMZA_ANAHTARI="$GIZLI_A" "$KOK/imza/imzala.sh" SHA256SUMS >/dev/null )
+yayin eskipaket A "$T/p1"          # imzası doğru ama içindeki sürüm 1.0, duyurulan 2.0
+
+# Yerel sunucu: "kesik" yayınında .deb'ler yarıda kesilir (bağlantı kopar)
+cat > "$T/sunucu.py" <<'PY'
+import http.server, os, sys
+kok = sys.argv[1]
+class H(http.server.SimpleHTTPRequestHandler):
+    def __init__(s, *a, **k): super().__init__(*a, directory=kok, **k)
+    def log_message(s, *a): pass
+    def do_GET(s):
+        yol = os.path.join(kok, s.path.lstrip("/"))
+        if "/kesik/" in s.path and s.path.endswith(".deb") and os.path.isfile(yol):
+            veri = open(yol, "rb").read()
+            s.send_response(200); s.send_header("Content-Length", str(len(veri))); s.end_headers()
+            s.wfile.write(veri[: len(veri) // 2]); s.wfile.flush(); s.connection.close(); return
+        return super().do_GET()
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+open(os.path.join(kok, ".port"), "w").write(str(srv.server_address[1]))
+srv.serve_forever()
+PY
+python3 "$T/sunucu.py" "$Y" & SUNUCU=$!
+for _ in $(seq 50); do [ -s "$Y/.port" ] && break; sleep 0.1; done
+URL="http://127.0.0.1:$(cat "$Y/.port")"
+
+echo "==> kendini-guncelle (yeni, imzalı)"
+dene() {  # dene <yayın> <kurmalı mı: evet|hayir> <açıklama>
+  : > "$T/apt.log"
+  MRANDUVOS_ADRES="$URL/$1" /usr/lib/mranduvos/kendini-guncelle > "$T/cikti.log" 2>&1
+  if grep -q 'install' "$T/apt.log"; then kurdu=evet; else kurdu=hayir; fi
+  if [ "$kurdu" = "$2" ]; then tamam "$3"; else kotu "$3 (kurdu=$kurdu)"; sed 's/^/       /' "$T/cikti.log"; fi
+}
+dene dogru evet "doğru imza: kuruldu"
+dene bozuk hayir "bozuk paket: kurulmadı, eski sürüm kaldı"
+dene yanlis hayir "yanlış anahtarla imza: kurulmadı"
+dene eksik hayir "eksik imza: kurulmadı"
+dene yarim hayir "yarım inen dosya (kısa dosya): kurulmadı"
+dene kesik hayir "yarım inen dosya (bağlantı koptu): kurulmadı"
+dene eksiksatir hayir "özette satırı olmayan paket: kurulmadı"
+dene eskipaket hayir "eski imzalı paket yeni diye sunuldu: kurulmadı"
+grep -q 'imzası tutmadı' <(MRANDUVOS_ADRES="$URL/yanlis" /usr/lib/mranduvos/kendini-guncelle 2>&1) \
+  && tamam "kullanıcıya sebep yazılıyor (imza tutmadı)" || kotu "sebep yazılmıyor"
+rm -f /usr/share/mranduvos/imza/anahtarlik.gpg
+dene dogru hayir "anahtarlığı olmayan sistem hiçbir şey kurmuyor"
+install -m644 "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" /usr/share/mranduvos/imza/
+
+echo "==> İmzasız eski sürümden geçiş (main'deki eski betikler, imzalı yeni yayın)"
+eski() { sed "s|^ADRES=.*|ADRES=\"$URL/dogru\"|" "$KOK/belge/imza-deneme/$1" > "$T/$1"; chmod +x "$T/$1"; }
+eski eski-kendini-guncelle; : > "$T/apt.log"
+"$T/eski-kendini-guncelle" > "$T/cikti.log" 2>&1
+grep -q 'mranduvos-karsilama.deb' "$T/apt.log" && tamam "eski kendini-guncelle imzalı yeni sürümü kuruyor" \
+  || { kotu "eski kendini-guncelle yeni sürümü kuramadı"; sed 's/^/       /' "$T/cikti.log"; }
+eski eski-kur.sh; : > "$T/apt.log"
+( cd "$T" && sh "$T/eski-kur.sh" > "$T/cikti.log" 2>&1 )
+grep -q 'mranduvos-karsilama.deb' "$T/apt.log" && tamam "eski kur.sh imzalı yeni sürümü kuruyor" || kotu "eski kur.sh kuramadı"
+dpkg-deb -c "$Y/dogru/mranduvos-karsilama.deb" | grep 'imza/anahtarlik.gpg' >/dev/null \
+  && tamam "geçişte gelen paket anahtarlığı getiriyor (sonraki güncelleme imzalı)" || kotu "geçiş paketi anahtarlık getirmiyor"
+
+echo "==> yerel-depo (apt update yolu) ve apt'nin imza denetimi"
+DEPO=/var/lib/mranduvos/depo
+rm -rf /var/lib/mranduvos/depo /var/lib/mranduvos/depo-gpg /var/lib/mranduvos/depo-anahtar.gpg
+eski eski-yerel-depo
+"$T/eski-yerel-depo" >/dev/null 2>&1
+[ -f "$DEPO/mranduvos-karsilama.deb" ] && tamam "eski yerel-depo imzalı yeni sürümü alıyor" || kotu "eski yerel-depo yeni sürümü alamadı"
+rm -rf "$DEPO"
+MRANDUVOS_ADRES="$URL/yanlis" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
+[ ! -f "$DEPO/mranduvos-karsilama.deb" ] && tamam "yerel-depo yanlış imzalı paketi almıyor" || kotu "yerel-depo yanlış imzalıyı aldı"
+MRANDUVOS_ADRES="$URL/eksik" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
+[ ! -f "$DEPO/mranduvos-karsilama.deb" ] && tamam "yerel-depo imzasız paketi almıyor" || kotu "yerel-depo imzasızı aldı"
+MRANDUVOS_ADRES="$URL/dogru" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
+[ -f "$DEPO/mranduvos-karsilama.deb" ] && [ -s "$DEPO/InRelease" ] && tamam "yerel-depo doğru imzalıyı alıp depoyu imzaladı" || kotu "yerel-depo doğru imzalıyı almadı"
+if command -v /usr/bin/apt-get >/dev/null; then
+  mkdir -p "$T/apt/kaynak" "$T/apt/lists/partial" "$T/apt/cache/archives/partial"
+  cp "$T/kok/etc/apt/sources.list.d/mranduvos-yerel.sources" "$T/apt/kaynak/"
+  if grep -qi '^Trusted:' "$T/apt/kaynak/mranduvos-yerel.sources"; then kotu "yerel depo hâlâ Trusted"; else tamam "yerel depo kaydında Trusted yok"; fi
+  APT=(/usr/bin/apt-get -o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts="$T/apt/kaynak" -o Dir::State::Lists="$T/apt/lists"
+       -o Dir::Cache="$T/apt/cache" -o APT::Sandbox::User=root -o Debug::NoLocking=1)
+  if "${APT[@]}" update > "$T/apt-u.log" 2>&1 && ! grep -qE '^(W|E):' "$T/apt-u.log" \
+     && /usr/bin/apt-cache -o Dir::Etc::SourceList=/dev/null -o Dir::Etc::SourceParts="$T/apt/kaynak" -o Dir::State::Lists="$T/apt/lists" \
+        -o Dir::Cache="$T/apt/cache" policy mranduvos-karsilama | grep 'Candidate: 2.0' >/dev/null; then
+    tamam "apt imzalı yerel depoyu uyarısız okuyor (2.0 aday)"
+  else kotu "apt yerel depoyu okuyamadı"; sed 's/^/       /' "$T/apt-u.log"; fi
+  sed -i 's/^Origin: MrAnduvOS/Origin: Kurcalanmis/' "$DEPO/InRelease"
+  rm -rf "$T/apt/lists"; mkdir -p "$T/apt/lists/partial"
+  if "${APT[@]}" update > "$T/apt-u.log" 2>&1 && ! grep -qE '^(W|E):' "$T/apt-u.log"; then
+    kotu "apt kurcalanmış yerel depoyu kabul etti"
+  else tamam "apt kurcalanmış yerel depoyu reddediyor"; fi
+fi
+
+echo "==> oyun-kur (oyun paketleri)"
+O="$Y/oyunlar"; mkdir -p "$O"
+oyunlar() {  # oyunlar <ad> <A|B|yok>
+  local d="$O/$1"; mkdir -p "$d"; echo '{"oyunlar":[]}' > "$d/oyunlar.json"; printf 'oyun' > "$d/oyun-x.tar.gz"
+  ( cd "$d" && sha256sum oyun-x.tar.gz oyunlar.json > oyunlar-SHA256SUMS )
+  case "$2" in
+    A) MRANDUVOS_IMZA_ANAHTARI="$GIZLI_A" "$KOK/imza/imzala.sh" "$d/oyunlar-SHA256SUMS" >/dev/null ;;
+    B) GNUPGHOME="$T/g" gpg --batch --yes --quiet --pinentry-mode loopback --passphrase '' -u "$FB" --detach-sign -o "$d/oyunlar-SHA256SUMS.sig" "$d/oyunlar-SHA256SUMS" ;;
+  esac
+}
+oyunlar dogru A; oyunlar yanlis B; oyunlar eksik yok; oyunlar bozuk A; echo "0000  oyun-y.tar.gz" >> "$O/bozuk/oyunlar-SHA256SUMS"
+cat > "$T/oyun.py" <<'PY'
+import importlib.machinery, importlib.util, sys
+y = importlib.machinery.SourceFileLoader("oyunkur", "/usr/lib/mranduvos/oyun-kur")
+m = importlib.util.module_from_spec(importlib.util.spec_from_loader("oyunkur", y)); y.exec_module(m)
+m.ADRES = sys.argv[1]
+try:
+    oz = m.ozetler(); print("kabul", len(oz))
+except m.ImzaHatasi as e:
+    print("ret", e)
+PY
+for d in "dogru kabul" "yanlis ret" "eksik ret" "bozuk ret"; do
+  set -- $d
+  s="$(python3 "$T/oyun.py" "$URL/oyunlar/$1/")"
+  case "$s" in "$2"*) tamam "oyun-kur $1: $2" ;; *) kotu "oyun-kur $1: beklenen $2, çıkan: $s" ;; esac
+done
+sed "s|^ADRES = .*|ADRES = \"$URL/oyunlar/dogru/\"|" "$KOK/belge/imza-deneme/eski-oyun-kur" > "$T/eski-oyun-kur"
+python3 - "$T/eski-oyun-kur" <<'PY' && tamam "eski oyun-kur imzalı yeni oyun listesini okuyor" || kotu "eski oyun-kur yeni listeyi okuyamadı"
+import importlib.machinery, importlib.util, sys
+y = importlib.machinery.SourceFileLoader("eski", sys.argv[1]); m = importlib.util.module_from_spec(importlib.util.spec_from_loader("eski", y)); y.exec_module(m)
+sys.exit(0 if "oyun-x.tar.gz" in m.ozetler() else 1)
+PY
+
+echo "==> imzala.sh (yayın tarafı)"
+echo deneme > "$T/dosya"
+MRANDUVOS_IMZA_ANAHTARI="" "$KOK/imza/imzala.sh" "$T/dosya" >/dev/null 2>&1; s=$?
+[ $s -eq 3 ] && [ ! -e "$T/dosya.sig" ] && tamam "anahtar yokken imzalamıyor (çıkış 3)" || kotu "anahtarsız imzala.sh çıkışı $s"
+MRANDUVOS_IMZA_ANAHTARI="$GIZLI_B" "$KOK/imza/imzala.sh" "$T/dosya" >/dev/null 2>&1; s=$?
+[ $s -ne 0 ] && [ ! -e "$T/dosya.sig" ] && tamam "anahtarlıkta olmayan anahtarla imzalamıyor" || kotu "yabancı anahtarla imzaladı"
+MRANDUVOS_IMZA_ANAHTARI="$GIZLI_A" "$KOK/imza/imzala.sh" "$T/dosya" >/dev/null 2>&1 && \
+  GNUPGHOME="$T/g" gpgv --keyring "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" "$T/dosya.sig" "$T/dosya" >/dev/null 2>&1 \
+  && tamam "doğru anahtarla imza, bilgisayarın anahtarlığıyla doğrulanıyor (ISO özeti de böyle)" || kotu "imza doğrulanamadı"
+cp "$T/anahtarlar/deneme.asc" "$T/gizli.asc"; GNUPGHOME="$T/g" gpg --batch --pinentry-mode loopback --passphrase '' --armor --export-secret-keys "$FA" >> "$T/gizli.asc"
+mkdir -p "$T/sizinti"; cp "$T/gizli.asc" "$T/sizinti/"
+MRANDUVOS_ANAHTAR_DIZIN="$T/sizinti" "$KOK/imza/anahtarlik-yap.sh" "$T/x.gpg" >/dev/null 2>&1 \
+  && kotu "gizli anahtar içeren .asc pakete alındı" || tamam "gizli anahtar içeren .asc pakete alınmıyor"
+
+echo "imza-deneme hata=$hata"
+exit $((hata > 0))
