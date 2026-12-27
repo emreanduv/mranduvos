@@ -7,6 +7,6 @@ ConditionPathIsDirectory=/opt/mranduvos/oyunlar
 [Service]
 Type=oneshot
 ExecCondition=/bin/sh -c '! grep -qw boot=live /proc/cmdline'
-ExecStart=-/usr/lib/mranduvos/bakim-sirasi /usr/lib/mranduvos/oyun-kur --guncelle
+ExecStart=-/usr/lib/mranduvos/oyun-kur --guncelle
 Nice=10
 IOSchedulingClass=idle

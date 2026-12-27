@@ -20,7 +20,7 @@ jobs:
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh belge/imza-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,bakim-sirasi,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/bakim-deneme.sh belge/yedek-duraklat-deneme.sh belge/arm-deneme.sh \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/arm-deneme.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
@@ -70,12 +70,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Günlük güncelleme denemesi
         run: bash belge/zamanlayici-deneme.sh
-      - name: Bakım sırası denemesi (yedek ve güncelleme üst üste koşmaz, oyunu bekler)
-        run: bash belge/bakim-deneme.sh
-      - name: Gerçek Timeshift yedeği duraklatılıp sürdürülünce tam mı
-        run: |
-          sudo apt-get install -y -qq timeshift >/dev/null
-          sudo bash belge/yedek-duraklat-deneme.sh
 
   imza:
     # İmzalı güncelleme (belge/IMZA.md): geçici anahtarlarla doğru/bozuk/yanlış anahtar/eksik imza/yarım dosya

@@ -104,7 +104,7 @@ jobs:
                 cp -r is/_km3web "is/$anahtar/$dizin/modern"
                 # Modern'in menü müziği (Mr. Anduv! FM): dışa aktarma bu iki dosyayı getirmez, aynı commit'in Klasik'inden gelir
                 for f in mranduv-fm.js fm-liste.js; do
-                  cp "is/$anahtar/$dizin/klasik/$f" "is/$anahtar/$dizin/modern/" || echo "::warning::$anahtar: Modern'e $f konamadı, radyo susar"
+                  cp "is/$anahtar/$dizin/klasik/$f" "is/$anahtar/$dizin/modern/" || { echo "::error::$anahtar: Modern'e $f konamadı, radyo susar"; exit 1; }
                 done
               else echo "::warning::$anahtar: Modern görünüm (KM3) derlenemedi, klasik görünümle paketlendi"; fi
             fi

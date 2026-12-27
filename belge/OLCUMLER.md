@@ -28,7 +28,7 @@ Makine: iki işlemcili iş istasyonu (32 iş parçacığı), 16 GB bellek, döne
 - Dolu takasın çoğu da çalışma artığı: geçici klasör bellekte durur ve içinde 2,5 GB dosya vardı.
 - Sistem, takas ve oyunlar aynı dönen diskte; 4 KB rastgele okumanın düşüklüğü bundandır.
 - `graphical.target` giriş ekranından çok geç geliyor: onu `e2scrub_reap.service` tutuyor (21,2 → 61,0 sn, 40 sn). İşlemcide yalnız 0,03 sn harcıyor, yani süreyi bekleyerek geçiriyor. **Olası** sebep (hizmet dosyasından okundu, burada ölçülmedi): hizmet diske ve işlemciye "boşta" önceliğiyle erişiyor, dönen diskte açılış sürerken sırası gelmiyor olabilir; yaptığı iş ise yalnız yarım kalmış denetim kopyası var mı diye bakmak. Düzeltme `e2scrub_reap.service.d/50-mranduvos.conf`: aynı bakışı systemd yapar, kopya yoksa hizmet başlamaz. **"Sonra" ölçümü bekliyor.** Ölçerken `systemd-analyze critical-chain graphical.target` çıktısına da bakılır; arkasında bekleyen başka hizmet varsa o görünür.
-- 27 Aralık 2026 açılışı: yedek 13:42-14:13, güncelleme 13:44-14:04 arası birlikte koştu; disk bekleme payı (`/proc/pressure/io`, some) %77-86, oyun penceresi 55 saniyede açılmadı. Bitince (%4) açıldı. Düzeltme `bakim-sirasi`. **"Sonra" ölçümü birleşmeden sonraki ilk açılışta.**
+- 27 Aralık 2026 açılışı: yedek 13:42-14:13, güncelleme 13:44-14:04 arası birlikte koştu; disk bekleme payı (`/proc/pressure/io`, some) %77-86, oyun penceresi 55 saniyede açılmadı. Bitince (%4) açıldı. Düzeltmesi ayrı PR'da.
 
 ## Yük altında
 
