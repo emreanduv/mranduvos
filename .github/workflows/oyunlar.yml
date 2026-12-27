@@ -100,7 +100,12 @@ jobs:
               echo "::warning::$anahtar: $dizin/index.html yok, yayındaki kalır"; koru; echo "::endgroup::"; continue
             fi
             if [ "$km3" = km3 ] && [ ! -f "is/$anahtar/$dizin/modern/index.html" ]; then
-              if km3_hazirla "$anahtar"; then cp -r is/_km3web "is/$anahtar/$dizin/modern"
+              if km3_hazirla "$anahtar"; then
+                cp -r is/_km3web "is/$anahtar/$dizin/modern"
+                # Modern'in menü müziği (Mr. Anduv! FM): dışa aktarma bu iki dosyayı getirmez, aynı commit'in Klasik'inden gelir
+                for f in mranduv-fm.js fm-liste.js; do
+                  cp "is/$anahtar/$dizin/klasik/$f" "is/$anahtar/$dizin/modern/" || echo "::warning::$anahtar: Modern'e $f konamadı, radyo susar"
+                done
               else echo "::warning::$anahtar: Modern görünüm (KM3) derlenemedi, klasik görünümle paketlendi"; fi
             fi
             # mağaza derlemesinde gizli değerden üretilen iletisim.js yoksa boş yedeği (istek hatası olmasın)

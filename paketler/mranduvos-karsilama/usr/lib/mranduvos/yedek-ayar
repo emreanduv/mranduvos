@@ -38,3 +38,7 @@ J
 fi
 # Zamanı gelen anlık görüntüyü al (Timeshift kendi takvimine göre karar verir)
 timeshift --check --scripted || true
+# Timeshift ayrıca kendi cron işlerini yazar (açılıştan 10 dk sonra ve her saat başı); onlar sıra ve oyun beklemez.
+# Aynı takvimi bu hizmet saatte bir uyguladığı için ikinci tetik kaldırılır. Yedek kapanmaz: açılış yedeği de
+# --check ile alınır. Hizmet kapatılırsa Timeshift ilk kullanımda cron işlerini kendisi geri yazar.
+rm -f /etc/cron.d/timeshift-boot /etc/cron.d/timeshift-hourly
