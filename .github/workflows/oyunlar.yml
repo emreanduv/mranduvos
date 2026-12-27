@@ -35,9 +35,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p onceki
-          # yayındaki sürümler okunamazsa dur: neyin yayında olduğu bilinmeden sürüm düşürülebilir
-          if gh release view oyunlar >/dev/null; then
+          # yayındaki sürümler okunamazsa dur: neyin yayında olduğu bilinmeden sürüm düşürülebilir; "yayın yok" yalnız 404'tür
+          if yanit=$(gh api "repos/${{ github.repository }}/releases/tags/oyunlar" --jq .id 2>&1); then
             gh release download oyunlar -p oyunlar-surum.json -p oyunlar-SHA256SUMS -D onceki
+          elif printf '%s' "$yanit" | grep -q 'HTTP 404'; then
+            echo "Yayın yok, ilk paketleme"
+          else
+            echo "::error::Yayındaki sürümler okunamadı: $yanit"; exit 1
           fi
           # yalnız onay kaydı değiştiyse ya da saat geldiyse değişmeyen ürünler korunur
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then touch hepsi
