@@ -10,7 +10,8 @@ oyun=; trap 'kill $oyun 2>/dev/null; "${sc[@]}" stop $BIRIM.service 2>/dev/null;
 export MRANDUVOS_KILIT="$T/kilit" MRANDUVOS_ARA=1 MRANDUVOS_EN_COK=60 MRANDUVOS_CALISMA="$T/run"
 mkdir -p "$T/run/1000" "$T/steamapps/common/Deneme"
 hata=0; bak() { if eval "$2"; then echo "  ✔ $1"; else echo "  ✘ $1"; hata=1; fi; }
-oyun_ac() { cp "$(command -v sleep)" "$T/steamapps/common/Deneme/oyun" 2>/dev/null; "$T/steamapps/common/Deneme/oyun" 300 & oyun=$!; sleep 0.3; }
+printf '#!/usr/bin/env python3\nimport time; time.sleep(300)\n' > "$T/steamapps/common/Deneme/oyun"; chmod +x "$T/steamapps/common/Deneme/oyun"
+oyun_ac() { "$T/steamapps/common/Deneme/oyun" & oyun=$!; sleep 0.3; }
 oyun_kapat() { kill "$oyun"; wait "$oyun" 2>/dev/null; oyun=; }
 
 cat > "$T/is" <<'I'
