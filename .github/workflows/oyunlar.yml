@@ -1,17 +1,17 @@
 name: Mr. Anduv! oyunları (MrAnduvOS paketi)
 
-# Bütün Mr. Anduv! oyun ve uygulamalarının main'deki son web sürümünü paketler ve
-# "oyunlar" Release'ine koyar. MrAnduvOS bunları indirip bilgisayarda yerel çalıştırır.
-# Saatte bir (Emre, 25 Ara 2026): yalnız son paketten beri deposu değişen ürün yeniden paketlenir;
-# değişmeyenin dosyası ve özeti olduğu gibi kalır (bilgisayarlar onu yeniden indirmez).
-# Elle çalıştırma ya da liste/iş akışı değişince hepsi baştan paketlenir.
+# Bütün Mr. Anduv! oyun ve uygulamalarını paketler ve "oyunlar" Release'ine koyar.
+# MrAnduvOS bunları indirip bilgisayarda yerel çalıştırır.
+# Dalın ucu değil, Emre'nin TestFlight'ta "tamam" dediği commit paketlenir: oyunlar/onay.json, kural oyunlar/karar.py.
+# Yalnız commit'i değişen ürün yeniden paketlenir; değişmeyenin dosyası ve özeti olduğu gibi kalır
+# (bilgisayarlar onu yeniden indirmez). Elle çalıştırma ya da liste/iş akışı değişince hepsi baştan paketlenir.
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['oyunlar/**', '.github/workflows/oyunlar.yml']
   schedule:
-    - cron: '23 * * * *'   # saatte bir: değişen ürün varsa yalnız o paketlenir
+    - cron: '23 * * * *'   # saatte bir: yarım kalan ürün varsa yeniden denenir
 
 permissions:
   contents: write
@@ -35,62 +35,68 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p onceki
-          if [ "${{ github.event_name }}" = schedule ]; then
-            gh release download oyunlar -p oyunlar-surum.json -p oyunlar-SHA256SUMS -D onceki 2>/dev/null || true
+          # yayındaki sürümler okunamazsa dur: neyin yayında olduğu bilinmeden sürüm düşürülebilir
+          if gh release view oyunlar >/dev/null; then
+            gh release download oyunlar -p oyunlar-surum.json -p oyunlar-SHA256SUMS -D onceki
+          fi
+          # yalnız onay kaydı değiştiyse ya da saat geldiyse değişmeyen ürünler korunur
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then touch hepsi
+          elif [ "${{ github.event_name }}" = push ]; then
+            degisen=$(gh api "repos/${{ github.repository }}/compare/${{ github.event.before }}...${{ github.sha }}" --jq '.files[].filename' || echo bilinmiyor)
+            if printf '%s\n' "$degisen" | grep -qE '^(oyunlar/oyunlar\.json|\.github/workflows/oyunlar\.yml|bilinmiyor)$'; then touch hepsi; fi
           fi
           ls onceki
       - name: Oyunları al, gerekeni derle, paketle
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mkdir -p cikti is
           : > is/korunan
-          # Sürüm: deponun dalındaki son commit (KM3 görünümü olanlarda + kaptan-mecit main)
-          km3_bas=$(git ls-remote https://github.com/emreanduv/kaptan-mecit refs/heads/main | cut -c1-12)
           onceki_surum() { python3 -c "import json,sys;d=json.load(open('onceki/oyunlar-surum.json'));print(d.get(sys.argv[1],''))" "$1" 2>/dev/null || true; }
           onceki_ozet() { awk -v d="oyun-$1.tar.gz" '$2==d||$2=="*"d{print $1}' onceki/oyunlar-SHA256SUMS 2>/dev/null || true; }
-          python3 - <<'PY' > is/liste.tsv
-          import json
-          for o in json.load(open('oyunlar/oyunlar.json'))['oyunlar']:
-              # boş alan "-" yazılır: sekme IFS'de boş alanlar birleşip kayardı
-              print('\t'.join([o['anahtar'], o['repo'], o['dizin'], o['yapi'] or '-',
-                               o.get('dal') or '-', 'km3' if o.get('km3') else '-']))
-          PY
+          python3 oyunlar/karar.py oyunlar/oyunlar.json oyunlar/onay.json onceki/oyunlar-surum.json > is/liste.tsv
           printf '{\n' > cikti/oyunlar-surum.json
           ilk=1
           # Kaptan Mecit 3 (Godot) web derlemesi: KM ve CBM'in "Modern" maç görünümü (<dizin>/modern/)
           km3_hazirla() {
-            [ -s is/_km3web/index.pck ] && return 0
-            [ -f is/_km3hata ] && return 1
-            git clone -q --depth 1 https://github.com/emreanduv/kaptan-mecit is/_km3src \
-              && ( cd is/_km3src && { [ -f .gitattributes ] && grep -q 'filter=lfs' .gitattributes && git lfs pull || true; } ) \
-              && bash is/_km3src/araclar/km3-web-disa.sh "$PWD/is/_km3web" && return 0
-            touch is/_km3hata; return 1
+            bash "is/$1/araclar/km3-web-disa.sh" "$PWD/is/_km3web" && [ -s is/_km3web/index.pck ]
           }
-          while IFS=$'\t' read -r anahtar repo dizin yapi dal km3; do
-            echo "::group::$anahtar ($repo${dal:+ @$dal})"
-            [ "$dal" = - ] && dal=""
-            bas=$(git ls-remote "https://github.com/emreanduv/$repo" "$([ -n "$dal" ] && echo "refs/heads/$dal" || echo HEAD)" 2>/dev/null | head -1 | cut -c1-12 || true)
-            [ "$km3" = km3 ] && bas="$bas+$km3_bas"
+          # tek commit'i geçmişsiz alır
+          commit_al() {
+            local tam; tam=$(gh api "repos/emreanduv/$1/commits/$3" --jq .sha) || return 1   # git kısa commit adıyla almaz
+            git init -q "$2" && git -C "$2" remote add origin "https://github.com/emreanduv/$1" \
+              && git -C "$2" fetch -q --depth 1 origin "$tam" && git -C "$2" checkout -q FETCH_HEAD
+          }
+          # yayındaki paketi, özetini ve sürümünü olduğu gibi bırakır (değişmeyen ya da paketlenemeyen ürün)
+          koru() {
+            [ -n "$ozet" ] || return 0
+            printf '%s  oyun-%s.tar.gz\n' "$ozet" "$anahtar" >> is/korunan
+            [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
+            printf '  "%s": "%s"' "$anahtar" "$eski" >> cikti/oyunlar-surum.json
+          }
+          while IFS=$'\t' read -r anahtar repo dizin yapi km3 commit; do
+            echo "::group::$anahtar ($repo @${commit:0:12})"
+            bas=${commit:0:12}
+            [ "$km3" = km3 ] && bas="$bas+$bas"   # Modern görünüm aynı commit'ten
             eski=$(onceki_surum "$anahtar"); ozet=$(onceki_ozet "$anahtar")
-            if [ -n "$bas" ] && [ "$bas" = "$eski" ] && [ -n "$ozet" ]; then
+            if [ ! -f hepsi ] && [ "$bas" = "$eski" ] && [ -n "$ozet" ]; then
               echo "değişmedi ($bas), önceki paket kalır"
-              printf '%s  oyun-%s.tar.gz\n' "$ozet" "$anahtar" >> is/korunan
-              [ $ilk = 1 ] || printf ',\n' >> cikti/oyunlar-surum.json; ilk=0
-              printf '  "%s": "%s"' "$anahtar" "$bas" >> cikti/oyunlar-surum.json
+              koru
               echo "::endgroup::"; continue
             fi
-            if ! git clone -q --depth 1 ${dal:+--branch "$dal"} "https://github.com/emreanduv/$repo" "is/$anahtar"; then
-              echo "::warning::$repo alınamadı, atlandı"; echo "::endgroup::"; continue
+            if ! commit_al "$repo" "is/$anahtar" "$commit"; then
+              echo "::warning::$repo alınamadı, yayındaki kalır"; koru; echo "::endgroup::"; continue
             fi
             ( cd "is/$anahtar"; [ -f .gitattributes ] && grep -q 'filter=lfs' .gitattributes && git lfs pull || true )
             if [ "$yapi" = vite ]; then
-              ( cd "is/$anahtar" && npm ci --no-audit --no-fund && npx vite build ) || { echo "::warning::$anahtar derlenemedi, atlandı"; echo "::endgroup::"; continue; }
+              ( cd "is/$anahtar" && npm ci --no-audit --no-fund && npx vite build ) || { echo "::warning::$anahtar derlenemedi, yayındaki kalır"; koru; echo "::endgroup::"; continue; }
             fi
             if [ ! -f "is/$anahtar/$dizin/index.html" ]; then
-              echo "::warning::$anahtar: $dizin/index.html yok, atlandı"; echo "::endgroup::"; continue
+              echo "::warning::$anahtar: $dizin/index.html yok, yayındaki kalır"; koru; echo "::endgroup::"; continue
             fi
             if [ "$km3" = km3 ] && [ ! -f "is/$anahtar/$dizin/modern/index.html" ]; then
-              if km3_hazirla; then cp -r is/_km3web "is/$anahtar/$dizin/modern"
+              if km3_hazirla "$anahtar"; then cp -r is/_km3web "is/$anahtar/$dizin/modern"
               else echo "::warning::$anahtar: Modern görünüm (KM3) derlenemedi, klasik görünümle paketlendi"; fi
             fi
             # mağaza derlemesinde gizli değerden üretilen iletisim.js yoksa boş yedeği (istek hatası olmasın)
@@ -107,8 +113,7 @@ jobs:
                 cp "$urun/$s" "is/$anahtar/$dizin/mranduvos-simge.png"; break
               fi
             done
-            surum=$(git -C "is/$anahtar" rev-parse --short=12 HEAD)
-            [ "$km3" = km3 ] && surum="$surum+$km3_bas"
+            surum=$bas
             # hangi commit'ten paketlendiği bilgisayarda da okunsun (Karşılama → Sorun raporu)
             printf '%s\n' "$surum" > "is/$anahtar/$dizin/.mranduvos-commit"
             tar -czf "cikti/oyun-$anahtar.tar.gz" --exclude='.git' -C "is/$anahtar/$dizin" .
@@ -133,5 +138,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view oyunlar >/dev/null 2>&1 || gh release create oyunlar --title "Mr. Anduv! oyunları (MrAnduvOS)" \
-            --notes "MrAnduvOS'a özel: Mr. Anduv! oyun ve uygulamalarının yerel sürümleri. Saatte bir kendiliğinden yenilenir." --latest=false
+            --notes "MrAnduvOS'a özel: Mr. Anduv! oyun ve uygulamalarının yerel sürümleri. Onaylanan her sürümle yenilenir." --latest=false
           gh release upload oyunlar cikti/* --clobber
