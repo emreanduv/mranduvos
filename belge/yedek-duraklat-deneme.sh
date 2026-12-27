@@ -66,14 +66,16 @@ bak "Timeshift yedeği tamamlanmış sayıyor" '[ -s "$Y/$Z/info.json" ] && time
 bak "rsync özeti yazılmış" 'grep -q "total size is" "$Y/$Z/rsync-log"'
 ls -i $Y | sort | grep -v " $Z\$" > "$T/sonra-i"
 bak "eski yedeklerin hepsi yerinde" 'cmp -s "$T/once-i" "$T/sonra-i"'
+# Timeshift bu iki cron dosyasını yedek bittikten sonra kendisi yazar; yedekte olmamaları eksik değildir
+CRON='cron\.d/timeshift-(boot|hourly)$'
 # Yedek ile şimdiki sistem: aynı dışlama listesiyle eksik ya da farklı dosya. Sistem çalıştığı için /var, /tmp gibi yerler değişir.
-rsync -ani --delete --exclude-from="$Y/$Z/exclude.list" / "$Y/$Z/localhost/" 2>/dev/null | grep -vE '^\.d' > "$T/fark"
+rsync -ani --delete --exclude-from="$Y/$Z/exclude.list" / "$Y/$Z/localhost/" 2>/dev/null | grep -vE "^\.d|$CRON" > "$T/fark"
 grep -vE ' (var|tmp|run|etc/(mtab|cups|resolv\.conf|\.)|timeshift|dev|proc|sys|swap)' "$T/fark" > "$T/onemli"
 echo "  toplam fark $(wc -l < "$T/fark"), sürekli değişen yerler dışında $(wc -l < "$T/onemli")"; head -n 15 "$T/onemli"
 bak "sürekli değişen yerler dışında eksik ya da farklı dosya yok" '[ ! -s "$T/onemli" ]'
 for d in etc boot usr/bin usr/sbin; do
   [ -d "/$d" ] || continue
-  rsync -anic --exclude-from="$Y/$Z/exclude.list" "/$d/" "$Y/$Z/localhost/$d/" 2>/dev/null | grep '^>f' > "$T/ic"
+  rsync -anic --exclude-from="$Y/$Z/exclude.list" "/$d/" "$Y/$Z/localhost/$d/" 2>/dev/null | grep '^>f' | grep -vE "$CRON" > "$T/ic"
   bak "/$d içerik özeti aynı" '[ ! -s "$T/ic" ]'; head -n 5 "$T/ic"
 done
 [ $hata = 0 ] && echo "SONUÇ: temiz" || echo "SONUÇ: hata var"; exit $hata
