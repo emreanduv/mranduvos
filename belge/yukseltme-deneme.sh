@@ -142,8 +142,8 @@ donus_kes() {  # donus_kes <geri|kararli> <paket>
   v "systemd-run -q --no-block --unit=donus -p RemainAfterExit=no --setenv=MRANDUVOS_ADRES=http://10.0.2.2:18080/son --setenv=MRANDUVOS_YAYIN=http://10.0.2.2:18080 /usr/lib/mranduvos/kanal $1
   for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$2.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL donus.service; break; }; sleep 0.02; done
   while systemctl is-active -q donus.service; do sleep 0.5; done; systemctl reset-failed donus.service 2>/dev/null; true"
-  D1="$(durum)"; ISARET="$(v "cat /var/lib/mranduvos/kararliya-donus")"; BEKLENEN="$1 $D2S"
-  bak "$1, $2 kurulurken öldü: yarım ($D1), işaret duruyor ($ISARET)" '[ -n "$(v dpkg --audit)" ] && [ "$ISARET" = "$BEKLENEN" ]'
+  D1="$(durum)"; ISARET="$(v "cat /var/lib/mranduvos/kararliya-donus")"
+  bak "$1, $2 kurulurken öldü: yarım ($D1), işaret duruyor ($ISARET)" "[ -n \"\$(v dpkg --audit)\" ] && [ '$ISARET' = '$1 $D2S' ]"
 }
 donus_kes geri tema; v "systemctl start mranduvos-guncelle.service"
 bak "yarım geri: günlük güncelleme kararlıyı tamamladı ($(durum))" '[ "$(durum)" = "installed $Y2 installed $Y2 " ] && [ "$(kanal durum)" = deneme ]'
