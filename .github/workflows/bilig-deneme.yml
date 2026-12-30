@@ -29,6 +29,10 @@ jobs:
                lb/bin/llama-quantize "h/$ad.f16.gguf" "m/$ad.Q4_K_M.gguf" Q4_K_M; then echo "hazır: $ad"; else echo "::warning::$ad dönüştürülemedi"; fi
             rm -rf "h/$ad" "h/$ad.f16.gguf"
           done
+          # Kumru'nun kendi Türkçe ayırıcısını llama.cpp dönüştürücüsü henüz tanımıyor; topluluğun Apache 2.0 GGUF'u
+          if [ ! -s m/kumru-2b.Q4_K_M.gguf ]; then
+            hf download icecubetr/Kumru-2B-GGUF kumru-2b-Q4_K_M.gguf --local-dir h && mv h/kumru-2b-Q4_K_M.gguf m/kumru-2b.Q4_K_M.gguf
+          fi
           ls -la m && (cd m && sha256sum ./*.gguf > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with: {name: bilig-modeller, path: m/, retention-days: 7, compression-level: 0}
