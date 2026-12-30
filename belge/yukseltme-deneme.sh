@@ -26,8 +26,8 @@ mkdir -m 700 "$T/g"; mkdir "$T/anahtarlar"
 g() { gpg --homedir "$T/g" --batch --quiet --pinentry-mode loopback --passphrase '' "$@"; }
 g --quick-gen-key 'Yukseltme denemesi' ed25519 sign never 2>/dev/null; g --armor --export > "$T/anahtarlar/deneme.asc"
 export MRANDUVOS_ANAHTAR_DIZIN="$T/anahtarlar"; "$KOK/imza/anahtarlik-yap.sh" "$T/anahtarlik.gpg" 2>/dev/null
-A=2099.01.01-1; S=2099.01.02-2
-for v in $A $S; do
+A=2099.01.01-1; S=2099.01.02-2; Y1=2099.01.03-3; Y2=2099.01.04-4
+for v in $A $S $Y1 $Y2; do
   "$KOK/paketler/paketle.sh" "$T/p" $v >/dev/null || dur "paketleme olmadı"
   mkdir -p "$T/www/$v"; for p in tema karsilama; do cp "$T/p/mranduvos-${p}_${v}_all.deb" "$T/www/$v/mranduvos-$p.deb"; done
   ( cd "$T/www/$v" && echo $v > SURUM && sha256sum ./*.deb | sed 's, \./, ,' > SHA256SUMS ); g --detach-sign -o "$T/www/$v/SHA256SUMS.sig" "$T/www/$v/SHA256SUMS"
@@ -98,7 +98,23 @@ bak "güncellemenin zamanı yazıldı" 'v "[ -n \"\$(find /var/lib/mranduvos/son
 yeni_saglam "sonraki güncellemeden sonra"
 v "systemctl start mranduvos-guncelle.service"; bak "yeniden çalışınca güncel diyor, sürüm değişmiyor" '[ "$(surum)" = "$S" ] && v "journalctl -b -u mranduvos-guncelle.service --no-pager | grep -q \"MrAnduvOS güncel ($S)\""'
 
-echo "5) Yeniden başlatma"
+echo "5) Kurulum yarıda ölürse aynı sürümle toparlanıyor"
+durum() { v "dpkg-query -W -f='\${db:Status-Status} \${Version} ' mranduvos-karsilama mranduvos-tema"; }
+yarida() {  # yarida <paket> <sürüm>: paketin postinst'i koşarken güncelleme öldürülür
+  local surum2="$2"; yayinla "$surum2"
+  v "touch -d '4 days ago' /var/lib/mranduvos/son-kendini-guncelle; systemctl start --no-block mranduvos-guncelle.service
+  for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$1.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL mranduvos-guncelle.service; break; }; sleep 0.02; done
+  while [ \"\$(systemctl show -p ActiveState --value mranduvos-guncelle.service)\" = activating ]; do sleep 0.5; done"
+  D1="$(durum)"; bak "$1 kurulurken öldü, sistem yarım ($D1)" '[ "$D1" != "installed $surum2 installed $surum2 " ] && [ -n "$(v dpkg --audit)" ]'
+  bak "$1: yarım kurulum başarı sayılmadı" 'v "[ -z \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -60)\" ]"'
+  v "systemctl start mranduvos-guncelle.service"
+  D1="$(durum)"; bak "$1: sonraki güncelleme toparladı ($D1)" '[ "$D1" = "installed $surum2 installed $surum2 " ]'
+  bak "$1: başarı şimdi yazıldı" 'v "[ -n \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -5)\" ]"'
+  yeni_saglam "$1 toparlandıktan sonra"
+}
+yarida tema $Y1; yarida karsilama $Y2
+
+echo "6) Yeniden başlatma"
 ACILIS="$(v cat /proc/sys/kernel/random/boot_id)"; v "systemctl reboot" 2>/dev/null; sleep 5
 for _ in $(seq 60); do Z="$(v cat /proc/sys/kernel/random/boot_id 2>/dev/null)"; [ -n "$Z" ] && [ "$Z" != "$ACILIS" ] && break; sleep 2; done
 bak "yeniden açıldı" '[ -n "$Z" ] && [ "$Z" != "$ACILIS" ]'; v "timeout 120 systemctl is-system-running --wait" >/dev/null
