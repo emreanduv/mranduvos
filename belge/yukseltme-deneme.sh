@@ -83,7 +83,8 @@ bak "sürüm $A oldu" '[ "$(surum)" = "$A" ]'
 yeni_saglam "yükseltmeden sonra"
 
 echo "3) Yeni sürüm gerçek yedek alıyor"
-v "timeshift --delete-all --scripted >/dev/null 2>&1"; bak "önceki yedek silindi (yalnız deneme makinesinde)" '[ "$(yedek_say)" = 0 ]'
+# Son yedeğin zaman dosyası da silinir: yayındaki sürüm de onu yazıyor (#66) ve taze dosya yedeği "seyrek" diye atlatır
+v "timeshift --delete-all --scripted >/dev/null 2>&1; rm -f /var/lib/mranduvos/son-yedek"; bak "önceki yedek silindi (yalnız deneme makinesinde)" '[ "$(yedek_say)" = 0 ]'
 v "systemctl start mranduvos-yedek.service"
 bak "yedekten sonra cron işleri geri gelmedi" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1"'
 bak "yedek alındı" '[ "$(yedek_say)" -ge 1 ] && [ "$(v "systemctl show -p Result --value mranduvos-yedek.service")" = success ]'
