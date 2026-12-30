@@ -2,11 +2,11 @@
 """Son 30 günün çökme özeti: /var/lib/mranduvos/cokme-ozeti, herkes okuyabilir. Günde bir, root olarak yazılır.
 
 Sistem günlüğünü yalnız yönetici okuyabilir; bu özet, 14 gün sayacı ve Sorun raporu şifresiz bakabilsin diyedir.
-Satır: <tarih> <tür> <ad> <sayı>. Kişisel veri girmez: ad yalnız paketlerle gelen bir programın ya da servisin adıdır,
-başka her şey (kişinin kendi programı, kendi yazdığı servis) "diger" olur. Komut satırı, yol, kullanıcı, ileti yazılmaz.
+Satır: <tarih> <tür> <ad> <sayı>. Kişisel veri girmez: ad yalnız dosyası kurulu bir pakete ait (dpkg tanıyor) programın
+ya da servisin adıdır, başka her şey (kişinin kendi programı, kendi yazdığı servis) "diger" olur. Komut satırı, yol, kullanıcı, ileti yazılmaz.
 Türler: program (çöktü), servis (hatayla durdu), cekirdek (çekirdek ya da ekran kartı hatası), kapanma (beklenmeyen).
 """
-import collections, datetime, json, os, re, subprocess, sys
+import collections, datetime, functools, json, os, re, subprocess, sys
 
 HEDEF = os.environ.get("MRANDUVOS_KOK", "") + "/var/lib/mranduvos/cokme-ozeti"
 COKTU = "fc2e22bc6ee647b6b90729ab34a250b1"      # systemd: süreç çöktü
@@ -25,24 +25,42 @@ def gunluk(*secim):
             pass
 
 
-def gun(mikro):
-    return datetime.datetime.fromtimestamp(int(mikro) / 1e6).strftime("%Y-%m-%d")
+def gun(kayit, alan="__REALTIME_TIMESTAMP"):
+    """Kaydın günü. Alan yok ya da bozuksa günlüğe yazıldığı gün; o da okunamazsa None, kayıt atlanır."""
+    for a in (alan, "__REALTIME_TIMESTAMP"):
+        try:
+            return datetime.datetime.fromtimestamp(int(kayit[a]) / 1e6).strftime("%Y-%m-%d")
+        except (KeyError, TypeError, ValueError, OverflowError, OSError):
+            pass
+    return None
 
 
 def temiz(ad):
     return ad if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", ad) else "diger"
 
 
+@functools.lru_cache(None)
+def paketli(yol):
+    """Dosya kurulu bir pakete mi ait? dpkg aynı dosyayı /usr/bin ya da /bin altında yazmış olabilir."""
+    if not re.fullmatch(r"/[A-Za-z0-9._+@:/-]+", yol):  # dpkg-query yolu örüntü sayar; özel harf girmesin
+        return False
+    for y in (yol, yol.removeprefix("/usr") if yol.startswith("/usr/") else "/usr" + yol):
+        s = subprocess.run(["dpkg-query", "-S", y], capture_output=True, text=True, errors="replace", env={**os.environ, "LC_ALL": "C"})
+        if any(satir.endswith(": " + y) and not satir.startswith("diversion ") for satir in s.stdout.splitlines()):
+            return True
+    return False
+
+
 def program(yol):
-    paketli = isinstance(yol, str) and re.match(r"/(usr/(bin|sbin|lib|libexec|games|share)|bin|sbin|lib|opt)/", yol)
-    return temiz(os.path.basename(yol)) if paketli else "diger"
+    yol = yol.removesuffix(" (deleted)") if isinstance(yol, str) else ""  # çalışırken güncellenmiş program
+    return temiz(os.path.basename(yol)) if paketli(yol) else "diger"
 
 
 def servis(birim):
     if not isinstance(birim, str) or not birim.endswith(".service"):
         return None  # bağlama noktası ve oturum adları kişiye özel olabilir
     ad = re.sub(r"@.*(?=\.service$)", "@", birim)
-    return temiz(ad.replace("@", "")) if any(os.path.exists(f"{d}/systemd/system/{ad}") for d in ("/usr/lib", "/lib")) else "diger"
+    return temiz(ad.replace("@", "")) if paketli("/usr/lib/systemd/system/" + ad) else "diger"
 
 
 def beklenmeyen_kapanmalar():
@@ -52,7 +70,7 @@ def beklenmeyen_kapanmalar():
         son = subprocess.run(["journalctl", "-q", "--no-pager", "-o", "cat", "-b", a["boot_id"], "-n", "1", "-g", KAPANIS],
                              capture_output=True, text=True).stdout
         if not son.strip():
-            yield gun(a["last_entry"])
+            yield gun(a, "last_entry")
 
 
 def main():
@@ -60,20 +78,21 @@ def main():
         sys.exit("yönetici yetkisi gerekiyor")
     say = collections.Counter()
     for k in gunluk("MESSAGE_ID=" + COKTU):
-        say[gun(k.get("COREDUMP_TIMESTAMP") or k["__REALTIME_TIMESTAMP"]), "program", program(k.get("COREDUMP_EXE"))] += 1
+        say[gun(k, "COREDUMP_TIMESTAMP"), "program", program(k.get("COREDUMP_EXE"))] += 1
     for k in gunluk("MESSAGE_ID=" + DURDU, "_PID=1"):
         if ad := servis(k.get("UNIT")):
-            say[gun(k["__REALTIME_TIMESTAMP"]), "servis", ad] += 1
-    for k in gunluk("-k", "-g", CEKIRDEK):
-        say[gun(k["__REALTIME_TIMESTAMP"]), "cekirdek", "cekirdek"] += 1
+            say[gun(k), "servis", ad] += 1
+    # -k yalnız bu açılışa bakardı; donup yeniden başlatılan bilgisayarda hata önceki açılıştadır
+    for k in gunluk("_TRANSPORT=kernel", "-g", CEKIRDEK):
+        say[gun(k), "cekirdek", "cekirdek"] += 1
     esik = (datetime.date.today() - datetime.timedelta(days=30)).isoformat()
     for g in beklenmeyen_kapanmalar():
-        if g >= esik:
+        if g and g >= esik:
             say[g, "kapanma", "beklenmeyen"] += 1
     os.makedirs(os.path.dirname(HEDEF), exist_ok=True)
     with open(HEDEF + ".yeni", "w", encoding="utf-8") as f:
         f.write(f"# yazıldı {datetime.datetime.now():%Y-%m-%d %H:%M}\n")
-        f.writelines(f"{g} {tur} {ad} {n}\n" for (g, tur, ad), n in sorted(say.items()))
+        f.writelines(f"{g} {tur} {ad} {n}\n" for (g, tur, ad), n in sorted((k, n) for k, n in say.items() if k[0]))
     os.chmod(HEDEF + ".yeni", 0o644)
     os.replace(HEDEF + ".yeni", HEDEF)
 
