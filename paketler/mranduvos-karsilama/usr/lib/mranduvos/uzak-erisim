@@ -35,6 +35,8 @@ def paket_sec():
     if not mim:
         sys.exit(f"Bu işlemci için RustDesk paketi yok: {platform.machine()}")
     istek = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "mranduvos"})
+    if os.environ.get("GH_TOKEN"):  # yalnız GitHub denetiminde: ortak adresin sorgu sınırına takılmasın; yönlendirmeye taşınmaz
+        istek.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
     with urllib.request.urlopen(istek, timeout=60) as y:
         surum = json.load(y)
     adaylar = [a for a in surum.get("assets", [])
