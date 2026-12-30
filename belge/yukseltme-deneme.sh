@@ -85,9 +85,11 @@ yeni_saglam "yükseltmeden sonra"
 echo "3) Yeni sürüm gerçek yedek alıyor"
 v "timeshift --delete-all --scripted >/dev/null 2>&1"; bak "önceki yedek silindi (yalnız deneme makinesinde)" '[ "$(yedek_say)" = 0 ]'
 v "systemctl start mranduvos-yedek.service"
+bak "yedekten sonra cron işleri geri gelmedi" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1"'
 bak "yedek alındı" '[ "$(yedek_say)" -ge 1 ] && [ "$(v "systemctl show -p Result --value mranduvos-yedek.service")" = success ]'
 bak "son yedeğin zamanı yazıldı, kilit kapalı" 'v "[ -n \"\$(find /var/lib/mranduvos/son-yedek -mmin -5)\" ] && [ \"\$(stat -c %a /run/mranduvos-bakim.kilit)\" = 600 ]"'
-bak "yedekten sonra cron işleri geri gelmedi" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1"'
+# Timeshift elle her çalıştığında (yukarıdaki --list de) cron işlerini geri yazar; saat başı koşan yedek işi onları yeniden kaldırır
+bak "Timeshift elle çalışınca cron işleri geliyor, sonraki yedek işi kaldırıyor" 'v "ls /etc/cron.d/timeshift-hourly >/dev/null && /usr/lib/mranduvos/yedek-ayar >/dev/null 2>&1; ! ls /etc/cron.d/timeshift-* >/dev/null 2>&1"'
 
 echo "4) Yeni sürüm kendini bir sonrakine ($S) yükseltiyor"
 guncelle $S
