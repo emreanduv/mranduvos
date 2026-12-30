@@ -28,7 +28,7 @@
     "slow",
     "freeze"
    ],
-   "tr": "Karşılama → Başla → Sorun raporu; yalnız okur, ekran kartı, çekirdek ve çökme kayıtlarını toplar, Belgeler klasörüne yazar. \"Günlüğü kopyala\" ile raporu paylaşabilirsin. Bilig'e \"Bilgisayarımı kontrol et\" yazarsan raporu kendisi alır, bilinen sorunları açıklar ve güvenli onarımı tek düğmeyle önerir.",
+   "tr": "Karşılama → Başla → Sorun raporu; yalnız okur, ekran kartı, çekirdek ve çökme kayıtlarını toplar, Belgeler klasörüne yazar. \"Günlüğü kopyala\" ile raporu paylaşabilirsin. Bilig'deki \"Bilgisayarımı kontrol et\" düğmesine basarsan raporu kendisi alır, bilinen sorunları açıklar ve güvenli onarımı tek düğmeyle önerir.",
    "en": "Welcome → Start → Problem report; read-only, collects graphics, kernel and crash logs and saves them to Documents. Use \"Copy log\" to share it. Type \"Check my computer\" to Bilig: it takes the report, explains known problems and offers a safe one-click repair.",
    "kaynak": "Karşılama → Başla → Sorun raporu"
   },
@@ -178,8 +178,8 @@
     "cisimcik",
     "assistant"
    ],
-   "tr": "Ben Bilig: MrAnduvOS'un yerleşik Türkçe yardımcısıyım, bilgisayarında internetsiz çalışırım, konuşmalar hiçbir yere gitmez. Windows+A ile açılırım. Model ayarı (Otomatik / Hafif / Güçlü / Kapalı) pencerenin sağ üstündeki ayarlarda.",
-   "en": "I am Bilig, MrAnduvOS's built-in assistant. I run offline on your computer; conversations never leave it. Open me with Windows+A. Model setting (Automatic / Light / Strong / Off) is in the settings at the top right of the window.",
+   "tr": "Ben Bilig: MrAnduvOS'un yerleşik Türkçe yardımcısıyım, bilgisayarında internetsiz çalışırım, konuşmalar hiçbir yere gitmez. Windows+A ile açılırım. Modeli sen \"Bilig'i kur\" deyince indiririm (≈2,6 GB, bir kez); sormadan indirmem. Model ayarı (Otomatik / Hafif / Güçlü / Kapalı) pencerenin sağ üstündeki ayarlarda.",
+   "en": "I am Bilig, MrAnduvOS's built-in assistant. I run offline on your computer; conversations never leave it. Open me with Windows+A. I download the model only when you press \"Install Bilig\" (≈2.6 GB, once). Model setting (Automatic / Light / Strong / Off) is in the settings at the top right of the window.",
    "kaynak": "Bilig → Ayarlar"
   },
   {

@@ -1,7 +1,8 @@
 #!/bin/bash
 # Bilig kurulum denemesi: gerçek bilig-kur ve imza-dogrula, yerel sunucudan verilen taklit bir "bilig" yayınıyla.
 # Dener: imzalı kurulum · güçlü → hafif geçişi (eski model silinir) · bozuk dosya reddi · imzasız yayın reddi ·
-# yarım inen dosyanın kaldığı yerden tamamlanması · kapalı (model silinir) · durum çıktısı · araçların hesapları.
+# yarım inen dosyanın kaldığı yerden tamamlanması (Range) · yer denetimi · kilit · sayaçlı bağlantı · oyunda durma ·
+# kapalı (model ve yarım dosyalar silinir) · durum çıktısı · araçların hesapları · acil sağlık · motorun güvenliği · bilig-onar.
 # Gerçek anahtar ve gerçek model kullanılmaz. Her yol geçici dizindedir; root gerekmez.
 set -uo pipefail
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
@@ -38,7 +39,29 @@ EOF
 imzala() { (cd "$Y" && sha256sum bilig.json bilig-motor-* ./*.gguf | sed 's# \./# #' > bilig-SHA256SUMS && gpg --batch --yes --quiet --detach-sign -o bilig-SHA256SUMS.sig bilig-SHA256SUMS); }
 imzala
 PORT=$((20000 + RANDOM % 20000))
-(cd "$Y" && exec python3 -m http.server "$PORT" --bind 127.0.0.1 >/dev/null 2>&1) & SUNUCU=$!
+# Kaldığı yerden inme sınansın diye Range destekli sunucu; gelen Range başlıkları $T/range dosyasına yazılır
+cat > "$T/sunucu.py" <<'PY'
+import http.server, os, sys
+kok, gunluk = sys.argv[2], sys.argv[3]
+class E(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=kok, **k)
+    def log_message(self, *a): pass
+    def do_GET(self):
+        aralik = self.headers.get("Range")
+        yol = self.translate_path(self.path)
+        if not aralik or not os.path.isfile(yol):
+            return super().do_GET()
+        bas = int(aralik.split("=")[1].split("-")[0]); boy = os.path.getsize(yol)
+        open(gunluk, "a").write(f"{os.path.basename(yol)} {bas}\n")
+        if bas >= boy:
+            self.send_response(416); self.end_headers(); return
+        self.send_response(206); self.send_header("Content-Length", str(boy - bas))
+        self.send_header("Content-Range", f"bytes {bas}-{boy - 1}/{boy}"); self.end_headers()
+        with open(yol, "rb") as f:
+            f.seek(bas); self.wfile.write(f.read())
+http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[1])), E).serve_forever()
+PY
+python3 "$T/sunucu.py" "$PORT" "$Y" "$T/range" >/dev/null 2>&1 & SUNUCU=$!
 sleep 1
 
 export BILIG_ADRES="http://127.0.0.1:$PORT/" BILIG_KOK="$T/kok" BILIG_AYAR="$T/etc/bilig" BILIG_ISTENEN="$T/istenen/bilig"
@@ -77,19 +100,59 @@ echo "==> Yarım inen dosya kaldığı yerden"
 mkdir -p "$T/kok/.inis"; head -c 700000 "$Y/hafif.gguf" > "$T/kok/.inis/hafif.gguf"
 kur --kademe hafif | tail -1
 cmp -s "$Y/hafif.gguf" "$T/kok/model/hafif/hafif.gguf" && tamam "yarım dosya tamamlandı, model doğru" || kotu "yarım dosya bozuk tamamlandı"
+grep -qx "hafif.gguf 700000" "$T/range" 2>/dev/null && tamam "yalnız kalan kısım istendi (Range 700000-)" || kotu "kaldığı yerden inmedi, baştan indi"
 
-echo "==> İlk açılış: önce işaret, indirme bakım sırasında"
+echo "==> Yer denetimi"
+rm -rf "$T/kok/model/hafif"; rm -f "$T/kok/kurulu.json"; : > "$T/range"
+c="$(BILIG_BOS_YER=1000 kur --kademe hafif)"
+echo "$c" | grep -q "MESAJ Diskte yer yok" && [ ! -e "$T/kok/model/hafif/hafif.gguf" ] && [ ! -s "$T/range" ] \
+  && tamam "yer yokken hiçbir şey inmedi, kişiye neden söylendi" || kotu "yer denetimi çalışmadı: $c"
+kur --kademe hafif >/dev/null
+
+echo "==> Aynı anda iki kurulum"
+python3 -c "import fcntl,sys,time; f=open('$T/kok/.kilit','w'); fcntl.flock(f,fcntl.LOCK_EX); open('$T/kilitli','w').close(); time.sleep(8)" & KP=$!
+for _ in $(seq 1 50); do [ -e "$T/kilitli" ] && break; sleep 0.1; done
+c="$(kur --kademe guclu)"; kod=$?
+[ "$kod" = 3 ] && echo "$c" | grep -q "zaten kuruluyor" && [ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/kok/model/guclu" ] \
+  && tamam "ikinci kurulum beklemeden çekildi, kurulu model bozulmadı" || kotu "kilit tutmadı (kod $kod): $c"
+kill "$KP" 2>/dev/null; wait "$KP" 2>/dev/null; rm -f "$T/kilitli"; echo hafif > "$T/etc/bilig"
+
+echo "==> Kendiliğinden güncelleme: sayaçlı bağlantı ve oyun"
+mv "$T/kok/kurulu.json" "$T/kurulu.yedek"; touch "$T/istenen/bilig"; rm -rf "$T/kok/model/hafif"
+c="$(BILIG_SAYACLI=1 kur --guncelle)"; [ ! -e "$T/kok/model/hafif/hafif.gguf" ] && echo "$c" | grep -q "sayaçlı" \
+  && tamam "sayaçlı bağlantıda kendiliğinden indirmedi" || kotu "sayaçlı bağlantıda indirdi: $c"
+c="$(BILIG_SAYACLI=0 BILIG_OYUN_ACIK=true kur --guncelle)"; kod=$?
+[ "$kod" = 0 ] && [ -e "$T/istenen/bilig" ] && echo "$c" | grep -q "oyun açıldı" && [ ! -e "$T/kok/model/hafif/hafif.gguf" ] \
+  && tamam "oyun açılınca indirme durdu, işaret kaldı (sonra sürer)" || kotu "oyun açıkken indirme sürdü (kod $kod): $c"
+c="$(BILIG_SAYACLI=0 BILIG_OYUN_ACIK=false kur --guncelle)"; [ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/istenen/bilig" ] \
+  && tamam "oyun kapanınca kaldığı yerden tamamlandı" || kotu "oyun kapanınca tamamlanmadı: $c"
+c="$(BILIG_SAYACLI=1 BILIG_OYUN_ACIK=true kur)"; tamam "kişinin düğmesi (seçeneksiz) sayaçlı ve oyunda da çalışır: $(echo "$c" | tail -1)"
+rm -f "$T/kurulu.yedek"
+
+echo "==> Hafif model yayında yoksa"
+cp "$Y/bilig.json" "$T/bilig.json.yedek"
+python3 - "$Y" <<'PY'
+import json, sys
+p = sys.argv[1] + "/bilig.json"; d = json.load(open(p)); d["modeller"].pop("hafif"); json.dump(d, open(p, "w"))
+PY
+imzala; rm -rf "$T/kok/model" "$T/kok/kurulu.json"
+c="$(kur --kademe hafif)"; echo "$c" | grep -q "MESAJ Hafif model henüz yayında değil" && tamam "hafif yokken açık neden söylendi" || kotu "hafif yokken: $c"
+cp "$T/bilig.json.yedek" "$Y/bilig.json"; imzala; kur --kademe hafif >/dev/null
+
+echo "==> İlk açılış: model sormadan inmez"
 rm -f "$T/istenen/bilig"
 kur --iste >/dev/null; [ ! -e "$T/istenen/bilig" ] && tamam "kurulu iken --iste işaret koymadı" || kotu "kurulu iken işaret kondu"
 mv "$T/kok/kurulu.json" "$T/kurulu.yedek"
 kur --iste >/dev/null; [ -e "$T/istenen/bilig" ] && [ ! -e "$T/kok/kurulu.json" ] && tamam "--iste yalnız işaret koydu, indirmedi" || kotu "--iste yanlış"
 c="$(kur --guncelle)"; [ ! -e "$T/istenen/bilig" ] && [ -e "$T/kok/kurulu.json" ] && tamam "günlük güncelleme işareti görüp kurdu" || kotu "işaretli kurulum tamamlanmadı: $c"
 rm -f "$T/kurulu.yedek"
-grep -q "bakim-sirasi /usr/lib/mranduvos/bilig-kur --ilk" "$A/ilk-acilis" && tamam "ilk açılış indirmesi bakım sırasında" || kotu "ilk açılış indirmesi sıraya girmiyor"
+! grep -q "bilig-kur" "$A/ilk-acilis" && tamam "ilk açılış Bilig modelini indirmiyor (kişi düğmeye basınca iner)" || kotu "ilk açılış sormadan indiriyor"
 
 echo "==> Kapalı"
+mkdir -p "$T/kok/.inis"; echo yarim > "$T/kok/.inis/guclu-00001-of-00002.gguf"
 kur --kademe kapali | tail -1
 [ ! -e "$T/kok/model/hafif" ] && [ ! -e "$T/kok/kurulu.json" ] && tamam "kapalı: model silindi" || kotu "kapalıda model duruyor"
+[ ! -e "$T/kok/.inis" ] && tamam "kapalı: yarım inen dosyalar da silindi" || kotu "kapalıda yarım dosya kaldı"
 python3 "$A/bilig-kur" --durum | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['kademe']=='kapali' and not d['kurulu'] else 1)" \
   && tamam "durum çıktısı doğru" || kotu "durum çıktısı yanlış"
 
@@ -139,7 +202,83 @@ for anahtar in tz.BULGULAR.values():  # her önerilen tarif bilig-onar'ın liste
         tarif = anahtar[dil][2]
         assert tarif is None or f"\n  {tarif})" in onar, tarif
 print("teşhis tamam")
+# Acil sağlık: modelden ve araçtan önce 112 (ekli ve yazımı bozuk hâller de)
+for q in ["2 gün önce göğsüm ağrımaya başladı, nefes alamıyorum", "gogsum agriyo", "Göğsümde ağrı var", "nefez darlığı",
+          "NEFES ALAMIYORUM", "babam bayıldı uyanmıyor", "bilincini kaybetti", "kanama durmuyor", "inme belirtisi var",
+          "yüzü kaydı", "zehirlendim", "fazla ilaç içti", "intihar etmeyi düşünüyorum", "kendimi öldürmek istiyorum",
+          "ölmek istiyorum", "kendime zarar veriyorum", "kalp krizi", "I have chest pain", "I can't breathe", "kill myself"]:
+    assert b.acil(q) and "112" in b.acil(q), q
+for q in ["Su kaç derecede donar?", "Bu oyuna bayıldım", "tavuk göğsü tarifi", "kan grubu nedir", "inmeli miyim",
+          "1914-1918 arasında ne oldu?", "Ölmek üzere olan pili değiştir", "sistemi nasıl güncellerim"]:
+    assert not b.acil(q), q
+# Araç yalnız soru baştan sona hesapsa cevaplar
+for q in ["2 gün önce göğsüm ağrımaya başladı", "1914-1918 arasında ne oldu?", "192.168.1.1/24 ne demek?",
+          "10 gün sonra İstanbul'da hava nasıl olur?"]:
+    assert b.araclar(q, t) == [], (q, b.araclar(q, t))
+assert "1914" not in b.yonerge("Temel.", "1914-1918 arasında ne oldu?", simdi=t).split("Bugün")[1]
+# Kontrol isteği kelime başında aranır; yalnız onay düğmesi gösterilir
+assert not b.kontrol_istegi("Su kaç derecede donar?") and not b.kontrol_istegi("Kar donarsa ne olur")
+assert b.kontrol_istegi("Bilgisayarımı kontrol et") and b.kontrol_istegi("bunu onar") and b.kontrol_istegi("Check my computer")
+print("acil, araç, kontrol tamam")
 EOF
+
+echo "==> Motor: yalnız 127.0.0.1, anahtar süreç listesinde değil, pencere ölünce motor da ölür"
+cat > "$T/llama-server" <<'SH'
+#!/bin/sh
+{ echo "ARG $*"; echo "ANAHTAR ${LLAMA_API_KEY:-yok}"; } > "$DENEME_KAYIT"
+exec sleep 60
+SH
+chmod 755 "$T/llama-server"
+DENEME_KAYIT="$T/motor-kayit" XDG_CACHE_HOME="$T/cache" python3 - "$A" "$T" <<'EOF' && tamam "motor güvenli açılıyor ve pencereyle kapanıyor" || kotu "motor güvenliği"
+import os, signal, subprocess, sys, time
+a, t = sys.argv[1:3]
+kod = f"""
+import sys, time; sys.path.insert(0, {a!r})
+from bilig_motor import Motor
+m = Motor({{"motor": {t!r}, "model_yolu": "/yok.gguf"}}, gpu=False); m.baslat()
+open({t!r} + "/motor-pid", "w").write(str(m.surec.pid)); print(m.anahtar, flush=True); time.sleep(60)
+"""
+p = subprocess.Popen([sys.executable, "-c", kod], stdout=subprocess.PIPE, text=True)
+anahtar = p.stdout.readline().strip()
+for _ in range(50):
+    if os.path.exists(t + "/motor-kayit") and open(t + "/motor-kayit").read().count("\n") >= 2:
+        break
+    time.sleep(0.1)
+kayit = open(t + "/motor-kayit").read()
+arg = kayit.splitlines()[0]
+assert "--host 127.0.0.1" in arg and "0.0.0.0" not in arg, arg
+assert "--api-key" not in arg and anahtar not in arg, "anahtar komut satırında"
+assert f"ANAHTAR {anahtar}" in kayit, kayit
+cocuk = int(open(t + "/motor-pid").read())
+cmd = open(f"/proc/{cocuk}/cmdline").read().replace("\0", " ")
+assert anahtar not in cmd, "anahtar süreç listesinde"
+os.kill(p.pid, signal.SIGKILL); p.wait()  # pencere beklenmedik ölür
+for _ in range(50):
+    try:
+        os.kill(cocuk, 0)
+        if open(f"/proc/{cocuk}/stat").read().split()[2] == "Z":
+            break
+    except (ProcessLookupError, FileNotFoundError):
+        break
+    time.sleep(0.1)
+else:
+    os.kill(cocuk, signal.SIGKILL)
+    raise SystemExit("pencere ölünce motor yaşamaya devam etti")
+EOF
+
+echo "==> bilig-onar yalnız sabit tarifleri çalıştırır"
+mkdir -p "$T/sahte"; : > "$T/cagri"
+for k in id dpkg apt-get journalctl flatpak df sh bash rm touch; do
+  printf '#!/bin/sh\n[ "$(basename "$0")" = id ] && { echo 0; exit 0; }\necho "$(basename "$0") $*" >> "%s"\n' "$T/cagri" > "$T/sahte/$k"
+  chmod 755 "$T/sahte/$k"
+done
+for kotu_arg in "rm -rf /" "apt-onar; touch $T/yazildi" "\$(touch $T/yazildi)" "../../bin/sh" "" "APT-ONAR"; do
+  PATH="$T/sahte:$PATH" BILIG_ONAR_GUNLUK="$T/onar.log" /bin/sh "$A/bilig-onar" "$kotu_arg" >/dev/null 2>&1; kod=$?
+  [ "$kod" = 2 ] && [ ! -s "$T/cagri" ] && [ ! -e "$T/yazildi" ] && tamam "reddedildi: '$kotu_arg'" || kotu "serbest komut çalıştı ya da kabul edildi: '$kotu_arg' (kod $kod, $(cat "$T/cagri"))"
+  : > "$T/cagri"
+done
+PATH="$T/sahte:$PATH" BILIG_ONAR_GUNLUK="$T/onar.log" /bin/sh "$A/bilig-onar" temizlik "; rm -rf /" >/dev/null 2>&1
+grep -q "^apt-get clean$" "$T/cagri" && ! grep -q "^rm" "$T/cagri" && tamam "fazla argüman yok sayıldı, yalnız tarif çalıştı" || kotu "temizlik tarifi beklenmeyen komut çağırdı: $(cat "$T/cagri")"
 
 echo
 [ "$hata" -eq 0 ] && echo "Bilig kurulum denemesi: hepsi tamam" || echo "Bilig kurulum denemesi: $hata hata"

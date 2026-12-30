@@ -1,11 +1,14 @@
 """Bilig'in motoru (llama.cpp llama-server): yalnız bu kullanıcı için açar, konuşur, kapatır. GTK'ya bağlı değildir.
 
 Sunucu yalnız 127.0.0.1'de, rastgele boş bir kapıda ve her açılışta yeni bir gizli anahtarla çalışır;
-aynı bilgisayardaki başka bir kullanıcı ya da program anahtarı bilmeden konuşmaya erişemez.
+aynı bilgisayardaki başka bir kullanıcı ya da program anahtarı bilmeden konuşmaya erişemez. Anahtar süreç
+listesinde görünmesin diye komut satırına değil ortam değişkenine (LLAMA_API_KEY) yazılır. Pencere ya da oturum
+beklenmedik kapanırsa motor da kapanır (setpriv --pdeathsig), bellekte kalmaz.
 """
 import json
 import os
 import secrets
+import shutil
 import signal
 import socket
 import subprocess
@@ -31,12 +34,14 @@ class Motor:
             self.kapi = s.getsockname()[1]
         motor = self.bilgi["motor"]
         komut = [os.path.join(motor, "llama-server"), "-m", self.bilgi["model_yolu"], "--host", "127.0.0.1",
-                 "--port", str(self.kapi), "--api-key", self.anahtar, "-c", str(self.bilgi.get("baglam", 4096)),
+                 "--port", str(self.kapi), "-c", str(self.bilgi.get("baglam", 4096)),
                  "--jinja", "--no-webui", "-a", "bilig"]
         komut += ["-ngl", "99", "-sm", "none", "-mg", "0"] if self.gpu else ["-ngl", "0", "--device", "none"]
         os.makedirs(os.path.dirname(GUNLUK), exist_ok=True)
         gunluk = open(GUNLUK, "w")
-        ortam = {**os.environ, "LD_LIBRARY_PATH": motor}
+        ortam = {**os.environ, "LD_LIBRARY_PATH": motor, "LLAMA_API_KEY": self.anahtar}
+        if shutil.which("setpriv"):  # bu süreç (pencere) ölünce motora TERM gider
+            komut = ["setpriv", "--pdeathsig", "TERM", "--"] + komut
         self.surec = subprocess.Popen(komut, stdout=gunluk, stderr=subprocess.STDOUT, env=ortam,
                                       start_new_session=True)
 

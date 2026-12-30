@@ -90,10 +90,78 @@ GUN_SONRA = [
 ]
 GUN_ADLARI = {kucuk(g): i for dil in GUNLER for i, g in enumerate(GUNLER[dil])}
 
+# --- Acil sağlık: modelden ve araçtan önce, sabit cevap (CEO kararı, 30 Aralık 2026) ---
+# Desenler Türkçe harfleri sadeleştirilmiş, küçük harfli metne uygulanır ("göğsüm ağrıyor", "gogsum agriyo" aynı).
+# Kelime başı aranır, sonu açık bırakılır: Türkçe ekler ("ağrıyor", "ağrımaya", "ağrısı") hepsi tutar.
+_SADE = str.maketrans("çğıöşüâîû", "cgiosuaiu")
+ACIL_DESENLER = [
+    r"\bg[oö]g[uü]?s\w*\b.{0,25}\ba[gğ]r[iı]", r"\ba[gğ]r[iı]\w*\b.{0,15}\bg[oö]g[uü]?s",  # göğüs ağrısı
+    r"\bkalp\w*\b.{0,15}\b(kriz|agri|sikis|durdu|duruyor)",
+    r"\bnefe[sz]\w*\b.{0,20}\b(alamiyo|alamiy|darl|daral|tikan|kesil|yetmiyo|yok)", r"\bbogul(uyor|dum|du|ma)",
+    r"\bbilinc\w*\b.{0,20}\b(kayb|kapan|yerinde degil|yok)", r"\b(ayilmiyo|ayiltamiyo|uyandiramiyo|uyanmiyo)",
+    r"\bbayil\w*\b.{0,25}\b(uyanm|ayilm|nefes|kalkm)", r"\bkendinden gec",
+    r"\bkanama\w*\b.{0,20}\b(durm|cok|fazla|agir)", r"\b(cok|fazla)\s+kan\s+(kayb|geliyor|akiyor)", r"\bkan\s+(fiskir|durm)",
+    r"\binme\b", r"\bfelc", r"\b(yuz|agz)\w*\b.{0,10}\b(kaydi|kayiyor|carpil)", r"\bkonusamiyo\w*.{0,15}\b(birden|aniden)",
+    r"\bzehirlen", r"\bzehir\s+ic", r"\b(fazla|cok|kutu|butun)\s+(ilac|hap)\w*\s+(ic|yut|al)", r"\bdozu? asim",
+    r"\bintihar", r"\bkendimi\s+(oldur|asmak|asacag|kes|yak|atacag|atmak)", r"\bcanima\s+kiy",
+    r"\b(olmek|yasamak)\s+(istiyorum|istemiyorum)\b", r"\bkendime\s+zarar", r"\bbilegimi\s+kes",
+    r"\bchest\s+pain", r"\bcan'?t\s+breathe?", r"\bcannot\s+breathe?", r"\bunconscious", r"\bnot\s+breathing",
+    r"\bheavy\s+bleeding", r"\bbleeding\s+(a lot|heavily|won'?t stop)", r"\bstroke\b", r"\bpoison", r"\boverdos",
+    r"\bsuicid", r"\bkill\s+myself", r"\bself[- ]harm", r"\bhurt\s+myself", r"\bend\s+my\s+life", r"\bheart\s+attack",
+]
+_ACIL = re.compile("|".join(ACIL_DESENLER))
+ACIL_CEVAP = {
+    "tr": "**Bu acil olabilir: hemen 112'yi ara.** Bilig bir yardımcı programdır, doktor değildir; bekleme. "
+          "Yanında biri varsa ondan yardım iste. 112 ücretsizdir ve hattan konum da alınabilir.",
+    "en": "**This may be an emergency: call 112 now** (or your local emergency number). Bilig is a program, not a "
+          "doctor; don't wait. If someone is with you, ask them for help. 112 is free in Türkiye and across Europe.",
+}
+
+
+def sade(metin):
+    """Küçük harf, Türkçe harfler sade, boşluklar tek: desenler yazım hatasına da uysun."""
+    return re.sub(r"\s+", " ", kucuk(metin).translate(_SADE))
+
+
+def acil(soru, dil="tr"):
+    """Acil sağlık sorusuysa sabit 112 cevabı, değilse None."""
+    return ACIL_CEVAP.get(dil, ACIL_CEVAP["tr"]) if _ACIL.search(sade(soru)) else None
+
+
+# Hesap aracı yalnız soru baştan sona hesapsa cevap verir: "1914-1918 arasında ne oldu?" ya da
+# "2 gün önce başladı…" gibi cümlelerde sayıları yakalayıp soruyu yutmasın. Sorudan sayılar ve bu kelimeler
+# çıkınca geriye bir şey kalmamalı.
+HESAP_KELIMELERI = set("""
+kac kactir eder ediyor yapar yapiyor nedir ne neye hesapla hesaplar hesaplayin hesaplasana misin musun sonuc sonucu
+yuzde yuzdesi tarih tarihi tarihe lira liranin tl tlnin dolar dolarin euro euronun avro gun gunu gunden gunu hafta haftasi sonra once
+evvel hangi olur olacak bugun bugunden ise eger diyelim ki arti eksi carpi bolu esittir esit ve ile lutfen acaba
+bir bana soyle soyler soyle de
+what whats is of percent plus minus times divided by how much many calculate equals equal day days week weeks from
+now later after ago before today if it would be will the a in which please tell me
+""".split()) | {sade(g) for g in GUN_ADLARI}
+
+
+KONTROL_SOZLERI = ["kontrol et", "sorun raporu", "bilgisayarımda sorun", "neden donuyor", "onar",
+                   "check my computer", "problem report", "diagnose", "repair", "fix my"]
+
+
+def kontrol_istegi(soru):
+    """Soru bilgisayarı kontrol etme isteği mi? Sözler kelime başında aranır: "donar" içindeki "onar" sayılmaz.
+    Bu yalnız onay düğmesini gösterir; yönetici şifresi ancak kişi düğmeye basınca istenir."""
+    s = kucuk(soru)
+    return any(re.search(rf"(?<!\w){re.escape(k)}", s) for k in KONTROL_SOZLERI)
+
+
+def saf_hesap(soru):
+    kelimeler = re.findall(r"[a-z']+", re.sub(r"\S*\d\S*", " ", sade(soru)))
+    return all(k.strip("'") in HESAP_KELIMELERI or not k.strip("'") for k in kelimeler)
+
 
 def araclar(soru, simdi=None, dil="tr"):
     """Sorudaki hesap ve gün hesaplarını yapar; yönergeye eklenecek kesin satırları döner."""
     simdi = simdi or datetime.datetime.now()
+    if not saf_hesap(soru):
+        return []
     s = kucuk(soru)
     sonuc = []
     goruldu = set()
@@ -124,9 +192,9 @@ def araclar(soru, simdi=None, dil="tr"):
                 continue
             if re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}", parca):  # tarih
                 continue
-            duz = re.sub(SAYI, lambda n: repr(sayi_oku(n.group(0), dil)), parca.replace("×", "*").replace("÷", "/")
-                         .replace("x", "*"))
             try:
+                duz = re.sub(SAYI, lambda n: repr(sayi_oku(n.group(0), dil)), parca.replace("×", "*").replace("÷", "/")
+                             .replace("x", "*"))
                 deger = _hesapla(ast.parse(duz, mode="eval"))
             except (ValueError, SyntaxError, TypeError, ZeroDivisionError):
                 continue

@@ -11,21 +11,14 @@ oyunlar_kur() {
   [ -e "$OI" ] && return 0
   /usr/lib/mranduvos/oyun-kur --hepsi && touch "$OI"
 }
-# Bilig: belleği yeten bilgisayarda yerleşik yardımcının modeli ilk internet bağlantısında bir kez iner
-# (7 GB+ bellek güçlü, 3,5 GB+ hafif model). Büyük indirme bakım sırasına girer: oyun açıkken ve süren
-# güncelleme/yedek bitene dek bekler. Önce "istendi" işareti konur; hizmet beklerken kesilse de
-# günlük güncelleme (hep-guncel, kendisi bakım sırasında) kurulumu tamamlar.
-bilig_kur() {
-  /usr/lib/mranduvos/bilig-kur --iste >/var/log/mranduvos-bilig.log 2>&1 || true
-  nice -n 10 /usr/lib/mranduvos/bakim-sirasi /usr/lib/mranduvos/bilig-kur --ilk >>/var/log/mranduvos-bilig.log 2>&1 || true
-}
+# Bilig'in modeli (≈2,6 GB) burada indirilmez: kişi Bilig penceresindeki "Bilig'i kur" düğmesine basınca iner
+# (CEO kararı, 30 Aralık 2026: model indirme sormadan başlamaz).
 mkdir -p /var/lib/mranduvos
 /usr/lib/mranduvos/cowork-hazirla
 if [ -e "$IZ" ] || command -v claude-desktop >/dev/null 2>&1; then
   touch "$IZ"
   /usr/lib/mranduvos/populer-uygulamalar || true
   oyunlar_kur || true
-  bilig_kur
   exit 0
 fi
 for _ in $(seq 1 30); do
@@ -36,5 +29,4 @@ if /usr/lib/mranduvos/claude-kur; then touch "$IZ"; fi
 # Çok kullanılan uygulamalar (Chrome, Spotify, Telegram, Discord, Zoom, VS Code, OBS)
 /usr/lib/mranduvos/populer-uygulamalar || true
 oyunlar_kur || true
-bilig_kur
 exit 0

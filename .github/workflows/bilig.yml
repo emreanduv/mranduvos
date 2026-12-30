@@ -8,12 +8,20 @@ on:
     paths: ['bilig/**', '.github/workflows/bilig.yml', 'paketler/mranduvos-karsilama/usr/share/mranduvos/bilig/**',
             'paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_bilgi.py', 'paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_motor.py']
 permissions:
-  contents: write
+  contents: read  # yazma yalnız yayin işinde
 concurrency:
   group: bilig-${{ github.ref }}
   cancel-in-progress: false
 env:
   LLAMA_ETIKET: b13816
+  LLAMA_COMMIT: 2fead039fe2fd66454700420662ccb7132ef6f09  # etiket taşınırsa derleme durur
+  # Güçlü: cisimcik-4b (Apache 2.0), resmî ağırlıktan kendimiz dönüştürürüz. Revizyon ve dosya özetleri sabit.
+  C_REV: 8c089c4adf6656a536abafc88aaaec495ff3c118
+  # Hafif: Kumru-2B. Topluluk GGUF'unun kökeni (resmî vngrs/Kumru-2B'den mi) doğrulanamadı; doğrulanana dek
+  # yayına girmez (CEO kararı, 30 Aralık 2026). Açmak için HAFIF_YAYIN: "1" ve revizyon + özet aşağıda.
+  HAFIF_YAYIN: "0"
+  K_REV: b1bb0943ad8a6ca2a53113d498136742970a717b
+  K_SHA: ddd7e27e50d99be3bfdfcc148c44b0698bb52d4c57cbd3643bc3a0aac9c54cc3
 jobs:
   motor:
     strategy:
@@ -27,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: llama-server (Debian 13 içinde)
-        run: docker run --rm -v "$PWD:/w" -w /w debian:trixie bash bilig/motor-derle.sh ${{ matrix.mimari }} "$LLAMA_ETIKET" /w/cikti
+        run: docker run --rm -v "$PWD:/w" -w /w debian:trixie bash bilig/motor-derle.sh ${{ matrix.mimari }} "$LLAMA_ETIKET" /w/cikti "$LLAMA_COMMIT"
       - uses: actions/upload-artifact@v4
         with: {name: "motor-${{ matrix.mimari }}", path: cikti/, retention-days: 7, compression-level: 0}
 
@@ -43,24 +51,26 @@ jobs:
           set -eux
           mkdir -p m && pip install -q --break-system-packages "huggingface_hub[cli]"
           git clone -q --depth 1 --branch "$LLAMA_ETIKET" https://github.com/ggml-org/llama.cpp
+          [ "$(git -C llama.cpp rev-parse HEAD)" = "$LLAMA_COMMIT" ] || { echo "llama.cpp etiketi taşınmış"; exit 1; }
           pip install -q --break-system-packages -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
           cmake -S llama.cpp -B lb -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF >/dev/null
           cmake --build lb -j"$(nproc)" --target llama-quantize llama-gguf-split >/dev/null
-          rev() { curl -fsSL "https://huggingface.co/api/models/$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['sha'])"; }
-          # Güçlü: cisimcik-4b (Apache 2.0), resmî ağırlıktan kendimiz dönüştürürüz
-          C_REV="$(rev cisimcik/cisimcik-4b)"
           hf download cisimcik/cisimcik-4b --revision "$C_REV" --local-dir h/c --exclude "*.bin" "*.pth"
+          ( cd h/c && sha256sum -c - ) <<'OZ'
+          db76ddca2cbdbb87b469b54b03e2bd389c455bc8a264ffa6026420a03fffa613  model-00001-of-00002.safetensors
+          573a861ecff9aaf5f39285c14a786a31fc03e70093031c6347b78b12814d0994  model-00002-of-00002.safetensors
+          fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927  tokenizer.json
+          OZ
           python3 llama.cpp/convert_hf_to_gguf.py h/c --outtype f16 --outfile h/c.f16.gguf
           lb/bin/llama-quantize h/c.f16.gguf h/c.gguf Q4_K_M
           rm -rf h/c h/c.f16.gguf
           lb/bin/llama-gguf-split --split --split-max-size 1800M h/c.gguf m/cisimcik-4b-Q4_K_M
-          # Hafif: Kumru-2B (VNGRS, Apache 2.0). Kendi Türkçe ayırıcısını llama.cpp dönüştürücüsü henüz tanımıyor;
-          # topluluğun Apache 2.0 GGUF'u kullanılır (Faz 0'da denendi), sürümü sabitlenir.
-          K_REV="$(rev icecubetr/Kumru-2B-GGUF)"
-          hf download icecubetr/Kumru-2B-GGUF kumru-2b-Q4_K_M.gguf --revision "$K_REV" --local-dir h
-          mv h/kumru-2b-Q4_K_M.gguf m/kumru-2b-Q4_K_M.gguf
-          printf '{"cisimcik/cisimcik-4b": "%s", "icecubetr/Kumru-2B-GGUF": "%s", "vngrs/Kumru-2B": "%s"}\n' \
-            "$C_REV" "$K_REV" "$(rev vngrs/Kumru-2B)" > m/kaynak.json
+          if [ "$HAFIF_YAYIN" = 1 ]; then
+            hf download icecubetr/Kumru-2B-GGUF kumru-2b-Q4_K_M.gguf --revision "$K_REV" --local-dir h
+            echo "$K_SHA  h/kumru-2b-Q4_K_M.gguf" | sha256sum -c -
+            mv h/kumru-2b-Q4_K_M.gguf m/kumru-2b-Q4_K_M.gguf
+          fi
+          printf '{"cisimcik/cisimcik-4b": "%s", "icecubetr/Kumru-2B-GGUF": "%s"}\n' "$C_REV" "$K_REV" > m/kaynak.json
           ls -la m
           for f in m/*.gguf; do [ "$(stat -c%s "$f")" -lt 2000000000 ] || { echo "$f 2 GB'tan büyük"; exit 1; }; done
       - uses: actions/upload-artifact@v4
@@ -72,8 +82,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-24.04, mimari: amd64, modeller: "cisimcik-4b-Q4_K_M-00001-of-00002.gguf:guclu kumru-2b-Q4_K_M.gguf:hafif"}
-          - {os: ubuntu-24.04-arm, mimari: arm64, modeller: "kumru-2b-Q4_K_M.gguf:hafif"}
+          - {os: ubuntu-24.04, mimari: amd64}
+          - {os: ubuntu-24.04-arm, mimari: arm64}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -88,12 +98,15 @@ jobs:
           docker run --rm -v "$PWD:/w" -w /w debian:trixie bash -c '
             apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 libvulkan1 >/dev/null
             hata=0
-            for x in ${{ matrix.modeller }}; do python3 bilig/duman.py cikti/motor "m/${x%%:*}" "${x##*:}" || hata=1; done
+            python3 bilig/duman.py cikti/motor m/cisimcik-4b-Q4_K_M-00001-of-00002.gguf guclu || hata=1
+            [ ! -e m/kumru-2b-Q4_K_M.gguf ] || python3 bilig/duman.py cikti/motor m/kumru-2b-Q4_K_M.gguf hafif || hata=1
             exit $hata'
 
   yayin:
     if: github.ref == 'refs/heads/main'
     needs: [duman]
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -104,6 +117,8 @@ jobs:
         run: |
           set -eux
           mkdir -p y && cp indi/motor-*/bilig-motor-*.tar.xz indi/modeller/*.gguf y/
+          # Özetler indirilen dosyaların kendisinden; motor derleme işinin yazdığıyla karşılaştırılır
+          for t in indi/motor-*/bilig-motor-*.tar.xz; do [ -s "$t.sha256" ] && (cd "$(dirname "$t")" && sha256sum -c "$(basename "$t").sha256"); done
           curl -fsSL https://www.apache.org/licenses/LICENSE-2.0.txt -o y/LICENSE-Apache-2.0.txt
           python3 - <<'PY'
           import glob, json, os
@@ -112,19 +127,20 @@ jobs:
           kaynak = json.load(open("indi/modeller/kaynak.json"))
           tanim = {
               "surum": open("bilig/SURUM").read().strip(),
-              "llama.cpp": os.environ["LLAMA_ETIKET"],
+              "llama.cpp": os.environ["LLAMA_ETIKET"], "llama.cpp_commit": os.environ["LLAMA_COMMIT"],
               "motor": {"amd64": "bilig-motor-amd64.tar.xz", "arm64": "bilig-motor-arm64.tar.xz"},
               "modeller": {
                   "guclu": {"ad": "cisimcik-4b", "dosyalar": parcalar, "baglam": 4096,
                             "lisans": "Apache-2.0", "kaynak": "https://huggingface.co/cisimcik/cisimcik-4b",
                             "surum": kaynak["cisimcik/cisimcik-4b"]},
-                  "hafif": {"ad": "Kumru-2B", "dosyalar": ["kumru-2b-Q4_K_M.gguf"], "baglam": 4096,
-                            "lisans": "Apache-2.0", "kaynak": "https://huggingface.co/vngrs/Kumru-2B",
-                            "gguf": "https://huggingface.co/icecubetr/Kumru-2B-GGUF",
-                            "surum": kaynak["icecubetr/Kumru-2B-GGUF"]},
               },
               "boyut": {f: os.path.getsize(os.path.join(y, f)) for f in os.listdir(y)},
           }
+          if os.path.exists("y/kumru-2b-Q4_K_M.gguf"):  # yalnız HAFIF_YAYIN=1 iken
+              tanim["modeller"]["hafif"] = {"ad": "Kumru-2B", "dosyalar": ["kumru-2b-Q4_K_M.gguf"], "baglam": 4096,
+                                            "lisans": "Apache-2.0", "kaynak": "https://huggingface.co/vngrs/Kumru-2B",
+                                            "gguf": "https://huggingface.co/icecubetr/Kumru-2B-GGUF",
+                                            "surum": kaynak["icecubetr/Kumru-2B-GGUF"], "sha256": os.environ["K_SHA"]}
           json.dump(tanim, open("y/bilig.json", "w"), ensure_ascii=False, indent=1)
           PY
           (cd y && sha256sum bilig.json LICENSE-Apache-2.0.txt bilig-motor-*.tar.xz ./*.gguf | sed 's# \./# #' > bilig-SHA256SUMS && cat bilig-SHA256SUMS)
@@ -138,7 +154,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view bilig >/dev/null 2>&1 || gh release create bilig --title "Bilig (MrAnduvOS yerleşik yardımcı)" \
-            --notes "Bilig'in motoru (llama.cpp, MIT) ve Türkçe modelleri (cisimcik-4b, Kumru-2B; Apache 2.0). Bilgisayarlar bilig-kur ile, imza ve özet tutarsa indirir." --latest=false
+            --notes "Bilig'in motoru (llama.cpp, MIT) ve Türkçe modeli (cisimcik-4b; Apache 2.0). Bilgisayarlar bilig-kur ile, imza ve özet tutarsa indirir." --latest=false
           # Önce büyük dosyalar, en son tanım ve imzalı özet. Yükleme arasında özet tutmazsa bilgisayar hiçbir şey kurmaz,
           # kurulu sürümle devam eder ve ertesi gün yeniden dener.
           gh release upload bilig y/*.gguf y/bilig-motor-*.tar.xz y/LICENSE-Apache-2.0.txt --clobber

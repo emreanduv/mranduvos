@@ -7,7 +7,7 @@
 set -u
 [ "$(id -u)" = 0 ] || exec pkexec /usr/lib/mranduvos/bilig-onar "$@"
 T="${1:-}"
-G=/var/log/mranduvos-bilig-onar.log
+G="${BILIG_ONAR_GUNLUK:-/var/log/mranduvos-bilig-onar.log}"
 echo "$(date '+%F %T') $T" >> "$G"
 export DEBIAN_FRONTEND=noninteractive
 case "$T" in
