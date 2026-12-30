@@ -1,0 +1,81 @@
+#!/usr/bin/python3
+"""Son 30 günün çökme özeti: /var/lib/mranduvos/cokme-ozeti, herkes okuyabilir. Günde bir, root olarak yazılır.
+
+Sistem günlüğünü yalnız yönetici okuyabilir; bu özet, 14 gün sayacı ve Sorun raporu şifresiz bakabilsin diyedir.
+Satır: <tarih> <tür> <ad> <sayı>. Kişisel veri girmez: ad yalnız paketlerle gelen bir programın ya da servisin adıdır,
+başka her şey (kişinin kendi programı, kendi yazdığı servis) "diger" olur. Komut satırı, yol, kullanıcı, ileti yazılmaz.
+Türler: program (çöktü), servis (hatayla durdu), cekirdek (çekirdek ya da ekran kartı hatası), kapanma (beklenmeyen).
+"""
+import collections, datetime, json, os, re, subprocess, sys
+
+HEDEF = os.environ.get("MRANDUVOS_KOK", "") + "/var/lib/mranduvos/cokme-ozeti"
+COKTU = "fc2e22bc6ee647b6b90729ab34a250b1"      # systemd: süreç çöktü
+DURDU = "d9b373ed55a64feb8242e02dbe79a49c"      # systemd: birim hatayla durdu
+KAPANIS = r"^(Shutting down\.|Reached target shutdown\.target|System is (powering down|rebooting|halting)|The system will (power off|reboot|halt) now)"
+CEKIRDEK = r"Kernel panic|Oops:|BUG: |ring .* timeout|GPU reset begin|GPU has fallen off|NVRM: Xid"
+
+
+def gunluk(*secim):
+    s = subprocess.run(["journalctl", "-q", "--no-pager", "-o", "json", "--since", "-30days", *secim],
+                       capture_output=True, text=True, errors="replace")
+    for satir in s.stdout.splitlines():
+        try:
+            yield json.loads(satir)
+        except ValueError:
+            pass
+
+
+def gun(mikro):
+    return datetime.datetime.fromtimestamp(int(mikro) / 1e6).strftime("%Y-%m-%d")
+
+
+def temiz(ad):
+    return ad if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", ad) else "diger"
+
+
+def program(yol):
+    paketli = isinstance(yol, str) and re.match(r"/(usr/(bin|sbin|lib|libexec|games|share)|bin|sbin|lib|opt)/", yol)
+    return temiz(os.path.basename(yol)) if paketli else "diger"
+
+
+def servis(birim):
+    if not isinstance(birim, str) or not birim.endswith(".service"):
+        return None  # bağlama noktası ve oturum adları kişiye özel olabilir
+    ad = re.sub(r"@.*(?=\.service$)", "@", birim)
+    return temiz(ad.replace("@", "")) if any(os.path.exists(f"{d}/systemd/system/{ad}") for d in ("/usr/lib", "/lib")) else "diger"
+
+
+def beklenmeyen_kapanmalar():
+    s = subprocess.run(["journalctl", "-q", "--list-boots", "-o", "json"], capture_output=True, text=True)
+    for a in json.loads(s.stdout or "[]")[:-1]:  # sonuncusu bu açılış
+        # Düzgün kapanışta systemd ve logind bunu yazar; elektrik kesilince ya da donunca yazamaz
+        son = subprocess.run(["journalctl", "-q", "--no-pager", "-o", "cat", "-b", a["boot_id"], "-n", "1", "-g", KAPANIS],
+                             capture_output=True, text=True).stdout
+        if not son.strip():
+            yield gun(a["last_entry"])
+
+
+def main():
+    if os.geteuid() != 0:
+        sys.exit("yönetici yetkisi gerekiyor")
+    say = collections.Counter()
+    for k in gunluk("MESSAGE_ID=" + COKTU):
+        say[gun(k.get("COREDUMP_TIMESTAMP") or k["__REALTIME_TIMESTAMP"]), "program", program(k.get("COREDUMP_EXE"))] += 1
+    for k in gunluk("MESSAGE_ID=" + DURDU, "_PID=1"):
+        if ad := servis(k.get("UNIT")):
+            say[gun(k["__REALTIME_TIMESTAMP"]), "servis", ad] += 1
+    for k in gunluk("-k", "-g", CEKIRDEK):
+        say[gun(k["__REALTIME_TIMESTAMP"]), "cekirdek", "cekirdek"] += 1
+    esik = (datetime.date.today() - datetime.timedelta(days=30)).isoformat()
+    for g in beklenmeyen_kapanmalar():
+        if g >= esik:
+            say[g, "kapanma", "beklenmeyen"] += 1
+    os.makedirs(os.path.dirname(HEDEF), exist_ok=True)
+    with open(HEDEF + ".yeni", "w", encoding="utf-8") as f:
+        f.write(f"# yazıldı {datetime.datetime.now():%Y-%m-%d %H:%M}\n")
+        f.writelines(f"{g} {tur} {ad} {n}\n" for (g, tur, ad), n in sorted(say.items()))
+    os.chmod(HEDEF + ".yeni", 0o644)
+    os.replace(HEDEF + ".yeni", HEDEF)
+
+
+main()

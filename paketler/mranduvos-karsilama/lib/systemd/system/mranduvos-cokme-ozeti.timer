@@ -1,0 +1,9 @@
+[Unit]
+Description=MrAnduvOS çökme özeti: açılıştan 15 dk sonra ve günde bir
+
+[Timer]
+OnBootSec=15min
+OnCalendar=daily
+
+[Install]
+WantedBy=timers.target

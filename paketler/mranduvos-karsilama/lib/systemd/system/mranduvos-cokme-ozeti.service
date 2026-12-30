@@ -1,0 +1,8 @@
+[Unit]
+Description=MrAnduvOS çökme özeti (yalnız program adı, tarih, sayı)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/mranduvos/cokme-ozeti
+Nice=19
+IOSchedulingClass=idle
