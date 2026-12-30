@@ -1,0 +1,60 @@
+# Bilig Faz 0: aday Türkçe modelleri llama.cpp ile x86 ve ARM'da dener (elle çalıştırılır)
+name: Bilig deneme
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['belge/bilig/**', '.github/workflows/bilig-deneme.yml']
+permissions:
+  contents: read
+jobs:
+  hazirla:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yer aç
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache && df -h /
+      - name: Modelleri indir ve dönüştür (GGUF, Q4_K_M)
+        run: |
+          set -eux
+          mkdir -p m && pip install -q --break-system-packages "huggingface_hub[cli]"
+          # Kumru-2B (VNGRS, Apache 2.0): topluluk GGUF'u yerine resmî ağırlıktan kendimiz dönüştürürüz
+          git clone -q --depth 1 https://github.com/ggml-org/llama.cpp
+          pip install -q --break-system-packages -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
+          cmake -S llama.cpp -B lb -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF >/dev/null && cmake --build lb -j"$(nproc)" --target llama-quantize >/dev/null
+          for r in vngrs/Kumru-2B:kumru-2b cisimcik/cisimcik-4b:cisimcik-4b Qwen/Qwen3.5-4B:qwen3.5-4b; do
+            repo=${r%%:*}; ad=${r##*:}
+            if hf download "$repo" --local-dir "h/$ad" --exclude "*.bin" "*.pth" &&
+               python3 llama.cpp/convert_hf_to_gguf.py "h/$ad" --outtype f16 --outfile "h/$ad.f16.gguf" &&
+               lb/bin/llama-quantize "h/$ad.f16.gguf" "m/$ad.Q4_K_M.gguf" Q4_K_M; then echo "hazır: $ad"; else echo "::warning::$ad dönüştürülemedi"; fi
+            rm -rf "h/$ad" "h/$ad.f16.gguf"
+          done
+          ls -la m && (cd m && sha256sum ./*.gguf > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with: {name: bilig-modeller, path: m/, retention-days: 7, compression-level: 0}
+  dene:
+    needs: hazirla
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: bilig-modeller, path: m}
+      - name: llama.cpp derle
+        run: |
+          git clone -q --depth 1 https://github.com/ggml-org/llama.cpp
+          cmake -S llama.cpp -B lb -DGGML_NATIVE=ON -DLLAMA_CURL=OFF >/dev/null && cmake --build lb -j"$(nproc)" --target llama-server >/dev/null
+      - name: Dene
+        run: |
+          mkdir -p s
+          for g in m/*.gguf; do ad=$(basename "$g" .Q4_K_M.gguf)
+            timeout 5400 python3 belge/bilig/deneme.py lb/bin/llama-server "$g" "$ad" "s/$ad-${{ matrix.os }}.json" || echo "::warning::$ad denemesi bitmedi"
+          done
+          python3 -c "import json,glob
+          for f in sorted(glob.glob('s/*.json')):
+            d=json.load(open(f));print(f'{d[\"model\"]:14} {d[\"boyut_mb\"]:6} MB  bellek {d[\"bellek_tepe_mb\"]:6} MB  {d[\"ortanca_belirtec_sn\"]:6} belirteç/sn  ({d[\"cekirdek\"]} çekirdek)')" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: {name: "bilig-sonuc-${{ matrix.os }}", path: s/}
