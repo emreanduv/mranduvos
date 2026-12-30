@@ -266,6 +266,14 @@
           "en": "Official statistics"
         },
         {
+          "ad": "SBB",
+          "tur": "web",
+          "kimlik": "sbb",
+          "url": "https://www.sbb.gov.tr/",
+          "tr": "Kalkınma planları, programlar ve göstergeler",
+          "en": "Development plans, programmes and indicators"
+        },
+        {
           "ad": "DergiPark",
           "tur": "web",
           "kimlik": "dergipark",
@@ -343,6 +351,164 @@
           "url": "https://www.trthaber.com/",
           "tr": "Haberler",
           "en": "News"
+        }
+      ]
+    },
+    {
+      "anahtar": "yerli",
+      "tr": "Yerli seçenekler",
+      "en": "Made in Türkiye",
+      "uygulamalar": [
+        {
+          "ad": "BiP",
+          "tur": "web",
+          "kimlik": "bip",
+          "url": "https://web.bip.com/",
+          "tr": "Mesajlaşma, görüntülü arama",
+          "en": "Messaging and video calls"
+        },
+        {
+          "ad": "NSosyal",
+          "tur": "web",
+          "kimlik": "nsosyal",
+          "url": "https://nsosyal.com/",
+          "tr": "Sosyal ağ, veriler Türkiye'de",
+          "en": "Social network, data kept in Türkiye"
+        },
+        {
+          "ad": "fizy",
+          "tur": "web",
+          "kimlik": "fizy",
+          "url": "https://play.fizy.com/",
+          "tr": "Müzik, podcast ve sesli kitap",
+          "en": "Music, podcasts and audiobooks"
+        },
+        {
+          "ad": "Muud",
+          "tur": "web",
+          "kimlik": "muud",
+          "url": "https://www.muud.com.tr/",
+          "tr": "Müzik",
+          "en": "Music"
+        },
+        {
+          "ad": "TV+",
+          "tur": "web",
+          "kimlik": "tvplus",
+          "url": "https://tvplus.com.tr/",
+          "tr": "Dizi, film ve canlı TV",
+          "en": "Series, films and live TV"
+        },
+        {
+          "ad": "puhutv",
+          "tur": "web",
+          "kimlik": "puhutv",
+          "url": "https://puhutv.com/",
+          "tr": "Ücretsiz dizi ve film",
+          "en": "Free series and films"
+        },
+        {
+          "ad": "GAİN",
+          "tur": "web",
+          "kimlik": "gain",
+          "url": "https://www.gain.tv/",
+          "tr": "Dizi, film ve belgesel (abonelik)",
+          "en": "Series, films and documentaries (subscription)"
+        },
+        {
+          "ad": "Exxen",
+          "tur": "web",
+          "kimlik": "exxen",
+          "url": "https://www.exxen.com/",
+          "tr": "Dizi, film ve spor (abonelik)",
+          "en": "Series, films and sport (subscription)"
+        },
+        {
+          "ad": "Tivibu",
+          "tur": "web",
+          "kimlik": "tivibu",
+          "url": "https://www.tivibu.com.tr/",
+          "tr": "Canlı TV ve film (abonelik)",
+          "en": "Live TV and films (subscription)"
+        },
+        {
+          "ad": "lifebox",
+          "tur": "web",
+          "kimlik": "lifebox",
+          "url": "https://www.mylifebox.com/",
+          "tr": "Bulut depolama, fotoğraf ve dosya yedeği",
+          "en": "Cloud storage, photo and file backup"
+        },
+        {
+          "ad": "Gezgin",
+          "tur": "web",
+          "kimlik": "gezgin",
+          "url": "https://gezgin.gov.tr/",
+          "tr": "Millî uyduların görüntüleriyle harita (e-Devlet ile)",
+          "en": "Map with Turkish satellite imagery (e-Devlet sign-in)"
+        }
+      ]
+    },
+    {
+      "anahtar": "ogren",
+      "tr": "Öğren",
+      "en": "Learn",
+      "uygulamalar": [
+        {
+          "ad": "BTK Akademi",
+          "tur": "web",
+          "kimlik": "btk-akademi",
+          "url": "https://www.btkakademi.gov.tr/",
+          "tr": "Ücretsiz, sertifikalı dijital beceri eğitimleri",
+          "en": "Free certified digital skills courses"
+        },
+        {
+          "ad": "Pardus UZEM",
+          "tur": "web",
+          "kimlik": "pardus-uzem",
+          "url": "https://uzem.pardus.org.tr/",
+          "tr": "Linux, komut satırı ve Python kursları",
+          "en": "Linux, command line and Python courses"
+        },
+        {
+          "ad": "Geleceği Yazanlar",
+          "tur": "web",
+          "kimlik": "gelecegi-yazanlar",
+          "url": "https://gelecegiyazanlar.turkcell.com.tr/",
+          "tr": "Yazılım ve kodlama eğitimleri",
+          "en": "Software and coding courses"
+        },
+        {
+          "ad": "Kodluyoruz",
+          "tur": "web",
+          "kimlik": "kodluyoruz",
+          "url": "https://www.kodluyoruz.org/",
+          "tr": "Yazılım eğitimleri ve kamplar",
+          "en": "Software courses and bootcamps"
+        },
+        {
+          "ad": "Hocalara Geldik",
+          "tur": "web",
+          "kimlik": "hocalara-geldik",
+          "url": "https://www.hocalarageldik.com/",
+          "tr": "Ders anlatımları ve sınav hazırlığı",
+          "en": "Lessons and exam preparation"
+        },
+        {
+          "ad": "TCMB Herkes İçin",
+          "tur": "web",
+          "kimlik": "tcmb-herkes",
+          "url": "https://herkesicin.tcmb.gov.tr/",
+          "tr": "Merkez Bankası'ndan ekonomi ve finans okuryazarlığı",
+          "en": "Economics and financial literacy from the central bank"
+        },
+        {
+          "ad": "Matematiksel",
+          "tur": "web",
+          "kimlik": "matematiksel",
+          "url": "https://www.matematiksel.org/",
+          "tr": "Türkçe bilim ve matematik yazıları",
+          "en": "Science and maths articles in Turkish"
         }
       ]
     },
@@ -529,7 +695,10 @@
           "kimlik": "whatsapp",
           "url": "https://web.whatsapp.com",
           "tr": "Kendi penceresinde WhatsApp",
-          "en": "WhatsApp in its own window"
+          "en": "WhatsApp in its own window",
+          "yerli": [
+            "bip"
+          ]
         },
         {
           "ad": "Instagram",
@@ -537,7 +706,10 @@
           "kimlik": "instagram",
           "url": "https://www.instagram.com",
           "tr": "Kendi penceresinde Instagram",
-          "en": "Instagram in its own window"
+          "en": "Instagram in its own window",
+          "yerli": [
+            "nsosyal"
+          ]
         },
         {
           "ad": "YouTube",
@@ -545,7 +717,11 @@
           "kimlik": "youtube",
           "url": "https://www.youtube.com",
           "tr": "Kendi penceresinde YouTube",
-          "en": "YouTube in its own window"
+          "en": "YouTube in its own window",
+          "yerli": [
+            "tabii",
+            "puhutv"
+          ]
         },
         {
           "ad": "Microsoft Teams",
