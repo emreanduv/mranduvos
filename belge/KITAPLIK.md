@@ -133,6 +133,7 @@ Hepsi ana sayfaya ya da kendi liste sayfasına bağlanır; tek tek PDF'e bağlan
 2. Nutuk örnek sayfaları 1927 baskısıyla karşılaştırılır.
 3. Rafın hak tablosuna mümkünse bir hukukçu bakar.
 4. Özet, sayı ve künye denetimleri derlemede koşar; bozuk dosyayla derlemenin durduğu ayrıca denenir.
+5. **Kurul onayı bu metni kapsıyor.** Diyanet Mushafları İnceleme ve Kıraat Kurulu onayının rafa konacak Kur'an metnini (Tanzil Uthmani 1.1) ve bu kullanımı kapsadığı yazılı olarak görülür. Görülmeden Kur'an rafta yayımlanmaz.
 
 ## Kararlar (30 Aralık 2026)
 1. Okuyucu kendi penceremiz.
