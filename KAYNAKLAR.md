@@ -94,3 +94,13 @@ Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmad
 - Debian 13 deposu (main, non-free: nikto): nmap, Wireshark, tcpdump, sqlmap, nikto, whatweb, wfuzz, ffuf, gobuster, dirb, dnsrecon, sublist3r, recon-ng, hydra, John the Ripper, hashcat, aircrack-ng, masscan, sslscan, testssl.sh, lynis, rkhunter, chkrootkit; her biri kendi açık kaynak lisansıyla.
 - Distrobox (GPL-3.0) ve Podman (Apache-2.0): Kali kutusu.
 - Kali Linux resmi kapsayıcı kalıbı `docker.io/kalilinux/kali-rolling` (OffSec; paketler kendi lisanslarıyla), içine `kali-tools-top10`. Kali deposu MrAnduvOS'un kendi kaynaklarına eklenmez.
+
+## macOS denkliği (30 Aralık 2026)
+| Parça | Kaynak | Lisans | Nasıl kullanılıyor |
+|---|---|---|---|
+| Déjà Dup | Debian | GPL-3.0+ | kişisel dosya yedeği (Time Machine karşılığı), ISO'da |
+| fprintd, libpam-fprintd | Debian | GPL-2.0+ | parmak iziyle giriş (okuyuculu makinelerde), ISO'da |
+| Orca | Debian | LGPL-2.1+ | ekran okuyucu, ISO'da |
+| GNOME Anahtarlık, seahorse | Debian | GPL-2.0+ | şifre kasası, ISO'da |
+| LocalSend | Flathub org.localsend.localsend_app | MIT | AirDrop karşılığı, Uygulama Merkezi |
+| NormCap | Flathub com.github.dynobo.normcap | GPL-3.0 | ekrandan yazı tanıma (Canlı Metin karşılığı), Uygulama Merkezi |
