@@ -141,6 +141,25 @@ v "systemctl start mranduvos-guncelle.service; export MRANDUVOS_ADRES=http://10.
 bak "bırakılan sürüm ne günlük güncellemeyle ne apt ile geri geldi" '[ "$(surum)" = "$Y2" ]'
 echo $D2S > "$T/www/deneme/SURUM"; v "systemctl start mranduvos-guncelle.service"
 bak "sonraki deneme ($D2S) günlük güncellemeyle geldi" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "sonraki denemede"
+
+# Dönüş, paketler kurulurken öldürülüyor (elektrik kesilmesi gibi); günlük güncelleme onu tamamlamalı, deneme sürümünü geri kurmamalı
+donus_kes() {  # donus_kes <geri|kararli> <paket>
+  v "systemd-run -q --no-block --unit=donus -p RemainAfterExit=no --setenv=MRANDUVOS_ADRES=http://10.0.2.2:18080/son --setenv=MRANDUVOS_YAYIN=http://10.0.2.2:18080 /usr/lib/mranduvos/kanal $1
+  for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$2.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL donus.service; break; }; sleep 0.02; done
+  while systemctl is-active -q donus.service; do sleep 0.5; done; systemctl reset-failed donus.service 2>/dev/null; true"
+  D1="$(durum)"; ISARET="$(v "cat /var/lib/mranduvos/kararliya-donus")"
+  bak "$1, $2 kurulurken öldü: yarım ($D1), işaret duruyor ($ISARET)" "[ -n \"\$(v dpkg --audit)\" ] && [ '$ISARET' = '$1 $D2S' ]"
+}
+donus_kes geri tema; v "systemctl start mranduvos-guncelle.service"
+bak "yarım geri: günlük güncelleme kararlıyı tamamladı ($(durum))" '[ "$(durum)" = "installed $Y2 installed $Y2 " ] && [ "$(kanal durum)" = deneme ]'
+v "systemctl start mranduvos-guncelle.service"; bak "yarım geri: bırakılan $D2S geri gelmedi, işaret kalktı" '[ "$(surum)" = "$Y2" ] && v "grep -qx $D2S /var/lib/mranduvos/atlanan-surum && [ ! -e /var/lib/mranduvos/kararliya-donus ]"'
+kanal deneme; bak "yeniden açılınca $D2S kuruldu" '[ "$(surum)" = "$D2S" ]'
+donus_kes kararli karsilama; mv "$T/www/deneme/SURUM" "$T/s"; rm "$T/www/iso-$D2S"   # deneme yayını da kalkmış
+bak "yarım kapatma: ayar şimdiden kararlı görünüyor" '[ "$(kanal durum)" = kararli ]'
+v "systemctl start mranduvos-guncelle.service"
+bak "yarım kapatma: deneme yayını yokken de tamamlandı ($(durum))" '[ "$(durum)" = "installed $Y2 installed $Y2 " ] && [ "$(kanal durum)" = kararli ] && v "[ ! -e /var/lib/mranduvos/kararliya-donus ]"'; yeni_saglam "yarım dönüşten sonra"
+mv "$T/s" "$T/www/deneme/SURUM"; ln -s $D2S "$T/www/iso-$D2S"; kanal deneme
+
 kanal kararli; bak "deneme kapatılınca kararlı $Y2 kuruldu" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = kararli ]'
 v "systemctl start mranduvos-guncelle.service"; bak "kapalıyken deneme gelmiyor" '[ "$(surum)" = "$Y2" ]'
 guncelle $D2S; bak "aynı sürüm kararlı olunca herkese geliyor" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "kararlıya geçince"

@@ -671,11 +671,7 @@ class Karsilama(Gtk.Window):
         return a
 
     def _deneme_acik(self):
-        try:
-            with open("/etc/mranduvos/kanal", encoding="utf-8") as f:
-                return f.read().strip() == "deneme"
-        except OSError:
-            return False
+        return self._komut([f"{ARACLAR}/kanal", "durum"]) == "deneme"
 
     def _deneme(self, acik):
         # Anahtar gerçek duruma uyar: şifre verilmezse ya da başka bir iş sürüyorsa eski yerine döner

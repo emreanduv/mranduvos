@@ -69,26 +69,28 @@ fi
 grep -qw 'boot=live' /proc/cmdline 2>/dev/null && exit 0
 command -v ischroot >/dev/null 2>&1 && ischroot && exit 0
 [ -n "$MRANDUVOS_YEREL_DEPO_ATLA" ] && exit 0
-SIRADAKI="$("${0%/*}/kanal" adres)"   # kararlı ya da deneme (belge/KANAL.md)
-YENI="${SIRADAKI%% *}"; ADRES="${SIRADAKI#* }"
-[ -n "$YENI" ] || exit 0
 SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo 0)"
-dpkg --compare-versions "$YENI" gt "$SIMDIKI" || exit 0
-# Bu sürüm zaten depodaysa yeniden indirme
-[ -f "$DEPO/SURUM" ] && [ "$(cat "$DEPO/SURUM")" = "$YENI" ] && exit 0
-echo "MrAnduvOS $YENI indiriliyor…"
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
-for f in SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do
-  curl -fsSLo "$GECICI/$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: indirilemedi, sonra denenecek"; exit 0; }
-done
-/usr/lib/mranduvos/imza-dogrula "$GECICI" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb \
-  || { echo "MrAnduvOS: doğrulama tutmadı, paketler alınmadı"; exit 0; }
-for p in mranduvos-tema mranduvos-karsilama; do
-  [ "$(dpkg-deb -f "$GECICI/$p.deb" Version 2>/dev/null)" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü duyurulanla aynı değil, alınmadı"; exit 0; }
-done
-rm -f "$DEPO"/*.deb
-mv "$GECICI"/*.deb "$DEPO"/
-echo "$YENI" > "$DEPO/SURUM"
-dizin_yaz
+al() {  # al "<sürüm> <adres>": çıkış 0 iş bitti ya da gerek yok, 1 bu sürüm alınamadı
+  YENI="${1%% *}"; ADRES="${1#* }"
+  [ -n "$YENI" ] && dpkg --compare-versions "$YENI" gt "$SIMDIKI" || return 0
+  # Bu sürüm zaten depodaysa yeniden indirme
+  [ -f "$DEPO/SURUM" ] && [ "$(cat "$DEPO/SURUM")" = "$YENI" ] && return 0
+  echo "MrAnduvOS $YENI indiriliyor…"
+  for f in SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do
+    curl -fsSLo "$GECICI/$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: indirilemedi, sonra denenecek"; return 1; }
+  done
+  /usr/lib/mranduvos/imza-dogrula "$GECICI" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb \
+    || { echo "MrAnduvOS: doğrulama tutmadı, paketler alınmadı"; return 1; }
+  for p in mranduvos-tema mranduvos-karsilama; do
+    [ "$(dpkg-deb -f "$GECICI/$p.deb" Version 2>/dev/null)" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü duyurulanla aynı değil, alınmadı"; return 1; }
+  done
+  rm -f "$DEPO"/*.deb
+  mv "$GECICI"/*.deb "$DEPO"/
+  echo "$YENI" > "$DEPO/SURUM"
+  dizin_yaz
+}
+ILK="$("${0%/*}/kanal" adres)"   # kararlı ya da deneme (belge/KANAL.md); deneme sürümü bozuksa kararlıya bakılır
+al "$ILK" || { SON="$("${0%/*}/kanal" adres kararli)"; [ "$SON" = "$ILK" ] || al "$SON"; }
 exit 0
