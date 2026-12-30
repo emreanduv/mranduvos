@@ -65,10 +65,11 @@ yeni_saglam() {
 guncelle() { yayinla "$1"; v "systemctl start mranduvos-guncelle.service"; }
 
 echo "1) Yayındaki sürüm ($ESKI) kuruluyor"
+# gpgv: eski sürümün paketi onu istemiyordu (yalnız gnupg'nin önerisiyle gelir); imza denetimi onsuz çalışmaz
 # İlk açılış servisi Claude Desktop'ı indirir; bu denemenin konusu değil
 v "set -e; export DEBIAN_FRONTEND=noninteractive; systemctl mask -q mranduvos-ilk-acilis.service; mkdir /root/d; cd /root/d
 for f in mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSO http://10.0.2.2:18080/eski/\$f; done
-apt-get update -qq; apt-get install -y -qq --no-install-recommends timeshift cron ./*.deb >/root/kur.log 2>&1 || { tail -n 20 /root/kur.log; exit 1; }" || dur "yayındaki paket kurulmadı"
+apt-get update -qq; apt-get install -y -qq --no-install-recommends timeshift cron gpgv ./*.deb >/root/kur.log 2>&1 || { tail -n 20 /root/kur.log; exit 1; }" || dur "yayındaki paket kurulmadı"
 bak "kurulu sürüm $ESKI" '[ "$(surum)" = "$ESKI" ]'
 v "set -e; curl -fsSo /usr/share/mranduvos/imza/anahtarlik.gpg http://10.0.2.2:18080/anahtarlik.gpg
 mkdir -p /etc/systemd/system/mranduvos-guncelle.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son\n' > /etc/systemd/system/mranduvos-guncelle.service.d/deneme.conf; systemctl daemon-reload" || dur "deneme ayarı"

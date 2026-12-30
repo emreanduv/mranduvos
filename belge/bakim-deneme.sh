@@ -91,7 +91,7 @@ yasla 1; acik=1700 olc --seyrek --damga "$T/damga7"; bak "açılışın 28. daki
 bak "kilit başka kullanıcılara kapalı" '[ "$(stat -c %a "$T/kilit7")" = 600 ]'
 touch "$T/kilit7b"; chmod 644 "$T/kilit7b"; MRANDUVOS_KILIT="$T/kilit7b" "$B" true; bak "eskiden açık kalan kilit de kapanıyor" '[ "$(stat -c %a "$T/kilit7b")" = 600 ]'
 # Kendi oyunlarımız Chrome içinde açılır: işaret 3 saat geçerli
-cp "$(command -v sleep)" "$T/chrome"; "$T/chrome" 300 & chrome=$!
+ln -s "$(command -v python3)" "$T/chrome"; "$T/chrome" -c 'import time; time.sleep(300)' & chrome=$!; sleep 0.3
 touch -d '170 minutes ago' "$T/run/1000/mranduvos-oyun"; olc; bak "2 sa 50 dk önce açılan kendi oyunumuz bekleniyor" '[ "$uyku" = 21600 ]'
 touch -d '190 minutes ago' "$T/run/1000/mranduvos-oyun"; olc; bak "3 saati geçen işaret bekletmiyor" '[ "$uyku" = 0 ]'
 kill $chrome; wait $chrome 2>/dev/null; chrome=; rm "$T/run/1000/mranduvos-oyun"
