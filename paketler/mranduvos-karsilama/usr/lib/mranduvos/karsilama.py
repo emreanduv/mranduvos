@@ -161,6 +161,8 @@ METIN = {
         "fare_alt": "Sol el, hız, kaydırma yönü",
         "guncelleme": "Güncellemeleri kendiliğinden kur (önerilen)",
         "guncelleme_sor_uyari": "Kapatırsan güvenlik güncellemeleri de beklemeye kalır; bildirim gelince kurmayı unutma.",
+        "deneme": "Deneme sürümlerini al",
+        "deneme_alt": "MrAnduvOS'un yeni sürümleri bu bilgisayara herkesten birkaç gün önce gelir; bozuk çıkabilirler. Kapatınca son kararlı sürüme dönülür.",
         "guc_ayar": "Ekran ve güç",
         "guc_alt": "Kararma, uyku ve kilit kapalı gelir; istersen aç",
         "eimza": "e-İmza",
@@ -303,6 +305,8 @@ METIN = {
         "fare_alt": "Left-handed, speed, scroll direction",
         "guncelleme": "Install updates automatically (recommended)",
         "guncelleme_sor_uyari": "If you turn this off, security updates wait too; install them when notified.",
+        "deneme": "Get early releases",
+        "deneme_alt": "New MrAnduvOS releases reach this computer a few days before everyone else; they may be broken. Turning this off returns you to the latest stable release.",
         "guc_ayar": "Screen and power",
         "guc_alt": "Dimming, sleep and lock are off; turn on what you like",
         "eimza": "e-Signature",
@@ -664,6 +668,21 @@ class Karsilama(Gtk.Window):
             y.pack_start(l, False, False, 0)
         satir.pack_start(y, True, True, 0)
         kutu.pack_start(satir, False, False, 0)
+        return a
+
+    def _deneme_acik(self):
+        return self._komut([f"{ARACLAR}/kanal", "durum"]) == "deneme"
+
+    def _deneme(self, acik):
+        # Anahtar gerçek duruma uyar: şifre verilmezse ya da başka bir iş sürüyorsa eski yerine döner
+        if acik == self._deneme_acik():
+            return
+        def duzelt():
+            self.deneme_anahtari.set_active(self._deneme_acik())
+        if self.calisan:
+            duzelt()
+            return
+        self.calistir(["pkexec", f"{ARACLAR}/kanal", "deneme" if acik else "kararli"], olmazsa=duzelt)
 
     def _guncelleme(self, acik):
         self.ayar["guncelleme_sor"] = not acik
@@ -712,6 +731,8 @@ class Karsilama(Gtk.Window):
         self._anahtar_satiri(ayarlar, self.m("guncelleme"),
                              not os.path.exists("/etc/mranduvos/guncelleme-sor"), self._guncelleme,
                              self.m("guncelleme_sor_uyari"))
+        self.deneme_anahtari = self._anahtar_satiri(ayarlar, self.m("deneme"), self._deneme_acik(), self._deneme,
+                                                    self.m("deneme_alt"))
         kutu.pack_start(ayarlar, False, False, 0)
         kutu.pack_start(self._izgara([
             self._kart("input-mouse", self.m("fare_ayar"), self.m("fare_alt"),
@@ -1251,7 +1272,7 @@ class Karsilama(Gtk.Window):
                 return
 
     # --- arka plan işleri (günlükle) ---
-    def calistir(self, komut, bitince=None):
+    def calistir(self, komut, bitince=None, olmazsa=None):
         if self.calisan:
             return
         self.gunluk_tampon.set_text("")
@@ -1271,7 +1292,7 @@ class Karsilama(Gtk.Window):
             kanal = GLib.IOChannel.unix_new(fd)
             kanal.set_flags(GLib.IOFlags.NONBLOCK)
             GLib.io_add_watch(kanal, GLib.PRIORITY_DEFAULT, GLib.IOCondition.IN | GLib.IOCondition.HUP, self._oku)
-        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, self._bitti, bitince)
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, self._bitti, bitince, olmazsa)
 
     def _oku(self, kanal, kosul):
         if kosul & GLib.IOCondition.IN:
@@ -1289,7 +1310,7 @@ class Karsilama(Gtk.Window):
         ayar = self.gunluk_kaydirma.get_vadjustment()
         GLib.idle_add(lambda: ayar.set_value(ayar.get_upper()) or False)
 
-    def _bitti(self, pid, durum, bitince):
+    def _bitti(self, pid, durum, bitince, olmazsa):
         GLib.spawn_close_pid(pid)
         self.calisan = None
         kod = os.waitstatus_to_exitcode(durum) if durum >= 0 else -1
@@ -1302,6 +1323,8 @@ class Karsilama(Gtk.Window):
         self.durum.set_text(self.m("bitti") if basarili else self.m("hata"))
         yol = self._gunluk_kaydet()
         if not basarili:
+            if olmazsa:
+                olmazsa()
             # Hata olursa sayfa yenilenmez: günlük ekranda kalır, dosyada da durur
             if yol:
                 self._yaz("\n" + self.m("gunluk_dosya") + " " + yol + "\n")

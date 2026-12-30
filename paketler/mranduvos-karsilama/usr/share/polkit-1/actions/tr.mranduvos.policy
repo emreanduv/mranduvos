@@ -115,4 +115,12 @@
     <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin_keep</allow_active></defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/guncelleme-ayar</annotate>
   </action>
+  <action id="tr.mranduvos.kanal">
+    <description>Turn early releases on or off</description>
+    <description xml:lang="tr">Deneme sürümlerini aç ya da kapat</description>
+    <message>Changing early releases needs your password</message>
+    <message xml:lang="tr">Deneme sürümlerini açmak ya da kapatmak için şifren gerekiyor</message>
+    <defaults><allow_any>no</allow_any><allow_inactive>no</allow_inactive><allow_active>auth_admin</allow_active></defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/mranduvos/kanal</annotate>
+  </action>
 </policyconfig>

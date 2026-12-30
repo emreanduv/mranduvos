@@ -26,12 +26,13 @@ mkdir -m 700 "$T/g"; mkdir "$T/anahtarlar"
 g() { gpg --homedir "$T/g" --batch --quiet --pinentry-mode loopback --passphrase '' "$@"; }
 g --quick-gen-key 'Yukseltme denemesi' ed25519 sign never 2>/dev/null; g --armor --export > "$T/anahtarlar/deneme.asc"
 export MRANDUVOS_ANAHTAR_DIZIN="$T/anahtarlar"; "$KOK/imza/anahtarlik-yap.sh" "$T/anahtarlik.gpg" 2>/dev/null
-A=2099.01.01-1; S=2099.01.02-2; Y1=2099.01.03-3; Y2=2099.01.04-4
-for v in $A $S $Y1 $Y2; do
+A=2099.01.01-1; S=2099.01.02-2; Y1=2099.01.03-3; Y2=2099.01.04-4; D1S=2099.01.05-5; D2S=2099.01.06-6
+for v in $A $S $Y1 $Y2 $D1S $D2S; do
   "$KOK/paketler/paketle.sh" "$T/p" $v >/dev/null || dur "paketleme olmadı"
   mkdir -p "$T/www/$v"; for p in tema karsilama; do cp "$T/p/mranduvos-${p}_${v}_all.deb" "$T/www/$v/mranduvos-$p.deb"; done
   ( cd "$T/www/$v" && echo $v > SURUM && sha256sum ./*.deb | sed 's, \./, ,' > SHA256SUMS ); g --detach-sign -o "$T/www/$v/SHA256SUMS.sig" "$T/www/$v/SHA256SUMS"
 done
+mkdir "$T/www/deneme"; for v in $D1S $D2S; do ln -s $v "$T/www/iso-$v"; done
 cp -r "$T/yayin" "$T/www/eski"; cp "$T/anahtarlik.gpg" "$T/www/"; ln -s eski "$T/www/son"
 yayinla() { ln -sfn "$1" "$T/www/son"; }
 python3 -m http.server 18080 --bind 127.0.0.1 --directory "$T/www" >/dev/null 2>&1 & HP=$!
@@ -72,7 +73,7 @@ for f in mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSO http://10.0.2
 apt-get update -qq; apt-get install -y -qq --no-install-recommends timeshift cron gpgv ./*.deb >/root/kur.log 2>&1 || { tail -n 20 /root/kur.log; exit 1; }" || dur "yayındaki paket kurulmadı"
 bak "kurulu sürüm $ESKI" '[ "$(surum)" = "$ESKI" ]'
 v "set -e; curl -fsSo /usr/share/mranduvos/imza/anahtarlik.gpg http://10.0.2.2:18080/anahtarlik.gpg
-mkdir -p /etc/systemd/system/mranduvos-guncelle.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son\n' > /etc/systemd/system/mranduvos-guncelle.service.d/deneme.conf; systemctl daemon-reload" || dur "deneme ayarı"
+mkdir -p /etc/systemd/system/mranduvos-guncelle.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080\n' > /etc/systemd/system/mranduvos-guncelle.service.d/deneme.conf; systemctl daemon-reload" || dur "deneme ayarı"
 v "systemctl start mranduvos-yedek.service"
 yedek_say() { v "timeshift --list --scripted 2>/dev/null | grep -cE '[0-9]{4}-[0-9]{2}-[0-9]{2}_'"; }
 bak "eski sürüm yedek aldı, Timeshift'in cron işleri var" '[ "$(yedek_say)" -ge 1 ] && v "ls /etc/cron.d/timeshift-hourly >/dev/null"'
@@ -126,6 +127,41 @@ v "systemctl start mranduvos-cokme-ozeti.service"; bak "çökme özeti: ani kapa
 bak "çökme özeti: önceki açılıştaki çekirdek hatası sayıldı" '[ "$(v "grep -c \"cekirdek cekirdek 1\" /var/lib/mranduvos/cokme-ozeti")" = 1 ]'
 v "systemctl start mranduvos-yedek.service"; bak "yedek yeniyken açılışta yeniden yedek alınmıyor" '[ "$(yedek_say)" = 1 ]'
 v "systemctl stop mranduvos-yedek.timer"; bak "zamanlayıcı kapatılınca Timeshift'in cron işleri geri geliyor" 'v "ls /etc/cron.d/timeshift-hourly /etc/cron.d/timeshift-boot >/dev/null"'
+
+echo "7) Kararlı ve deneme kanalı (belge/KANAL.md): kararlı $Y2, deneme $D1S"
+kanal() { v "export MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080; mranduvos-kanal $1"; }
+v "systemctl start mranduvos-yedek.timer mranduvos-yedek-cron.service"
+echo $D1S > "$T/www/deneme/SURUM"; guncelle $Y2
+bak "ayarı olmayan bilgisayar kararlıda kaldı" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = kararli ]'
+kanal deneme; bak "deneme açılınca $D1S kuruldu" '[ "$(surum)" = "$D1S" ] && [ "$(kanal durum)" = deneme ]'; yeni_saglam "deneme sürümünde"
+v "export MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080; apt-get update -qq" >/dev/null 2>&1
+kanal geri; bak "geri: kararlı $Y2 kuruldu, kanal deneme kaldı" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = deneme ]'; yeni_saglam "geri dönüşten sonra"
+v "systemctl start mranduvos-guncelle.service; export MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080 DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq --only-upgrade mranduvos-karsilama mranduvos-tema" >/dev/null 2>&1
+bak "bırakılan sürüm ne günlük güncellemeyle ne apt ile geri geldi" '[ "$(surum)" = "$Y2" ]'
+echo $D2S > "$T/www/deneme/SURUM"; v "systemctl start mranduvos-guncelle.service"
+bak "sonraki deneme ($D2S) günlük güncellemeyle geldi" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "sonraki denemede"
+
+# Dönüş, paketler kurulurken öldürülüyor (elektrik kesilmesi gibi); günlük güncelleme onu tamamlamalı, deneme sürümünü geri kurmamalı
+donus_kes() {  # donus_kes <geri|kararli> <paket>
+  v "systemd-run -q --no-block --unit=donus -p RemainAfterExit=no --setenv=MRANDUVOS_ADRES=http://10.0.2.2:18080/son --setenv=MRANDUVOS_YAYIN=http://10.0.2.2:18080 /usr/lib/mranduvos/kanal $1
+  for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$2.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL donus.service; break; }; sleep 0.02; done
+  while systemctl is-active -q donus.service; do sleep 0.5; done; systemctl reset-failed donus.service 2>/dev/null; true"
+  D1="$(durum)"; ISARET="$(v "cat /var/lib/mranduvos/kararliya-donus")"
+  bak "$1, $2 kurulurken öldü: yarım ($D1), işaret duruyor ($ISARET)" "[ -n \"\$(v dpkg --audit)\" ] && [ '$ISARET' = '$1 $D2S' ]"
+}
+donus_kes geri tema; v "systemctl start mranduvos-guncelle.service"
+bak "yarım geri: günlük güncelleme kararlıyı tamamladı ($(durum))" '[ "$(durum)" = "installed $Y2 installed $Y2 " ] && [ "$(kanal durum)" = deneme ]'
+v "systemctl start mranduvos-guncelle.service"; bak "yarım geri: bırakılan $D2S geri gelmedi, işaret kalktı" '[ "$(surum)" = "$Y2" ] && v "grep -qx $D2S /var/lib/mranduvos/atlanan-surum && [ ! -e /var/lib/mranduvos/kararliya-donus ]"'
+kanal deneme; bak "yeniden açılınca $D2S kuruldu" '[ "$(surum)" = "$D2S" ]'
+donus_kes kararli karsilama; mv "$T/www/deneme/SURUM" "$T/s"; rm "$T/www/iso-$D2S"   # deneme yayını da kalkmış
+bak "yarım kapatma: ayar şimdiden kararlı görünüyor" '[ "$(kanal durum)" = kararli ]'
+v "systemctl start mranduvos-guncelle.service"
+bak "yarım kapatma: deneme yayını yokken de tamamlandı ($(durum))" '[ "$(durum)" = "installed $Y2 installed $Y2 " ] && [ "$(kanal durum)" = kararli ] && v "[ ! -e /var/lib/mranduvos/kararliya-donus ]"'; yeni_saglam "yarım dönüşten sonra"
+mv "$T/s" "$T/www/deneme/SURUM"; ln -s $D2S "$T/www/iso-$D2S"; kanal deneme
+
+kanal kararli; bak "deneme kapatılınca kararlı $Y2 kuruldu" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = kararli ]'
+v "systemctl start mranduvos-guncelle.service"; bak "kapalıyken deneme gelmiyor" '[ "$(surum)" = "$Y2" ]'
+guncelle $D2S; bak "aynı sürüm kararlı olunca herkese geliyor" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "kararlıya geçince"
 if [ $hata != 0 ]; then
   v "journalctl -b -1 -o short-precise --no-pager -u 'mranduvos-*' | tail -n 60; journalctl -b -o short-precise --no-pager -u 'mranduvos-*' | tail -n 40; systemctl --failed --no-pager; systemctl list-timers --all --no-pager; ls /etc/cron.d /var/lib/mranduvos; timeshift --list --scripted"
 fi
