@@ -1,6 +1,6 @@
 # Kitaplık (tasarım)
 
-Durum: **tasarım, onay bekliyor. Kod yazılmadı, ISO'ya bir şey eklenmedi.** Kaynaklar 30 Aralık 2026'da Dell'in tarayıcısından okundu. Hak değerlendirmeleri hukuk görüşü değildir.
+Durum: **tasarım kararları verildi (30 Aralık 2026). Kod Bilig'den sonra yazılır; ISO'ya bir şey eklenmedi.** Kaynaklar 30 Aralık 2026'da Dell'in tarayıcısından okundu. Hak değerlendirmeleri hukuk görüşü değildir.
 
 ## Kısaca
 - En üstte sabit **Baş köşe**: Kur'an-ı Kerim, hemen altında Nutuk.
@@ -24,7 +24,7 @@ Yeri sabittir. Sıralama, arama, son okunan ve öneri onu aşağı itmez; yanın
 - **Her derlemede** özet, 114 sure, 6236 ayet ve her surenin ayet sayısı denetlenir; biri tutmazsa derleme durur. Unicode düzeltmesi (NFC/NFD) dahil hiçbir dönüşüm uygulanmaz.
 - Yeni Tanzil sürümü kendiliğinden alınmaz: farklar listelenir, bir insan bakar, özet elle değişir.
 
-**Kendi uygulamamızda bulunan fark:** Yaşam Rehberi'ndeki Arapça metin Tanzil'in 2021 öncesi "Simple" sürümü. Bugünkü 1.1'den altı ayette ayrılıyor: 2:181, 8:6, 13:37 (iki kelime bitişik yazılmış) ve 5:31, 17:32, 39:56 (son harfin yazımı). Altısı da [Tanzil'in 1.1 değişiklik listesinde](https://tanzil.net/updates/) yazıyor. Harfler ve kelimeler başka hiçbir ayette farklı değil. Güncellenmesi ayrı iş olarak öneriliyor; Kitaplık o dosyayı kullanmaz.
+**Kendi uygulamamızda bulunan fark:** Yaşam Rehberi'ndeki Arapça metin Tanzil'in 2021 öncesi "Simple" sürümü. Bugünkü 1.1'den altı ayette ayrılıyor: 2:181, 8:6, 13:37 (iki kelime bitişik yazılmış) ve 5:31, 17:32, 39:56 (son harfin yazımı). Altısı da [Tanzil'in 1.1 değişiklik listesinde](https://tanzil.net/updates/) yazıyor. Harfler ve kelimeler başka hiçbir ayette farklı değil. Güncellemesi yasam-rehberi deposunda ayrı PR'dadır; Kitaplık o dosyayı kullanmaz.
 
 **Yazı tipi.** Sistemde Noto Naskh Arabic var (fonts-noto-core, OFL). Fâtiha'nın ilk ayetlerine 18, 28 ve 44 px'te bakıldı; 28 ve 44'te hareke kayması görülmedi. Aday: Amiri (fonts-hosny-amiri, OFL, 0,5 MB indirme), klasik nesih. Seçimden önce ikisi yan yana, en küçük ve en büyük boyda, durak işaretli ve uzun ayetlerle bu işi bilen birine gösterilir. **Yapılmadı:** bütün metnin gözle denetimi, Amiri denemesi. Ayet numarası denemede Latin rakamıyla ayrı satıra düştü; ayet sonu gülü satır içinde kalmalı.
 
@@ -36,7 +36,7 @@ Ekranda her zaman "meal" yazar, Arapça metinle karışmaz, altında kimin oldu�
 | Elmalılı M. Hamdi Yazır (ö. 1942), **özgün** metin, ilk basım 1935-1938 | Yazarın hakkı 1 Ocak 2013'te doldu. Güvenilir, basılı sayfayla karşılaştırılmış dijital metin bulunamadı. Archive.org'daki kopyaların yükleyeni ve dayandığı baskı belirsiz | **Belirsiz, girmez** |
 | Tanzil'deki "Elmalılı Hamdi Yazır" (tr.yazir) | **Özgün metin değil.** Fâtiha 5'te özgün eserde "sade" geçen yerde bu dosyada "ancak" var, "avn" sözcüğü çıkmış, parantezli açıklamalar eklenmiş. Sadeleştiren yazmıyor. Tanzil çevirileri [yalnız ticari olmayan kullanıma](https://tanzil.net/trans/) açık | **Girmez** |
 | Bugün basılan sadeleştirilmiş Elmalılı mealleri | Sadeleştirenin ayrı hakkı var. [Bir bibliyografya](https://dergipark.org.tr/tr/download/article-file/652615) eserin birden çok sadeleştirilmiş baskısını sayıyor | **Girmez** |
-| Diyanet meali | Hak sahibi Diyanet | Yazılı izin ya da kendi sitesine bağlantı |
+| Diyanet meali | Hak sahibi Diyanet | Rafa girmez; kendi sitesine kart (bölüm 3) |
 | Yaşam Rehberi'ndeki mealler (QuranEnc) | Değiştirmeme ve kaynak gösterme koşullu; çevirmenler yaşıyor | Kendi uygulamasında kalır |
 
 Meal için yol: 1935-1938 baskısının sayfa görüntüleri bulunur (kütüphane), metin ondan çıkarılır, **iki ayrı insan** sayfayla karşılaştırır. O güne kadar raf yalnız Arapça metni gösterir.
@@ -80,25 +80,28 @@ Bütün metinlerin kaynağı [Vikikaynak](https://tr.wikisource.org) (site metni
 | 17 | Cezmi | Namık Kemal (1888) | Tarama var | Metin yazılmamış | - | Girmez |
 | 18 | Safahat (bütün kitap) | Mehmet Âkif Ersoy (1936) | - | Bulunamadı | - | Girmez |
 | 19 | Semaver | Sait Faik Abasıyanık (1954) | - | Bulunamadı | - | Girmez |
-| 20 | Çalıkuşu | Reşat Nuri Güntekin (1956) | - | Bulunamadı; hakkı 1 Ocak 2027'de doluyor | - | Girmez |
+| 20 | Çalıkuşu | Reşat Nuri Güntekin (1956) | - | Bulunamadı; hakkı 1 Ocak 2027'de doluyor | - | Girmez. Güvenilir ilk basım metni çıkarsa listeye alınır; sadeleştirilmiş baskı alınmaz |
 
 Raf küçük başlar; bu bilerek böyle. Büyütmenin en kısa yolu 3, 4 ve 5: yazarların hakkı dolmuş, eksik olan ikinci onay ya da baskı bilgisi. Bunu bir insan yapar.
 
 **Her kitabın künyesi** ekranda: yazar, ölüm yılı, baskı, metnin kaynağı ve bağlantısı, indirildiği gün, lisans, özet. Künyesi eksik dosya derlemeyi durdurur.
 
 ## 3. Bağlantı kartları
+Sıra: Diyanet, Kültür Bakanlığı, Vikikaynak, Hiperkitap, en altta İstanbul Yayınevi.
+
 Kart yalnız onların sitesini tarayıcıda açar. Kitap indirilmez, kopyalanmaz, gömülmez; logo yok, "ortağımız" gibi bir söz yok. İnternet yoksa kart bunu söyler.
 
 | Site | Sayfasında ne diyor (özet) | Bağlantı için ne diyor | Öneri |
 |---|---|---|---|
+| [Diyanet Kur'an portalı](https://kuran.diyanet.gov.tr) | Resmî site: mushaf, meal, tefsir. Bütün hakları saklı. Sayfalarında kullanım koşulu bağlantısı görülmedi; robots.txt ve site haritası otomatik isteğe kapalıydı, zorlanmadı | Bir şey bulunmadı | Kart yalnız ana sayfayı açar. Meal arayan buraya gider |
 | [Hiperkitap](https://www.hiperkitap.com) | Erişim anlaşmalı kurumların ağından; IP, cihaz ve aramalar kaydediliyor. İçerik 5846 ile korunuyor. "Kullanım Koşulları" bağlantısı koşul değil, soru-cevap sayfası açıyor | Bir şey bulunmadı | Ana sayfaya kart. Not: "Üniversite ya da kütüphane üyeliği gerekebilir" |
-| [İstanbul Yayınevi, PDF sayfası](https://istanbulyayinevi.net/pdf-kitap-indir/) | Kendi kitaplarının PDF'lerini ücretsiz sunuyor, başka yayınevlerininkini de listeliyor; bütün hakları saklı | Kullanım koşulu bulunmadı | Karar gerekiyor (aşağıda). Adres `www`siz yazılır: `www`li adresin güvenlik sertifikası tutmuyor |
+| [İstanbul Yayınevi, PDF sayfası](https://istanbulyayinevi.net/pdf-kitap-indir/) | Kendi kitaplarının PDF'lerini ücretsiz sunuyor, başka yayınevlerininkini de listeliyor; bütün hakları saklı | Kullanım koşulu bulunmadı | Kart kalır, en altta (aşağıda). Adres `www`siz yazılır: `www`li adresin güvenlik sertifikası tutmuyor |
 | [Kültür Bakanlığı e-kitap](https://ekitap.ktb.gov.tr) | Resmî, ücretsiz; hakları saklı, dağıtma izni yazmıyor | Bir şey bulunmadı | Kart. Rafa kitap alınmaz |
 | [Vikikaynak](https://tr.wikisource.org) | Kamu malı ve özgür lisanslı metinler | Serbest lisans | Kart ve rafın kaynağı |
 
-Dördü de ana sayfaya ya da kendi liste sayfasına bağlanır; tek tek PDF'e bağlanmaz. Sitelerin sözleri burada özetlendi, uzun alıntı yapılmadı; aslı bağlantıda.
+Hepsi ana sayfaya ya da kendi liste sayfasına bağlanır; tek tek PDF'e bağlanmaz. Sitelerin sözleri burada özetlendi, uzun alıntı yapılmadı; aslı bağlantıda.
 
-**İstanbul Yayınevi:** kendi tanıtımına göre belli bir dinî görüşü savunan bir yayınevi. Dinî metinlerde seçtiğimiz titizlikle, sanki bizim önerimizmiş gibi durabilir. Öneri: kart konacaksa "Bağımsız bir yayınevinin kendi yayınları" notuyla en altta dursun ya da ilk sürümde hiç olmasın.
+**İstanbul Yayınevi:** Emre'nin önerisi, kart kalır. Kendi tanıtımına göre belli bir dinî görüşü savunan bir yayınevi; bizim önerimiz sanılmasın diye en altta durur ve notu şudur: "Bağımsız bir yayınevinin kendi yayınları." Emre "çıkar" derse çıkar.
 
 ## 4. Okuma penceresi
 | | Kendi penceremiz (GTK 3) | Foliate | Atril |
@@ -131,11 +134,11 @@ Dördü de ana sayfaya ya da kendi liste sayfasına bağlanır; tek tek PDF'e ba
 3. Rafın hak tablosuna mümkünse bir hukukçu bakar.
 4. Özet, sayı ve künye denetimleri derlemede koşar; bozuk dosyayla derlemenin durduğu ayrıca denenir.
 
-## Karar bekleyenler
-1. Okuyucu: kendi penceremiz (öneri).
-2. Meal: ilk sürümde yok (öneri), özgün baskı bulununca ayrı iş.
-3. İstanbul Yayınevi kartı: notla en altta ya da hiç (öneri: ilk sürümde hiç).
-4. Yaşam Rehberi'nin Arapça metnini Tanzil 1.1'e almak: ayrı, küçük iş.
+## Kararlar (30 Aralık 2026)
+1. Okuyucu kendi penceremiz.
+2. Meal ilk sürümde yok; yerine Bağlantılar'da Diyanet kartı.
+3. İstanbul Yayınevi kartı tarafsız notla, en altta kalır.
+4. Yaşam Rehberi'nin Arapça metni Tanzil 1.1'e ayrı PR'la geçer.
 
 ## Yapılmadı
 Eski bilgisayarda ölçüm, Amiri karşılaştırması, bütün Kur'an metninin gözle denetimi, basılı Nutuk karşılaştırması, sitelerden yazılı izin ya da görüş, hukukçu görüşü.
