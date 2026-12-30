@@ -31,9 +31,11 @@ def tarih_yaz(gun, dil="tr"):
     return f"{gun.day} {AYLAR[dil][gun.month - 1]} {gun.year} {GUNLER[dil][gun.weekday()]}"
 
 
-def sayi_oku(metin):
-    """'1.200' → 1200, '1.200,5' → 1200.5, '12,5' → 12.5, '3.75' → 3.75"""
+def sayi_oku(metin, dil="tr"):
+    """'1.200' → 1200, '1.200,5' → 1200.5, '12,5' → 12.5, '3.75' → 3.75; İngilizcede '1,250.5' → 1250.5"""
     s = metin.strip().rstrip(".,")
+    if dil == "en":
+        return float(s.replace(",", "")) if re.fullmatch(r"\d{1,3}(,\d{3})+(\.\d+)?|\d+(\.\d+)?", s) else sayi_oku(s)
     if "," in s and "." in s:
         s = s.replace(".", "").replace(",", ".")
     elif "," in s:
@@ -99,7 +101,7 @@ def araclar(soru, simdi=None, dil="tr"):
     for desen in YUZDE:
         for m in desen.finditer(s):
             try:
-                a, b = sayi_oku(m.group(1)), sayi_oku(m.group(2))
+                a, b = sayi_oku(m.group(1), dil), sayi_oku(m.group(2), dil)
             except ValueError:
                 continue
             taban, oran = (b, a) if desen is YUZDE[1] else (a, b)
@@ -122,7 +124,7 @@ def araclar(soru, simdi=None, dil="tr"):
                 continue
             if re.fullmatch(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}", parca):  # tarih
                 continue
-            duz = re.sub(SAYI, lambda n: repr(sayi_oku(n.group(0))), parca.replace("×", "*").replace("÷", "/")
+            duz = re.sub(SAYI, lambda n: repr(sayi_oku(n.group(0), dil)), parca.replace("×", "*").replace("÷", "/")
                          .replace("x", "*"))
             try:
                 deger = _hesapla(ast.parse(duz, mode="eval"))

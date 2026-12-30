@@ -554,6 +554,12 @@ class Pencere(Gtk.ApplicationWindow):
         if any(k in bilig_bilgi.kucuk(soru) for d in METIN.values() for k in d["kontrol_sozleri"]):
             self.kontrol_et()
             return
+        kesin = bilig_bilgi.araclar(soru, dil=self.dil)
+        if kesin:  # hesap ve gün sorusu: modelden değil araçtan, kesin cevap (küçük model yanılabiliyor)
+            cevap = "\n".join(f"**{k}**" for k in kesin)
+            self._balon(cevap, "bilig")
+            self.gecmis.append((soru, cevap))
+            return
         if not self.motor:
             self.motoru_ac()
         if not getattr(self, "hazir", False):

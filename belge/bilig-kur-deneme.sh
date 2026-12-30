@@ -101,6 +101,7 @@ for soru, parca in beklenen.items():
     s = " | ".join(b.araclar(soru, t))
     assert parca in s, (soru, s)
 assert b.araclar("Saat 14:30'da görüşelim", t) == []
+assert b.araclar("What is 18% of 1,250?", t, "en") == ["18% of 1,250 = 225"]
 assert b.araclar("Doğum günüm 30.12.1989", t) == []
 for soru, kaynak in {"MrAnduvOS'u nasıl güncellerim?": "Güncellemeler", "Bilgisayarım takılıyor": "Sorun raporu",
                      "PS4'ümü bağlamak istiyorum": "PlayStation"}.items():

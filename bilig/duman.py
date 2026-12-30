@@ -40,7 +40,11 @@ try:
                     {"role": "user", "content": soru}]
         parcalar = []
         t0 = time.time()
-        m.sor(mesajlar, parcalar.append, threading.Event())
+        kesin = bilig_bilgi.araclar(soru, simdi=SIMDI)
+        if kesin:  # ürün de hesap sorularını modele sormadan araçla cevaplar (bilig.py gonder)
+            parcalar = kesin
+        else:
+            m.sor(mesajlar, parcalar.append, threading.Event())
         cevap = "".join(parcalar)
         ok = any(b in cevap for b in beklenen)
         hata += not ok
