@@ -24,7 +24,7 @@ jobs:
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
-        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_bilgi.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_motor.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_teshis.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig-kur bilig/duman.py belge/bilig/deneme.py paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_bilgi.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_motor.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_teshis.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig-kur bilig/duman.py bilig/egitim/veri.py bilig/egitim/bulma.py bilig/egitim/sinav.py bilig/egitim/egit.py belge/bilig/deneme.py paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
       - name: Oyunların onay kaydı
         run: python3 oyunlar/karar-dene.py
       - name: Uzaktan erişim paket seçimi (RustDesk son sürüm, kurulum yok)
@@ -54,6 +54,8 @@ jobs:
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"
       - name: Bilig kurulumu (imzalı taklit yayın) ve hesap araçları
         run: bash belge/bilig-kur-deneme.sh
+      - name: Bilig bilgi bankası bulma ölçümü ve eğitim verisi
+        run: python3 bilig/egitim/bulma.py --ayrinti && python3 bilig/egitim/veri.py /tmp/bilig-veri
       - name: Bilig penceresi açılıyor mu
         run: |
           mkdir -p /tmp/bk

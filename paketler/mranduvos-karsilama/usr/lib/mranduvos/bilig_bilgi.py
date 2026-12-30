@@ -178,7 +178,9 @@ def banka():
     try:
         with open(os.path.join(PAYLASIM, "bilig", "bilgi.json"), encoding="utf-8") as f:
             for o in json.load(f)["bilgiler"]:
-                ogeler.append({"anahtar": {k[:5] for k in map(kucuk, o["anahtar"])}, "tr": o["tr"],
+                # Her anahtar bir ifade: kelimelerinin köklerinin hepsi soruda geçerse eşleşir ("eski haline")
+                ifadeler = [frozenset(_govdeler(k)) for k in o["anahtar"]]
+                ogeler.append({"ifadeler": [i for i in ifadeler if i], "tr": o["tr"],
                                "en": o.get("en", o["tr"]), "kaynak": o.get("kaynak", "")})
     except (OSError, ValueError, KeyError):
         pass
@@ -205,15 +207,20 @@ def banka():
 
 
 def ara(soru, en_cok=3, dil="tr"):
-    """Soruyla eşleşen bilgi bankası satırları: [(metin, kaynak)], en iyi eşleşen önce."""
-    g = _govdeler(soru)
+    """Soruyla eşleşen bilgi bankası satırları: [(metin, kaynak)], en iyi eşleşen önce.
+    Puan: soruda tamamı geçen anahtar ifadelerin kelime sayıları toplamı (uzun ifade daha ayırt edicidir)."""
+    kelimeler = set(re.findall(r"[a-zçğıöşüâîû0-9+#]+", kucuk(soru)))
+    kelimeler |= {k.replace("ı", "i") for k in kelimeler}  # büyük harfle yazılan kısaltma: "ISO" → "ıso" → "iso"
+    g = {k[:5] for k in kelimeler}
+
+    def var(kok):  # kök soruda bir kelimenin başı mı ("dosya" → "dosyanın"); 3 harflik kök ("kur") her şeye uymasın
+        return kok in g or (len(kok) >= 4 and any(k.startswith(kok) for k in kelimeler))
     puanli = []
     for i, o in enumerate(banka()):
-        puan = len(g & o["anahtar"])
-        if not puan:
-            continue
         if o.get("uygulama"):
-            puan = puan * 2 if puan == len(o["anahtar"]) else 0  # uygulama adının tamamı geçmeli
+            puan = len(o["anahtar"]) * 2 if o["anahtar"] <= g else 0  # uygulama adının tamamı geçmeli
+        else:
+            puan = sum(len(f) for f in o["ifadeler"] if all(var(k) for k in f))
         if puan:
             puanli.append((puan, -i, o))
     puanli.sort(reverse=True)
