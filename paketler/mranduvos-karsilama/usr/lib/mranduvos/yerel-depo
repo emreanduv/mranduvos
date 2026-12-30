@@ -69,7 +69,7 @@ fi
 grep -qw 'boot=live' /proc/cmdline 2>/dev/null && exit 0
 command -v ischroot >/dev/null 2>&1 && ischroot && exit 0
 [ -n "$MRANDUVOS_YEREL_DEPO_ATLA" ] && exit 0
-SIRADAKI="$(/usr/lib/mranduvos/kanal adres)"   # kararlı ya da deneme (belge/KANAL.md)
+SIRADAKI="$("${0%/*}/kanal" adres)"   # kararlı ya da deneme (belge/KANAL.md)
 YENI="${SIRADAKI%% *}"; ADRES="${SIRADAKI#* }"
 [ -n "$YENI" ] || exit 0
 SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo 0)"

@@ -55,7 +55,7 @@ install -m644 "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" /usr/share/mrandu
 # Taklit komutlar: apt-get kurmaz, yalnız çağrıldığını yazar; kurulu sürüm 1.0 sanılır
 mkdir -p "$T/bin"
 printf '#!/bin/sh\necho "$*" >> %s/apt.log\n' "$T" > "$T/bin/apt-get"
-printf '#!/bin/sh\necho 1.0\n' > "$T/bin/dpkg-query"
+printf '#!/bin/sh\ncase "$*" in *Status*) echo "installed 1.0" ;; *) echo 1.0 ;; esac\n' > "$T/bin/dpkg-query"
 chmod +x "$T/bin/"*
 export PATH="$T/bin:$PATH"
 
