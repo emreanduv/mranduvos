@@ -1,6 +1,6 @@
 # Kararlı ve deneme kanalı (yol haritası 3)
 
-Durum: **tasarım, onay bekliyor.** Kod yazılmadı.
+Durum: **tasarım onaylandı (30 Aralık 2026).** Bilgisayar tarafı PR #75'te, yayın tarafı PR #77'de (taslak); ikisi de henüz main'de değil.
 
 **Bugün.** main'deki her derleme aynı anda herkese gider (`releases/latest`). Bozuk bir sürüm bütün bilgisayarlara ulaşır, geri dönüş yolu da denenmedi.
 
