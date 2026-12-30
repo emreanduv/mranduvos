@@ -20,6 +20,7 @@ import urllib.request
 SISTEM_LISTE = "/usr/share/mranduvos/oyunlar.json"
 GUNCEL_LISTE = "/var/lib/mranduvos/oyunlar.json"  # Release'teki son liste (imzalı özetle denetlenir)
 KOK = "/opt/mranduvos/oyunlar"
+DAMGA = "/var/lib/mranduvos/son-oyun-guncelle"  # son başarılı güncelleme (bakim-sirasi --damga)
 ADRES = "https://github.com/emreanduv/mranduvos/releases/download/oyunlar/"
 DOGRULA = "/usr/lib/mranduvos/imza-dogrula"
 
@@ -100,8 +101,7 @@ def kur(o, oz, guncelle=False):
         arsiv = os.path.join(gecici, dosya)
         indir(dosya, arsiv)
         if sha(arsiv) != oz[dosya]:
-            print(f"{o['ad']}: dosya denetimi tutmadı, kurulmadı", flush=True)
-            return False
+            raise OSError("dosya denetimi tutmadı, kurulmadı")
         acik = os.path.join(gecici, "acik")
         with tarfile.open(arsiv) as t:
             t.extractall(acik, filter="data")
@@ -192,12 +192,19 @@ def main():
             sys.exit("Listede yok: " + " ".join(bilinmeyen))
         secilen, guncelle = a, False
     degisti = a[0] == "--kaldir"
+    eksik = False
     if secilen:
         for k in secilen:
             try:
                 degisti = kur(oyunlar[k], oz, guncelle) or degisti
             except (OSError, tarfile.TarError) as e:
                 print(f"{oyunlar[k]['ad']}: {e}", flush=True)
+                eksik = True
+    if guncelle and not eksik:
+        os.makedirs(os.path.dirname(DAMGA), exist_ok=True)
+        with open(DAMGA, "w"):
+            pass
+        os.utime(DAMGA)
     if degisti:
         subprocess.run(["systemctl", "restart", "mranduvos-oyun-sunucu.service"], check=False)
 

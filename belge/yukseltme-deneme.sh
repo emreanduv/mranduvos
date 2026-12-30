@@ -1,0 +1,127 @@
+#!/bin/bash
+# Gerçek yükseltme: yayındaki paket → bu dal → bir sonraki sürüm. Sanal makinede temiz Debian 13, gerçek systemd,
+# gerçek apt, gerçek Timeshift; güncellemeyi bilgisayarın kendi servisi (mranduvos-guncelle.service) yapar.
+# Yayındaki paket gerçek adresinden iner ve gerçek imzasıyla denetlenir. Bu dalın paketleri henüz yayınlanmadığı için geçici
+# bir anahtarla imzalanır; sanal makinenin anahtarlığına yalnız o anahtar konur. Gerçek gizli anahtar kullanılmaz.
+# Gerekenler: qemu-system-x86, qemu-utils, cloud-image-utils, gnupg, gpgv, curl, python3; /dev/kvm. CI: "yukseltme" işi.
+set -uo pipefail
+KOK="$(cd "$(dirname "$0")/.." && pwd)"
+for k in qemu-system-x86_64 qemu-img cloud-localds gpg gpgv curl python3 ssh ssh-keygen dpkg-deb; do command -v "$k" >/dev/null || { echo "eksik: $k"; exit 2; }; done
+T="$(mktemp -d)"; QP=; HP=; hata=0
+trap 'kill $QP $HP 2>/dev/null; gpgconf --homedir "$T/g" --kill all 2>/dev/null; rm -rf "$T"' EXIT
+bak() { if eval "$2"; then echo "  ✔ $1"; else echo "  ✘ $1"; hata=1; fi; }
+dur() { echo "HATA: $1"; [ ! -e "$T/seri.log" ] || tail -n 30 "$T/seri.log"; exit 1; }
+
+echo "==> Debian 13 görüntüsü ve yayındaki paket"
+D=https://cloud.debian.org/images/cloud/trixie/latest; I=debian-13-genericcloud-amd64.qcow2
+curl -fsSL --retry 3 -o "$T/$I" "$D/$I" && curl -fsSL --retry 3 "$D/SHA512SUMS" | grep " $I\$" > "$T/ozet" && ( cd "$T" && sha512sum -c --quiet ozet ) || dur "Debian görüntüsü inmedi"
+Y=https://github.com/emreanduv/mranduvos/releases/latest/download; mkdir "$T/yayin"
+for f in SURUM SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSL --retry 3 -o "$T/yayin/$f" "$Y/$f" || dur "$f inmedi"; done
+ESKI="$(tr -d '[:space:]' < "$T/yayin/SURUM")"
+"$KOK/imza/anahtarlik-yap.sh" "$T/gercek.gpg" 2>/dev/null
+MRANDUVOS_ANAHTARLIK="$T/gercek.gpg" "$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos/imza-dogrula" "$T/yayin" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb || dur "yayındaki imza tutmadı"
+
+echo "==> Bu dalın iki sürümü (geçici anahtarla)"
+mkdir -m 700 "$T/g"; mkdir "$T/anahtarlar"
+g() { gpg --homedir "$T/g" --batch --quiet --pinentry-mode loopback --passphrase '' "$@"; }
+g --quick-gen-key 'Yukseltme denemesi' ed25519 sign never 2>/dev/null; g --armor --export > "$T/anahtarlar/deneme.asc"
+export MRANDUVOS_ANAHTAR_DIZIN="$T/anahtarlar"; "$KOK/imza/anahtarlik-yap.sh" "$T/anahtarlik.gpg" 2>/dev/null
+A=2099.01.01-1; S=2099.01.02-2; Y1=2099.01.03-3; Y2=2099.01.04-4
+for v in $A $S $Y1 $Y2; do
+  "$KOK/paketler/paketle.sh" "$T/p" $v >/dev/null || dur "paketleme olmadı"
+  mkdir -p "$T/www/$v"; for p in tema karsilama; do cp "$T/p/mranduvos-${p}_${v}_all.deb" "$T/www/$v/mranduvos-$p.deb"; done
+  ( cd "$T/www/$v" && echo $v > SURUM && sha256sum ./*.deb | sed 's, \./, ,' > SHA256SUMS ); g --detach-sign -o "$T/www/$v/SHA256SUMS.sig" "$T/www/$v/SHA256SUMS"
+done
+cp -r "$T/yayin" "$T/www/eski"; cp "$T/anahtarlik.gpg" "$T/www/"; ln -s eski "$T/www/son"
+yayinla() { ln -sfn "$1" "$T/www/son"; }
+python3 -m http.server 18080 --bind 127.0.0.1 --directory "$T/www" >/dev/null 2>&1 & HP=$!
+
+echo "==> Sanal makine"
+ssh-keygen -q -t ed25519 -N '' -f "$T/ssh"
+printf '#cloud-config\ndisable_root: false\nusers:\n  - name: root\n    ssh_authorized_keys: ["%s"]\n' "$(cat "$T/ssh.pub")" > "$T/user"
+echo 'instance-id: yukseltme' > "$T/meta"; cloud-localds "$T/tohum.img" "$T/user" "$T/meta" || dur "tohum"
+qemu-img resize -q "$T/$I" 40G
+HIZ=(-cpu max); [ -w /dev/kvm ] && HIZ=(-enable-kvm -cpu host)
+qemu-system-x86_64 -name yukseltme-deneme -m 3072 -smp 2 "${HIZ[@]}" -display none -serial "file:$T/seri.log" \
+  -drive "file=$T/$I,if=virtio,cache=unsafe" -drive "file=$T/tohum.img,if=virtio,format=raw,readonly=on" \
+  -netdev user,id=n0,hostfwd=tcp:127.0.0.1:18022-:22 -device virtio-net-pci,netdev=n0 & QP=$!
+v() { ssh -i "$T/ssh" -p 18022 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5 -o ServerAliveInterval=15 root@127.0.0.1 "$@"; }
+bekle() { for _ in $(seq 90); do v true 2>/dev/null && return 0; kill -0 $QP 2>/dev/null || return 1; sleep 2; done; return 1; }
+bekle || dur "sanal makine açılmadı"
+v 'cloud-init status --wait >/dev/null; . /etc/os-release; echo "  $PRETTY_NAME, $(uname -r), $(systemctl --version | head -n1)"'
+
+surum() { v "dpkg-query -W -f='\${Version}' mranduvos-karsilama"; }
+# kurulumun ortak sağlığı: paketler tam, bizim birimlerimiz hatasız, zamanlayıcılar bekliyor
+saglam() {
+  bak "$1: iki paket de tam kurulu" '[ "$(v "dpkg-query -W -f=\"\\\${db:Status-Status} \" mranduvos-karsilama mranduvos-tema")" = "installed installed " ] && [ -z "$(v dpkg --audit)" ]'
+  bak "$1: hata veren MrAnduvOS birimi yok" '[ -z "$(v "systemctl --failed --plain --no-legend | grep -E \"mranduvos|cron|apt-daily\"")" ]'
+  bak "$1: üç zamanlayıcı da sıradaki saatini bekliyor" '[ "$(v "for t in guncelle oyun-guncelle yedek; do systemctl show -p SubState --value mranduvos-\$t.timer; done" | grep -cxE "waiting|running")" = 3 ]'
+}
+yeni_saglam() {
+  saglam "$1"
+  bak "$1: Timeshift'in cron işleri kalkmış, yerine zamanlayıcı var" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1 && systemctl -q is-active mranduvos-yedek-cron.service"'
+  bak "$1: birimler yeni hâliyle yüklü" 'v "systemctl cat mranduvos-yedek.service mranduvos-guncelle.service apt-daily.service | grep -c \"^ExecStart=.*bakim-sirasi\"" | grep -qx 4 && [ "$(v "systemctl show -p NeedDaemonReload --value mranduvos-yedek.service mranduvos-guncelle.service mranduvos-yedek.timer" | grep -c yes)" = 0 ]'
+}
+guncelle() { yayinla "$1"; v "systemctl start mranduvos-guncelle.service"; }
+
+echo "1) Yayındaki sürüm ($ESKI) kuruluyor"
+# gpgv: eski sürümün paketi onu istemiyordu (yalnız gnupg'nin önerisiyle gelir); imza denetimi onsuz çalışmaz
+# İlk açılış servisi Claude Desktop'ı indirir; bu denemenin konusu değil
+v "set -e; export DEBIAN_FRONTEND=noninteractive; systemctl mask -q mranduvos-ilk-acilis.service; mkdir /root/d; cd /root/d
+for f in mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSO http://10.0.2.2:18080/eski/\$f; done
+apt-get update -qq; apt-get install -y -qq --no-install-recommends timeshift cron gpgv ./*.deb >/root/kur.log 2>&1 || { tail -n 20 /root/kur.log; exit 1; }" || dur "yayındaki paket kurulmadı"
+bak "kurulu sürüm $ESKI" '[ "$(surum)" = "$ESKI" ]'
+v "set -e; curl -fsSo /usr/share/mranduvos/imza/anahtarlik.gpg http://10.0.2.2:18080/anahtarlik.gpg
+mkdir -p /etc/systemd/system/mranduvos-guncelle.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son\n' > /etc/systemd/system/mranduvos-guncelle.service.d/deneme.conf; systemctl daemon-reload" || dur "deneme ayarı"
+v "systemctl start mranduvos-yedek.service"
+yedek_say() { v "timeshift --list --scripted 2>/dev/null | grep -cE '[0-9]{4}-[0-9]{2}-[0-9]{2}_'"; }
+bak "eski sürüm yedek aldı, Timeshift'in cron işleri var" '[ "$(yedek_say)" -ge 1 ] && v "ls /etc/cron.d/timeshift-hourly >/dev/null"'
+
+echo "2) Eski sürüm kendini bu dala ($A) yükseltiyor"
+guncelle $A
+bak "sürüm $A oldu" '[ "$(surum)" = "$A" ]'
+yeni_saglam "yükseltmeden sonra"
+
+echo "3) Yeni sürüm gerçek yedek alıyor"
+v "timeshift --delete-all --scripted >/dev/null 2>&1"; bak "önceki yedek silindi (yalnız deneme makinesinde)" '[ "$(yedek_say)" = 0 ]'
+v "systemctl start mranduvos-yedek.service"
+bak "yedekten sonra cron işleri geri gelmedi" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1"'
+bak "yedek alındı" '[ "$(yedek_say)" -ge 1 ] && [ "$(v "systemctl show -p Result --value mranduvos-yedek.service")" = success ]'
+bak "son yedeğin zamanı yazıldı, kilit kapalı" 'v "[ -n \"\$(find /var/lib/mranduvos/son-yedek -mmin -5)\" ] && [ \"\$(stat -c %a /run/mranduvos-bakim.kilit)\" = 600 ]"'
+# Timeshift elle her çalıştığında (yukarıdaki --list de) cron işlerini geri yazar; saat başı koşan yedek işi onları yeniden kaldırır
+bak "Timeshift elle çalışınca cron işleri geliyor, sonraki yedek işi kaldırıyor" 'v "ls /etc/cron.d/timeshift-hourly >/dev/null && /usr/lib/mranduvos/yedek-ayar >/dev/null 2>&1; ! ls /etc/cron.d/timeshift-* >/dev/null 2>&1"'
+
+echo "4) Yeni sürüm kendini bir sonrakine ($S) yükseltiyor"
+guncelle $S
+bak "sürüm $S oldu" '[ "$(surum)" = "$S" ]'
+bak "güncellemenin zamanı yazıldı" 'v "[ -n \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -5)\" ]"'
+yeni_saglam "sonraki güncellemeden sonra"
+v "systemctl start mranduvos-guncelle.service"; bak "yeniden çalışınca güncel diyor, sürüm değişmiyor" '[ "$(surum)" = "$S" ] && v "journalctl -b -u mranduvos-guncelle.service --no-pager | grep -q \"MrAnduvOS güncel ($S)\""'
+
+echo "5) Kurulum yarıda ölürse aynı sürümle toparlanıyor"
+durum() { v "dpkg-query -W -f='\${db:Status-Status} \${Version} ' mranduvos-karsilama mranduvos-tema"; }
+yarida() {  # yarida <paket> <sürüm>: paketin postinst'i koşarken güncelleme öldürülür
+  local surum2="$2"; yayinla "$surum2"
+  v "touch -d '4 days ago' /var/lib/mranduvos/son-kendini-guncelle; systemctl start --no-block mranduvos-guncelle.service
+  for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$1.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL mranduvos-guncelle.service; break; }; sleep 0.02; done
+  while [ \"\$(systemctl show -p ActiveState --value mranduvos-guncelle.service)\" = activating ]; do sleep 0.5; done"
+  D1="$(durum)"; bak "$1 kurulurken öldü, sistem yarım ($D1)" '[ "$D1" != "installed $surum2 installed $surum2 " ] && [ -n "$(v dpkg --audit)" ]'
+  bak "$1: yarım kurulum başarı sayılmadı" 'v "[ -z \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -60)\" ]"'
+  v "systemctl start mranduvos-guncelle.service"
+  D1="$(durum)"; bak "$1: sonraki güncelleme toparladı ($D1)" '[ "$D1" = "installed $surum2 installed $surum2 " ]'
+  bak "$1: başarı şimdi yazıldı" 'v "[ -n \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -5)\" ]"'
+  yeni_saglam "$1 toparlandıktan sonra"
+}
+yarida tema $Y1; yarida karsilama $Y2
+
+echo "6) Yeniden başlatma"
+ACILIS="$(v cat /proc/sys/kernel/random/boot_id)"; v "systemctl reboot" 2>/dev/null; sleep 5
+for _ in $(seq 60); do Z="$(v cat /proc/sys/kernel/random/boot_id 2>/dev/null)"; [ -n "$Z" ] && [ "$Z" != "$ACILIS" ] && break; sleep 2; done
+bak "yeniden açıldı" '[ -n "$Z" ] && [ "$Z" != "$ACILIS" ]'; v "timeout 120 systemctl is-system-running --wait" >/dev/null
+yeni_saglam "yeniden başlatmadan sonra"
+v "systemctl start mranduvos-yedek.service"; bak "yedek yeniyken açılışta yeniden yedek alınmıyor" '[ "$(yedek_say)" = 1 ]'
+v "systemctl stop mranduvos-yedek.timer"; bak "zamanlayıcı kapatılınca Timeshift'in cron işleri geri geliyor" 'v "ls /etc/cron.d/timeshift-hourly /etc/cron.d/timeshift-boot >/dev/null"'
+if [ $hata != 0 ]; then
+  v "journalctl -b -1 -o short-precise --no-pager -u 'mranduvos-*' | tail -n 60; journalctl -b -o short-precise --no-pager -u 'mranduvos-*' | tail -n 40; systemctl --failed --no-pager; systemctl list-timers --all --no-pager; ls /etc/cron.d /var/lib/mranduvos; timeshift --list --scripted"
+fi
+[ $hata = 0 ] && echo "SONUÇ: temiz" || echo "SONUÇ: hata var"; exit $hata

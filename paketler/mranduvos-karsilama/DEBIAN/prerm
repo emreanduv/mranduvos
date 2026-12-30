@@ -2,4 +2,7 @@
 set -e
 if [ "$1" = remove ]; then
   systemctl disable mranduvos-ilk-acilis.service >/dev/null 2>&1 || true
+  # Yedek durmasın: Timeshift'in kendi cron işleri geri gelir
+  systemctl disable --now mranduvos-yedek.timer >/dev/null 2>&1 || true
+  /usr/lib/mranduvos/yedek-cron geri || true
 fi

@@ -7,7 +7,8 @@
 #    kullanıcı karşılamadaki "Güncellemeler"e dokunur (yanlış anda BIOS yazılmasın diye)
 # Debian ve diğer depolar unattended-upgrades ile güncellenir (52mranduvos-kaynaklar).
 grep -qw 'boot=live' /proc/cmdline && exit 0
-curl -fsS --max-time 10 -o /dev/null https://deb.debian.org/ || exit 0
+curl -fsS --max-time 10 -o /dev/null https://deb.debian.org/ || { echo "İnternet yok, güncelleme sonra denenecek"; exit 0; }
+eksik=  # indirme ya da kurulum yarım kaldıysa dolar; o zaman son başarılı çalışmanın zamanı yenilenmez
 export DEBIAN_FRONTEND=noninteractive
 kurulu=""
 for p in chatgpt claude-desktop google-chrome-stable; do
@@ -15,9 +16,9 @@ for p in chatgpt claude-desktop google-chrome-stable; do
 done
 if [ -n "$kurulu" ]; then
   /usr/lib/mranduvos/canli-kaynak-temizle || true
-  apt-get update -qq || true
+  apt-get update -qq || eksik=1
   # shellcheck disable=SC2086
-  apt-get install -y --only-upgrade -o Dpkg::Options::=--force-confold $kurulu || true
+  apt-get install -y --only-upgrade -o Dpkg::Options::=--force-confold $kurulu || eksik=1
 fi
 # .NET SDK (Stüdyo paketiyle kurulduysa): aynı uzun destekli kanalın son yamasına
 if [ -x /usr/share/dotnet/dotnet ]; then
@@ -45,7 +46,7 @@ if command -v flatpak >/dev/null 2>&1; then
     mkdir -p "$K" && touch "$K/studyo"
   fi
   [ -e "$K/studyo" ] && { /usr/lib/mranduvos/python-araclari >/var/log/mranduvos-python-araclari.log 2>&1 || true; }
-  flatpak update -y --noninteractive --system || true
+  flatpak update -y --noninteractive --system || eksik=1
   flatpak uninstall -y --noninteractive --unused --system || true
 fi
 # İstenip yarım kalan Güvenlik paketi (Debian araçları + Kali kutusu)
@@ -55,4 +56,6 @@ fi
 # Kapanan web hizmetlerinin kartı gizlenir, açılınca geri gelir
 /usr/lib/mranduvos/baglanti-denetimi >/dev/null 2>&1 || true
 command -v fwupdmgr >/dev/null 2>&1 && fwupdmgr refresh --force >/dev/null 2>&1 || true
+DAMGA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/son-hep-guncel"
+[ -n "$eksik" ] || { mkdir -p "${DAMGA%/*}" && touch "$DAMGA"; }
 exit 0

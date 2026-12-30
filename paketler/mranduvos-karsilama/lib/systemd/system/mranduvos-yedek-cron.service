@@ -1,0 +1,12 @@
+[Unit]
+Description=Timeshift'in cron işleri, MrAnduvOS yedek zamanlayıcısı açıkken bekler
+# Zamanlayıcı durunca (kapatma, paket kaldırma, bilgisayar kapanışı) bu da durur ve cron işleri geri gelir
+BindsTo=mranduvos-yedek.timer
+After=mranduvos-yedek.timer
+Before=cron.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/mranduvos/yedek-cron al
+ExecStop=/usr/lib/mranduvos/yedek-cron geri
