@@ -1,0 +1,317 @@
+#!/usr/bin/python3
+"""Bilig'in motorunu (llama.cpp) ve Türkçe dil modelini kurar, günceller ya da kaldırır (root).
+
+Kaynak yalnız kendi Release'imiz: emreanduv/mranduvos "bilig" (bilig.yml derler). bilig-SHA256SUMS
+bizim anahtarımızla imzalı olmalı (imza-dogrula, belge/IMZA.md); imza ya da özet tutmazsa hiçbir şey
+kurulmaz, kurulu olan kalır. Büyük dosyalar yarım kalırsa bir sonraki denemede kaldığı yerden iner.
+
+Kademe (/etc/mranduvos/bilig): otomatik (varsayılan) | hafif | guclu | kapali
+  otomatik: bellek 7 GB ve üstü → güçlü (cisimcik-4b), 3,5 GB ve üstü → hafif (Kumru-2B), altı → kurulmaz
+  kapali: model silinir (yer açılır), Bilig çalışmaz
+
+Kullanım: bilig-kur [--kademe K] [--ilk | --guncelle | --durum]
+  --ilk       kurulu değilse kur (ilk açılış); kapalıysa ya da bellek yetmiyorsa bir şey yapmaz
+  --guncelle  kuruluysa ya da yarım kaldıysa son sürüme getir (günlük güncelleme)
+  --durum     JSON durum (Sorun raporu ve Bilig penceresi için)
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.error
+import urllib.request
+
+ADRES = os.environ.get("BILIG_ADRES", "https://github.com/emreanduv/mranduvos/releases/download/bilig/")
+KOK = os.environ.get("BILIG_KOK", "/var/lib/mranduvos/bilig")
+AYAR = os.environ.get("BILIG_AYAR", "/etc/mranduvos/bilig")
+ISTENEN = os.environ.get("BILIG_ISTENEN", "/var/lib/mranduvos/istenen/bilig")
+DOGRULA = os.environ.get("BILIG_DOGRULA", "/usr/lib/mranduvos/imza-dogrula")
+KURULU = os.path.join(KOK, "kurulu.json")
+KADEMELER = ("otomatik", "hafif", "guclu", "kapali")
+MIMARI = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine, os.uname().machine)
+
+
+def yaz(metin):
+    print(metin, flush=True)
+
+
+def canli():
+    try:
+        return "boot=live" in open("/proc/cmdline").read().split()
+    except OSError:
+        return False
+
+
+def bellek_gb():
+    for satir in open("/proc/meminfo"):
+        if satir.startswith("MemTotal:"):
+            return int(satir.split()[1]) / 1024 / 1024
+    return 0
+
+
+def kademe_oku():
+    try:
+        k = open(AYAR).read().strip()
+        return k if k in KADEMELER else "otomatik"
+    except OSError:
+        return "otomatik"
+
+
+def kademe_yaz(k):
+    os.makedirs(os.path.dirname(AYAR), exist_ok=True)
+    with open(AYAR + ".yeni", "w") as f:
+        f.write(k + "\n")
+    os.chmod(AYAR + ".yeni", 0o644)
+    os.replace(AYAR + ".yeni", AYAR)
+
+
+def secim(kademe):
+    """Kurulacak model: 'hafif' | 'guclu' | None"""
+    if kademe == "kapali":
+        return None
+    if kademe in ("hafif", "guclu"):
+        return kademe
+    gb = bellek_gb()
+    if gb >= 7:
+        return "guclu"
+    if gb >= 3.5:
+        return "hafif"
+    return None
+
+
+def kurulu():
+    try:
+        with open(KURULU, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def istek(ad, bas=0):
+    basliklar = {"User-Agent": "MrAnduvOS"}
+    if bas:
+        basliklar["Range"] = f"bytes={bas}-"
+    return urllib.request.urlopen(urllib.request.Request(ADRES + ad, headers=basliklar), timeout=60)
+
+
+def kucuk_indir(ad, hedef):
+    with istek(ad) as r, open(hedef, "wb") as f:
+        shutil.copyfileobj(r, f)
+
+
+def sha(yol):
+    h = hashlib.sha256()
+    with open(yol, "rb") as f:
+        for parca in iter(lambda: f.read(1 << 20), b""):
+            h.update(parca)
+    return h.hexdigest()
+
+
+def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen):
+    """Kaldığı yerden devam eder; yüzdeyi yazar. Döner: inen bayt (toplam ilerleme için)."""
+    bas = os.path.getsize(hedef) if os.path.exists(hedef) else 0
+    if bas:
+        if sha(hedef) == beklenen:
+            return inen + bas
+    try:
+        r = istek(ad, bas)
+    except urllib.error.HTTPError as e:
+        if e.code != 416:
+            raise
+        os.remove(hedef)
+        bas, r = 0, istek(ad)
+    if bas and r.status != 206:  # sunucu kaldığı yeri desteklemiyor: baştan
+        bas = 0
+    son = -1
+    with r, open(hedef, "ab" if bas else "wb") as f:
+        indi = bas
+        for parca in iter(lambda: r.read(1 << 20), b""):
+            f.write(parca)
+            indi += len(parca)
+            yuzde = int(100 * (inen + indi) / max(toplam_bayt, 1))
+            if yuzde != son:
+                son = yuzde
+                yaz(f"İNDİRME {yuzde}")
+    return inen + indi
+
+
+def ozet_al(gecici):
+    """İmzası doğrulanmış özet ve tanım (bilig.json)."""
+    for ad in ("bilig-SHA256SUMS", "bilig.json"):
+        kucuk_indir(ad, os.path.join(gecici, ad))
+    try:
+        kucuk_indir("bilig-SHA256SUMS.sig", os.path.join(gecici, "bilig-SHA256SUMS.sig"))
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+    s = subprocess.run([DOGRULA, gecici, "bilig-SHA256SUMS", "bilig.json"], capture_output=True, text=True)
+    if s.returncode != 0:
+        raise RuntimeError((s.stdout + s.stderr).strip() or "imza tutmadı")
+    oz = {}
+    for p in (x.split() for x in open(os.path.join(gecici, "bilig-SHA256SUMS")).read().splitlines()):
+        if len(p) == 2:
+            ad = p[1].lstrip("*")
+            if ad in oz:
+                raise RuntimeError(f"{ad} özette iki kez var")
+            oz[ad] = p[0]
+    with open(os.path.join(gecici, "bilig.json"), encoding="utf-8") as f:
+        return oz, json.load(f)
+
+
+def bos_yer(yol):
+    os.makedirs(yol, exist_ok=True)
+    return shutil.disk_usage(yol).free
+
+
+def kaldir_model(haric=None):
+    d = os.path.join(KOK, "model")
+    if not os.path.isdir(d):
+        return
+    for ad in os.listdir(d):
+        if ad != haric:
+            shutil.rmtree(os.path.join(d, ad), ignore_errors=True)
+
+
+def kur(hedef_kademe, oz, tanim):
+    motor = tanim["motor"].get(MIMARI)
+    if not motor:
+        yaz(f"Bilig bu işlemci mimarisinde ({MIMARI}) henüz yok")
+        return False
+    model = tanim["modeller"][hedef_kademe]
+    dosyalar = [motor] + model["dosyalar"]
+    for d in dosyalar:
+        if d not in oz:
+            yaz(f"Bilig: {d} yayında yok, kurulmadı")
+            return False
+    var = kurulu()
+    gerek = [d for d in dosyalar if var.get("dosyalar", {}).get(d) != oz[d]]
+    if not gerek:
+        yaz("Bilig güncel")
+        return True
+    toplam = sum(tanim.get("boyut", {}).get(d, 0) for d in gerek)
+    if bos_yer(KOK) < toplam + 1.5 * 2**30:
+        yaz(f"Bilig: diskte yer yok ({toplam / 2**30:.1f} GB + 1,5 GB gerekli), kurulmadı")
+        return False
+    yaz(f"Bilig: {model['ad']} kuruluyor ({toplam / 2**30:.1f} GB)")
+    inis = os.path.join(KOK, ".inis")  # yarım inenler burada bekler, kaldığı yerden devam
+    os.makedirs(inis, exist_ok=True)
+    inen = 0
+    for d in gerek:
+        yol = os.path.join(inis, d)
+        inen = buyuk_indir(d, yol, oz[d], toplam, inen)
+        if sha(yol) != oz[d]:
+            os.remove(yol)
+            yaz(f"Bilig: {d} denetimi tutmadı, kurulmadı (bir sonraki denemede yeniden iner)")
+            return False
+    yeni = dict(var.get("dosyalar", {}))
+    if motor in gerek:
+        hedef = os.path.join(KOK, "motor-" + oz[motor][:12])
+        shutil.rmtree(hedef, ignore_errors=True)
+        with tempfile.TemporaryDirectory(dir=KOK) as g:
+            with tarfile.open(os.path.join(inis, motor)) as t:
+                t.extractall(g, filter="data")
+            kaynak = os.path.join(g, "motor")
+            for kok, _, ds in os.walk(kaynak):
+                os.chmod(kok, 0o755)
+                for x in ds:
+                    os.chmod(os.path.join(kok, x), 0o755 if x == "llama-server" else 0o644)
+            os.rename(kaynak, hedef)
+        bag = os.path.join(KOK, "motor")
+        eski = os.path.realpath(bag) if os.path.islink(bag) else None
+        if os.path.lexists(bag + ".yeni"):
+            os.remove(bag + ".yeni")
+        os.symlink(os.path.basename(hedef), bag + ".yeni")
+        os.replace(bag + ".yeni", bag)
+        if eski and eski != hedef:
+            shutil.rmtree(eski, ignore_errors=True)
+        os.remove(os.path.join(inis, motor))
+        yeni[motor] = oz[motor]
+    mdizin = os.path.join(KOK, "model", hedef_kademe)
+    os.makedirs(mdizin, exist_ok=True)
+    for d in model["dosyalar"]:
+        if d in gerek:
+            os.replace(os.path.join(inis, d), os.path.join(mdizin, d))
+            os.chmod(os.path.join(mdizin, d), 0o644)
+            yeni[d] = oz[d]
+    for d in os.listdir(mdizin):
+        if d not in model["dosyalar"]:
+            os.remove(os.path.join(mdizin, d))
+    kaldir_model(haric=hedef_kademe)
+    for d in list(yeni):
+        if d != motor and d not in model["dosyalar"]:
+            del yeni[d]
+    bilgi = {"surum": tanim.get("surum", ""), "kademe": hedef_kademe, "model": model["ad"],
+             "model_yolu": os.path.join(mdizin, model["dosyalar"][0]), "motor": os.path.join(KOK, "motor"),
+             "baglam": model.get("baglam", 4096), "dosyalar": yeni}
+    with open(KURULU + ".yeni", "w", encoding="utf-8") as f:
+        json.dump(bilgi, f, ensure_ascii=False, indent=1)
+    os.chmod(KURULU + ".yeni", 0o644)
+    os.replace(KURULU + ".yeni", KURULU)
+    shutil.rmtree(inis, ignore_errors=True)
+    yaz(f"Bilig hazır: {model['ad']}")
+    return True
+
+
+def durum():
+    var = kurulu()
+    k = kademe_oku()
+    return {"kademe": k, "secim": secim(k), "bellek_gb": round(bellek_gb(), 1), "mimari": MIMARI,
+            "kurulu": bool(var.get("model_yolu")) and os.path.exists(var.get("model_yolu", "")),
+            "model": var.get("model"), "surum": var.get("surum"), "yarim": os.path.exists(ISTENEN),
+            "bos_yer_gb": round(shutil.disk_usage("/var/lib").free / 2**30, 1)}
+
+
+def main(argv):
+    if os.geteuid() != 0 and "--durum" not in argv:
+        sys.exit("bilig-kur yönetici olarak çalışır (pkexec)")
+    if "--kademe" in argv:
+        i = argv.index("--kademe")
+        k = argv[i + 1] if i + 1 < len(argv) else ""
+        if k not in KADEMELER:
+            sys.exit(f"kademe: {', '.join(KADEMELER)}")
+        kademe_yaz(k)
+    if "--durum" in argv:
+        print(json.dumps(durum(), ensure_ascii=False))
+        return 0
+    if canli():
+        yaz("Bilig kurulu sistemde çalışır (canlı USB'de kurulmaz)")
+        return 0
+    k = kademe_oku()
+    hedef = secim(k)
+    var = kurulu()
+    if hedef is None:
+        kaldir_model()
+        if var:
+            os.remove(KURULU)
+        if os.path.exists(ISTENEN):
+            os.remove(ISTENEN)
+        yaz("Bilig kapalı" if k == "kapali" else
+            f"Bilig için bellek yetmiyor ({bellek_gb():.1f} GB; en az 3,5 GB). Ayarlardan Hafif seçilebilir.")
+        return 0
+    if "--ilk" in argv and var.get("kademe") == hedef:
+        return 0
+    if "--guncelle" in argv and not var and not os.path.exists(ISTENEN):
+        return 0
+    os.makedirs(os.path.dirname(ISTENEN), exist_ok=True)
+    open(ISTENEN, "w").close()
+    os.makedirs(KOK, exist_ok=True)
+    os.chmod(KOK, 0o755)
+    try:
+        with tempfile.TemporaryDirectory() as g:
+            oz, tanim = ozet_al(g)
+        ok = kur(hedef, oz, tanim)
+    except (OSError, urllib.error.URLError, RuntimeError, KeyError, ValueError, tarfile.TarError) as e:
+        yaz(f"Bilig kurulamadı: {e}")
+        return 1
+    if ok:
+        os.remove(ISTENEN)
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

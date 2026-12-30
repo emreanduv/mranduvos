@@ -11,12 +11,18 @@ oyunlar_kur() {
   [ -e "$OI" ] && return 0
   /usr/lib/mranduvos/oyun-kur --hepsi && touch "$OI"
 }
+# Bilig: belleği yeten bilgisayarda yerleşik yardımcının modeli ilk internet bağlantısında bir kez iner
+# (7 GB+ bellek güçlü, 3,5 GB+ hafif model). Yarım kalırsa günlük güncelleme tamamlar.
+bilig_kur() {
+  nice -n 10 /usr/lib/mranduvos/bilig-kur --ilk >/var/log/mranduvos-bilig.log 2>&1 || true
+}
 mkdir -p /var/lib/mranduvos
 /usr/lib/mranduvos/cowork-hazirla
 if [ -e "$IZ" ] || command -v claude-desktop >/dev/null 2>&1; then
   touch "$IZ"
   /usr/lib/mranduvos/populer-uygulamalar || true
   oyunlar_kur || true
+  bilig_kur
   exit 0
 fi
 for _ in $(seq 1 30); do
@@ -27,4 +33,5 @@ if /usr/lib/mranduvos/claude-kur; then touch "$IZ"; fi
 # Çok kullanılan uygulamalar (Chrome, Spotify, Telegram, Discord, Zoom, VS Code, OBS)
 /usr/lib/mranduvos/populer-uygulamalar || true
 oyunlar_kur || true
+bilig_kur
 exit 0

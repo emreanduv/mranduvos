@@ -54,5 +54,7 @@ fi
 [ -d /opt/mranduvos/oyunlar ] && /usr/lib/mranduvos/oyun-kur --guncelle >/dev/null 2>&1 || true
 # Kapanan web hizmetlerinin kartı gizlenir, açılınca geri gelir
 /usr/lib/mranduvos/baglanti-denetimi >/dev/null 2>&1 || true
+# Bilig (yerleşik yardımcı): kuruluysa ya da yarım kaldıysa motor ve model son sürüme; yarım inen kaldığı yerden
+nice -n 10 /usr/lib/mranduvos/bilig-kur --guncelle >/var/log/mranduvos-bilig.log 2>&1 || true
 command -v fwupdmgr >/dev/null 2>&1 && fwupdmgr refresh --force >/dev/null 2>&1 || true
 exit 0

@@ -37,6 +37,13 @@
       "en": "AI assistants",
       "uygulamalar": [
         {
+          "ad": "Bilig",
+          "tur": "menu",
+          "kimlik": "mranduvos-bilig",
+          "tr": "Yerleşik Türkçe yardımcı; bilgisayarında, internetsiz çalışır (Windows+A)",
+          "en": "Built-in Turkish assistant; runs on your computer, offline (Windows+A)"
+        },
+        {
           "ad": "Claude",
           "tur": "apt",
           "kimlik": "claude-desktop",
@@ -48,6 +55,7 @@
           "ad": "ChatGPT",
           "tur": "deb",
           "kimlik": "chatgpt",
+          "yerli": ["mranduvos-bilig"],
           "calistir": "chatgpt",
           "url": "https://persistent.oaistatic.com/codex-app-prod/linux/deb/latest/chatgpt_amd64.deb",
           "tr": "Resmî masaüstü uygulaması (önizleme, ~540 MB)",
@@ -57,6 +65,7 @@
           "ad": "Gemini",
           "tur": "menu",
           "kimlik": "mranduvos-gemini",
+          "yerli": ["mranduvos-bilig"],
           "tr": "Kendi penceresinde, menüde hazır",
           "en": "In its own window, ready in the menu"
         },
@@ -64,6 +73,7 @@
           "ad": "Copilot",
           "tur": "menu",
           "kimlik": "mranduvos-copilot",
+          "yerli": ["mranduvos-bilig"],
           "tr": "Kendi penceresinde, menüde hazır",
           "en": "In its own window, ready in the menu"
         },
@@ -71,6 +81,7 @@
           "ad": "Perplexity",
           "tur": "menu",
           "kimlik": "mranduvos-perplexity",
+          "yerli": ["mranduvos-bilig"],
           "tr": "Kendi penceresinde, menüde hazır",
           "en": "In its own window, ready in the menu"
         },
@@ -78,6 +89,7 @@
           "ad": "DeepSeek",
           "tur": "menu",
           "kimlik": "mranduvos-deepseek",
+          "yerli": ["mranduvos-bilig"],
           "tr": "Güçlü ve ücretsiz; yazılanlar Çin'deki sunuculara gider. Hassas iş için internetsiz Alpaca'yı kullan",
           "en": "Strong and free; your text goes to servers in China. For sensitive work use offline Alpaca"
         },

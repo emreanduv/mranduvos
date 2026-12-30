@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bilig shortcut
+Name[tr]=Bilig kısayolu
+Comment=Sets Windows+A to open Bilig once
+Exec=/usr/lib/mranduvos/bilig-kisayol
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

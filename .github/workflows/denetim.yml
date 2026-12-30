@@ -20,11 +20,11 @@ jobs:
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh belge/imza-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi,baglanti-denetimi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/arm-deneme.sh \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,bilig-kisayol,yayin-paketi,canli-kaynak-temizle,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi,baglanti-denetimi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/bilig-kur-deneme.sh bilig/motor-derle.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/arm-deneme.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
-        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_bilgi.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_motor.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig-kur bilig/duman.py belge/bilig/deneme.py paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
       - name: Oyunların onay kaydı
         run: python3 oyunlar/karar-dene.py
       - name: Uzaktan erişim paket seçimi (RustDesk son sürüm, kurulum yok)
@@ -52,6 +52,20 @@ jobs:
               w.kisisel_ekrani()
               Gtk.main_quit()
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"
+      - name: Bilig kurulumu (imzalı taklit yayın) ve hesap araçları
+        run: bash belge/bilig-kur-deneme.sh
+      - name: Bilig penceresi açılıyor mu
+        run: |
+          mkdir -p /tmp/bk
+          HOME=/tmp/ev BILIG_KOK=/tmp/bk MRANDUVOS_PAYLASIM=/tmp/kx/usr/share/mranduvos MRANDUVOS_ARACLAR=/tmp/kx/usr/lib/mranduvos \
+            timeout 30 xvfb-run -a python3 -c "
+          import runpy,gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk,GLib
+          m=runpy.run_path('/tmp/kx/usr/lib/mranduvos/bilig.py', run_name='b'); u=m['Uygulama']()
+          def s():
+              w=u.pencere; w._temizle(); w.sohbet_sayfasi(); w.kok.pack_end(w._alt_bant(),False,False,0); w.show_all()
+              w._balon('Deneme','ben'); w._balon('**Kalın** metin','bilig'); w.yeni_sohbet()
+              u.quit(); return False
+          GLib.timeout_add(800, s); u.run([]); print('bilig: tamam')"
 
   cokme-kaydi:
     # Gerçekten çöken iki program: Sorun raporu nerede çöktüğünü yazıyor mu, bellek dökümü diskte kalmıyor mu?

@@ -64,6 +64,7 @@ if command -v coredumpctl >/dev/null; then
     END { bitir() }'
 else echo "systemd-coredump kurulu değil: çökmeler kaydedilmiyor"; fi
 for f in /var/log/Xorg.0.log.old /var/log/Xorg.0.log; do b "$f"; grep -E "\(EE\)|Backtrace|Fatal|Segmentation" "$f" 2>/dev/null | tail -40; done
+b bilig; /usr/lib/mranduvos/bilig-kur --durum 2>&1; tail -15 "$EV/.cache/mranduvos/bilig.log" 2>/dev/null
 b "son guncelleme"; tail -20 /var/log/unattended-upgrades/unattended-upgrades.log 2>/dev/null
 b "kisinin son islemi"; tail -40 "$EV/.local/state/mranduvos/son-islem.log" 2>/dev/null
 b "oturum hatalari"; tail -40 "$EV/.xsession-errors.old" 2>/dev/null
