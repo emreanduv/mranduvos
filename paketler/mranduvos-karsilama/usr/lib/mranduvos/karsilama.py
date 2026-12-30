@@ -120,6 +120,13 @@ METIN = {
         "sistem_baslik": "Bu sistem hakkında",
         "soz": "“Hürriyet ve bağımsızlık benim karakterimdir.”",
         "soz_sahibi": "Mustafa Kemal Atatürk",
+        "yerli_secenek": "Yerli seçenek",
+        "ps_bagla": "PlayStation'ı bağla",
+        "ps_bagla_alt": "PS4 ya da PS5'i bu bilgisayardan oyna (chiaki-ng). Tıkla: kurulu değilse kurulur, sonra adımlar gösterilir.",
+        "ps_adimlar": "1. PlayStation'da: Ayarlar › Remote Play Bağlantı Ayarları › Remote Play'i etkinleştir.\n2. Aynı yerde \"Cihaz Ekle\"ye bas; ekranda 8 haneli kod çıkar.\n3. chiaki-ng açılınca konsolun adına tıkla. PSN hesap kimliğini almak için \"PSN ile giriş\" düğmesini kullan, sonra 8 haneli kodu yaz.\n4. Kolu USB kabloyla ya da Bluetooth'la bağla.\nİpucu: konsolu kabloyla modeme bağlarsan görüntü daha akıcı olur. Capture kart kullanıyorsan PS4'te Ayarlar › Sistem › HDCP'yi kapat.",
+        "obs_sahne": "OBS'te \"Oyun yayını\" sahnesi hazır: oyun penceresi, kamera/capture kart ve mikrofon. YouTube'a bağlanıp \"Yayını başlat\"a basman yeterli.",
+        "aile_baslik": "Türk Linux ailesi",
+        "aile_alt": "Bu yolun öbür yolcuları. Hepsi açık kaynak.",
         "surum": "Sürüm",
         "taban": "Taban",
         "taban_deger": "Debian 13, LMDE çizgisi, " + MASAUSTU_ADI,
@@ -255,6 +262,13 @@ METIN = {
         "sistem_baslik": "About this system",
         "soz": "“Freedom and independence are my character.”",
         "soz_sahibi": "Mustafa Kemal Atatürk",
+        "yerli_secenek": "Local alternative",
+        "ps_bagla": "Connect your PlayStation",
+        "ps_bagla_alt": "Play your PS4 or PS5 on this computer (chiaki-ng). Click: installs it if needed, then shows the steps.",
+        "ps_adimlar": "1. On the PlayStation: Settings › Remote Play Connection Settings › enable Remote Play.\n2. In the same place press \"Add Device\"; an 8-digit code appears.\n3. In chiaki-ng click your console. Use \"PSN login\" to get your PSN account ID, then type the 8-digit code.\n4. Connect the controller by USB cable or Bluetooth.\nTip: a wired network connection for the console gives smoother video. With a capture card, turn HDCP off on the PS4 (Settings › System).",
+        "obs_sahne": "OBS has a ready \"Game stream\" scene: game window, camera/capture card and microphone. Connect YouTube and press \"Start Streaming\".",
+        "aile_baslik": "Turkish Linux family",
+        "aile_alt": "Fellow travellers on this road. All open source.",
         "surum": "Version",
         "taban": "Base",
         "taban_deger": "Debian 13, LMDE line, " + MASAUSTU_ADI,
@@ -394,6 +408,45 @@ def surum():
 
 def ayarlar_programi():
     return "xfce4-settings-manager" if var_mi("xfce4-settings-manager") else "cinnamon-settings"
+
+
+TURK_LINUX = [
+    ("Pardus", "https://pardus.org.tr/", "TÜBİTAK ULAKBİM, Debian tabanlı", "TÜBİTAK ULAKBİM, Debian based"),
+    ("Pisi Linux", "https://pisilinux.org/", "Kendi paket sistemi (PiSi), KDE", "Its own package system (PiSi), KDE"),
+    ("Türkmen Linux", "https://turkman.gitlab.io/", "Bağımsız; kendi paket sistemi (YMP)", "Independent; its own package system (YMP)"),
+    ("Milis Linux", "https://milislinux.gitlab.io/", "Bağımsız, sıfırdan yapılmış", "Independent, built from scratch"),
+]
+
+OLU_BAGLANTI = "/var/lib/mranduvos/olu-baglantilar"
+
+
+def olu_baglantilar():
+    """Günlük denetimin (baglanti-denetimi) art arda iki gün açılmayan bulduğu web kartları."""
+    try:
+        with open(OLU_BAGLANTI, encoding="utf-8") as f:
+            return {s.strip() for s in f if s.strip()}
+    except OSError:
+        return set()
+
+
+def obs_sahnesi_kur():
+    """OBS (Flathub) için hazır "Oyun yayını" sahne koleksiyonunu, kişinin kendi ayarı yoksa koyar."""
+    kok = os.path.expanduser("~/.var/app/com.obsproject.Studio/config/obs-studio")
+    sahne = os.path.join(kok, "basic", "scenes")
+    hedef = os.path.join(sahne, "Oyun_yayini.json")
+    if os.path.exists(hedef) or (os.path.isdir(sahne) and os.listdir(sahne)):
+        return False
+    try:
+        os.makedirs(sahne, exist_ok=True)
+        shutil.copyfile(os.path.join(PAYLASIM, "obs", "Oyun_yayini.json"), hedef)
+        for ad in ("user.ini", "global.ini"):
+            yol = os.path.join(kok, ad)
+            if not os.path.exists(yol):
+                with open(yol, "w", encoding="utf-8") as f:
+                    f.write("[Basic]\nSceneCollection=Oyun yayını\nSceneCollectionFile=Oyun_yayini\n")
+    except OSError:
+        return False
+    return True
 
 
 def baslat(komut):
@@ -973,6 +1026,8 @@ class Karsilama(Gtk.Window):
             self._kart("security-high", self.m("guvenlik_kart"), self.m("guvenlik_alt"), self._guvenlik_tikla),
         ]), False, False, 0)
         self._bizim_bolum(kutu, "uygulama", "uygulamalar", False)
+        olu = olu_baglantilar()
+        adlar = {u["kimlik"]: u["ad"] for k in self._katalog() for u in k["uygulamalar"]}
         for kat in self._katalog():
             if kat["anahtar"] == "mranduv":
                 continue
@@ -981,11 +1036,19 @@ class Karsilama(Gtk.Window):
             kutu.pack_start(b, False, False, 0)
             kartlar = []
             for u in kat["uygulamalar"]:
+                if u["tur"] == "web" and u["kimlik"] in olu:
+                    continue
                 kurulu = self._kurulu_mu(u)
                 alt = u.get(self.dil, u["tr"]) + "  ·  " + (self.m("ac_tikla") if kurulu else self.m("kur_tikla"))
+                yerli = [adlar[y] for y in u.get("yerli", []) if y in adlar and y not in olu]
+                if yerli:
+                    alt += "\n" + self.m("yerli_secenek") + ": " + ", ".join(yerli)
                 simge = "web-browser" if u["tur"] == "web" else ("emblem-ok-symbolic" if kurulu else "system-software-install")
                 kartlar.append(self._kart(simge, u["ad"], alt, lambda u=u, k=kurulu: self._uygulama_tikla(u, k)))
-            kutu.pack_start(self._izgara(kartlar), False, False, 0)
+            if kartlar:
+                kutu.pack_start(self._izgara(kartlar), False, False, 0)
+            else:
+                kutu.remove(b)
         return kutu
 
     def _durum_satiri(self, iyi, iyi_metin, kotu_metin):
@@ -1060,6 +1123,24 @@ class Karsilama(Gtk.Window):
         else:
             baslat(["xdg-open", f"https://store.steampowered.com/app/{no}/"])
 
+    CHIAKI = "io.github.streetpea.Chiaki4deck"
+
+    def _ps_bagla(self):
+        if not flatpak_var_mi(self.CHIAKI):
+            return self.calistir(["pkexec", f"{ARACLAR}/uygulama-kur", self.CHIAKI],
+                                 lambda ok: ok and self._ps_bagla())
+        d = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.INFO,
+                              buttons=Gtk.ButtonsType.OK, text=self.m("ps_bagla"))
+        d.format_secondary_text(self.m("ps_adimlar"))
+        d.run()
+        d.destroy()
+        baslat(["flatpak", "run", self.CHIAKI])
+
+    def _yayin_bitti(self, ok):
+        if ok and obs_sahnesi_kur():
+            self._yaz("\n" + self.m("obs_sahne") + "\n")
+        self._sekmeyi_yenile("oyun")
+
     YAYIN = ("com.obsproject.Studio", "com.dec05eba.gpu_screen_recorder", "com.github.wwmm.easyeffects")
 
     def sayfa_oyun(self):
@@ -1077,14 +1158,15 @@ class Karsilama(Gtk.Window):
             kutu.pack_start(not_, False, False, 0)
         if not all(flatpak_var_mi(k) for k in self.YAYIN):
             yk = Gtk.Button(label=self.m("yayin_kur"), halign=Gtk.Align.START, margin_top=6)
-            yk.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/yayin-paketi"],
-                                                           lambda ok: self._sekmeyi_yenile("oyun")))
+            yk.connect("clicked", lambda *_: self.calistir(["pkexec", f"{ARACLAR}/yayin-paketi"], self._yayin_bitti))
             kutu.pack_start(yk, False, False, 0)
             yn = Gtk.Label(label=self.m("yayin_kur_alt"), xalign=0, wrap=True)
             yn.get_style_context().add_class("kart-alt")
             kutu.pack_start(yn, False, False, 0)
-        kutu.pack_start(self._izgara([self._kart("applications-games", self.m("cm0102"), self.m("cm0102_alt"),
-                                                 lambda: self.calistir([f"{ARACLAR}/cm0102-kur"]))]), False, False, 6)
+        kutu.pack_start(self._izgara([
+            self._kart("input-gaming", self.m("ps_bagla"), self.m("ps_bagla_alt"), self._ps_bagla),
+            self._kart("applications-games", self.m("cm0102"), self.m("cm0102_alt"),
+                       lambda: self.calistir([f"{ARACLAR}/cm0102-kur"]))]), False, False, 6)
         tb = Gtk.Label(label=self.m("turk_oyun"), xalign=0, margin_top=10)
         tb.get_style_context().add_class("kart-baslik")
         kutu.pack_start(tb, False, False, 0)
@@ -1136,6 +1218,15 @@ class Karsilama(Gtk.Window):
         dil.get_style_context().add_class("ikincil")
         dil.connect("clicked", lambda *_: self.dil_ekrani())
         kutu.pack_start(dil, False, False, 0)
+        ab = Gtk.Label(label=self.m("aile_baslik"), xalign=0, margin_top=14)
+        ab.get_style_context().add_class("kart-baslik")
+        kutu.pack_start(ab, False, False, 0)
+        aa = Gtk.Label(label=self.m("aile_alt"), xalign=0, wrap=True)
+        aa.get_style_context().add_class("kart-alt")
+        kutu.pack_start(aa, False, False, 0)
+        kutu.pack_start(self._izgara([
+            self._kart("distributor-logo", ad, alt_en if self.dil == "en" else alt_tr, lambda a=adres: baslat(["xdg-open", a]))
+            for ad, adres, alt_tr, alt_en in TURK_LINUX]), False, False, 0)
         # Sessiz durur: yalnız bu sayfada, aslına uygun (kaynak KAYNAKLAR.md)
         soz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, halign=Gtk.Align.CENTER, margin_top=28)
         for anahtar, sinif in (("soz", "soz"), ("soz_sahibi", "soz-sahibi")):
