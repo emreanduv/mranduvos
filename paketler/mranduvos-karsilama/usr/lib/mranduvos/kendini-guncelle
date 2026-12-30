@@ -6,14 +6,17 @@
 # özette yoksa ya da tutmuyorsa hiçbir şey kurulmaz; kurulu sürüm çalışmaya devam eder.
 set -e
 ADRES="${MRANDUVOS_ADRES:-https://github.com/emreanduv/mranduvos/releases/latest/download}"
+# Son başarılı bakışın zamanı (bakim-sirasi --damga). İnternet yoksa ya da kurulum yarım kaldıysa yenilenmez.
+DAMGA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/son-kendini-guncelle"
+damgala() { { mkdir -p "${DAMGA%/*}" && touch "$DAMGA"; } 2>/dev/null || true; }
 grep -qw 'boot=live' /proc/cmdline && exit 0
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
-YENI="$(curl -fsSL --max-time 30 "$ADRES/SURUM" | tr -d '[:space:]')" || { echo "Sürüm bilgisi alınamadı (internet yok olabilir)"; exit 0; }
-[ -n "$YENI" ] || exit 0
+YENI="$(curl -fsSL --max-time 30 "$ADRES/SURUM" | tr -d '[:space:]')" || true
+[ -n "$YENI" ] || { echo "Sürüm bilgisi alınamadı (internet yok olabilir)"; exit 0; }
 SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo 0)"
 if ! dpkg --compare-versions "$YENI" gt "$SIMDIKI"; then
-  echo "MrAnduvOS güncel ($SIMDIKI)"; exit 0
+  echo "MrAnduvOS güncel ($SIMDIKI)"; damgala; exit 0
 fi
 echo "MrAnduvOS $SIMDIKI → $YENI"
 cd "$GECICI"
@@ -31,4 +34,5 @@ export DEBIAN_FRONTEND=noninteractive
 /usr/lib/mranduvos/canli-kaynak-temizle || true
 MRANDUVOS_YEREL_DEPO_ATLA=1 apt-get update -qq || true
 apt-get install -y -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb
+damgala
 echo "MrAnduvOS $YENI kuruldu."
