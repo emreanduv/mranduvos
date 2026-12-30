@@ -52,5 +52,7 @@ fi
 [ -e /var/lib/mranduvos/istenen/guvenlik ] && { /usr/lib/mranduvos/guvenlik-paketi >/var/log/mranduvos-guvenlik-paketi.log 2>&1 || true; }
 # MrAnduvOS'a özel Mr. Anduv! oyunları: kurulu olanlar her gün main'deki son sürüme
 [ -d /opt/mranduvos/oyunlar ] && /usr/lib/mranduvos/oyun-kur --guncelle >/dev/null 2>&1 || true
+# Kapanan web hizmetlerinin kartı gizlenir, açılınca geri gelir
+/usr/lib/mranduvos/baglanti-denetimi >/dev/null 2>&1 || true
 command -v fwupdmgr >/dev/null 2>&1 && fwupdmgr refresh --force >/dev/null 2>&1 || true
 exit 0

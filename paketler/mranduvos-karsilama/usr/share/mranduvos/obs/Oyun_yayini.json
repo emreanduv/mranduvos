@@ -1,0 +1,221 @@
+{
+ "name": "Oyun yayını",
+ "current_scene": "Oyun yayını",
+ "current_program_scene": "Oyun yayını",
+ "scene_order": [
+  {
+   "name": "Oyun yayını"
+  }
+ ],
+ "current_transition": "Fade",
+ "transition_duration": 300,
+ "transitions": [],
+ "groups": [],
+ "quick_transitions": [],
+ "saved_projectors": [],
+ "preview_locked": false,
+ "scaling_enabled": false,
+ "DesktopAudioDevice1": {
+  "name": "Masaüstü sesi",
+  "uuid": "6d3a1923-0000-4000-8000-000000000006",
+  "id": "pulse_output_capture",
+  "versioned_id": "pulse_output_capture",
+  "settings": {
+   "device_id": "default"
+  },
+  "enabled": true,
+  "flags": 0,
+  "volume": 1.0,
+  "balance": 0.5,
+  "muted": false,
+  "sync": 0,
+  "monitoring_type": 0,
+  "mixers": 255,
+  "hotkeys": {},
+  "filters": [],
+  "private_settings": {}
+ },
+ "AuxAudioDevice1": {
+  "name": "Mikrofon",
+  "uuid": "6d3a1923-0000-4000-8000-000000000005",
+  "id": "pulse_input_capture",
+  "versioned_id": "pulse_input_capture",
+  "settings": {
+   "device_id": "default"
+  },
+  "enabled": true,
+  "flags": 0,
+  "volume": 1.0,
+  "balance": 0.5,
+  "muted": false,
+  "sync": 0,
+  "monitoring_type": 0,
+  "mixers": 255,
+  "hotkeys": {},
+  "filters": [],
+  "private_settings": {}
+ },
+ "sources": [
+  {
+   "name": "Oyun yayını",
+   "uuid": "6d3a1923-0000-4000-8000-000000000001",
+   "id": "scene",
+   "versioned_id": "scene",
+   "settings": {
+    "id_counter": 4,
+    "custom_size": false,
+    "items": [
+     {
+      "name": "Oyun penceresi",
+      "source_uuid": "6d3a1923-0000-4000-8000-000000000002",
+      "visible": true,
+      "locked": false,
+      "rot": 0.0,
+      "pos": {
+       "x": 0,
+       "y": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1
+      },
+      "align": 5,
+      "bounds_type": 2,
+      "bounds_align": 0,
+      "bounds": {
+       "x": 1920.0,
+       "y": 1080.0
+      },
+      "crop_left": 0,
+      "crop_top": 0,
+      "crop_right": 0,
+      "crop_bottom": 0,
+      "id": 1,
+      "group_item_backup": false
+     },
+     {
+      "name": "Capture kart",
+      "source_uuid": "6d3a1923-0000-4000-8000-000000000003",
+      "visible": false,
+      "locked": false,
+      "rot": 0.0,
+      "pos": {
+       "x": 0,
+       "y": 0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1
+      },
+      "align": 5,
+      "bounds_type": 0,
+      "bounds_align": 0,
+      "bounds": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "crop_left": 0,
+      "crop_top": 0,
+      "crop_right": 0,
+      "crop_bottom": 0,
+      "id": 2,
+      "group_item_backup": false
+     },
+     {
+      "name": "Kamera",
+      "source_uuid": "6d3a1923-0000-4000-8000-000000000004",
+      "visible": true,
+      "locked": false,
+      "rot": 0.0,
+      "pos": {
+       "x": 1480,
+       "y": 770
+      },
+      "scale": {
+       "x": 0.5,
+       "y": 0.5
+      },
+      "align": 5,
+      "bounds_type": 0,
+      "bounds_align": 0,
+      "bounds": {
+       "x": 0.0,
+       "y": 0.0
+      },
+      "crop_left": 0,
+      "crop_top": 0,
+      "crop_right": 0,
+      "crop_bottom": 0,
+      "id": 3,
+      "group_item_backup": false
+     }
+    ]
+   },
+   "enabled": true,
+   "flags": 0,
+   "volume": 1.0,
+   "balance": 0.5,
+   "muted": false,
+   "sync": 0,
+   "monitoring_type": 0,
+   "mixers": 255,
+   "hotkeys": {},
+   "filters": [],
+   "private_settings": {}
+  },
+  {
+   "name": "Oyun penceresi",
+   "uuid": "6d3a1923-0000-4000-8000-000000000002",
+   "id": "xcomposite_input",
+   "versioned_id": "xcomposite_input",
+   "settings": {},
+   "enabled": true,
+   "flags": 0,
+   "volume": 1.0,
+   "balance": 0.5,
+   "muted": false,
+   "sync": 0,
+   "monitoring_type": 0,
+   "mixers": 255,
+   "hotkeys": {},
+   "filters": [],
+   "private_settings": {}
+  },
+  {
+   "name": "Capture kart",
+   "uuid": "6d3a1923-0000-4000-8000-000000000003",
+   "id": "v4l2_input",
+   "versioned_id": "v4l2_input",
+   "settings": {},
+   "enabled": true,
+   "flags": 0,
+   "volume": 1.0,
+   "balance": 0.5,
+   "muted": false,
+   "sync": 0,
+   "monitoring_type": 0,
+   "mixers": 255,
+   "hotkeys": {},
+   "filters": [],
+   "private_settings": {}
+  },
+  {
+   "name": "Kamera",
+   "uuid": "6d3a1923-0000-4000-8000-000000000004",
+   "id": "v4l2_input",
+   "versioned_id": "v4l2_input",
+   "settings": {},
+   "enabled": true,
+   "flags": 0,
+   "volume": 1.0,
+   "balance": 0.5,
+   "muted": false,
+   "sync": 0,
+   "monitoring_type": 0,
+   "mixers": 255,
+   "hotkeys": {},
+   "filters": [],
+   "private_settings": {}
+  }
+ ]
+}

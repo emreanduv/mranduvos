@@ -1,0 +1,38 @@
+#!/bin/sh
+# Yerli ve web kartlarının adresleri günde bir denenir. Art arda iki gün açılmayan adresin kartı
+# karşılamada gizlenir (/var/lib/mranduvos/olu-baglantilar); adres yeniden açılınca kart geri gelir.
+# Kapanan bir hizmet listede kalıp kişiyi boş sayfaya götürmesin diye (30 Aralık 2026).
+set -u
+grep -qw 'boot=live' /proc/cmdline 2>/dev/null && exit 0
+K=/usr/share/mranduvos/uygulamalar.json
+D=/var/lib/mranduvos
+[ -r "$K" ] || exit 0
+curl -fsS --max-time 10 -o /dev/null https://deb.debian.org/ || exit 0   # internet yoksa hiçbir şeyi ölü sayma
+mkdir -p "$D"
+python3 -I - "$K" "$D" <<'PY'
+import json, os, subprocess, sys
+katalog, d = sys.argv[1], sys.argv[2]
+web = [(u["kimlik"], u["url"]) for k in json.load(open(katalog, encoding="utf-8"))["kategoriler"]
+       for u in k["uygulamalar"] if u.get("tur") == "web" and u.get("url", "").startswith("https://")
+       and ".gov.tr" not in u["url"]]  # devlet hizmetleri kapanmaz; yurt dışından erişimi kapalı olabildiği için denenmez
+dun_yol, olu_yol = os.path.join(d, "acilmayan-dun"), os.path.join(d, "olu-baglantilar")
+try:
+    dun = {s.strip() for s in open(dun_yol, encoding="utf-8")}
+except OSError:
+    dun = set()
+bugun = set()
+for kimlik, url in web:
+    # Engelleyen (403/429) ya da giriş isteyen (401) site yayındadır; yalnız bağlantı hatası ve 404/410/5xx "açılmadı" sayılır
+    r = subprocess.run(["curl", "-s", "-o", "/dev/null", "-L", "--max-time", "20", "-A", "Mozilla/5.0 (X11; Linux x86_64)",
+                        "-w", "%{http_code}", url], capture_output=True, text=True)
+    kod = r.stdout.strip()
+    if kod in ("000", "404", "410") or kod.startswith("5"):
+        bugun.add(kimlik)
+for yol, kume in ((olu_yol, bugun & dun), (dun_yol, bugun)):
+    gecici = yol + ".yeni"
+    with open(gecici, "w", encoding="utf-8") as f:
+        f.writelines(k + "\n" for k in sorted(kume))
+    os.chmod(gecici, 0o644)
+    os.replace(gecici, yol)
+PY
+exit 0
