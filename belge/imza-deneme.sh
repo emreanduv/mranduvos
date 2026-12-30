@@ -49,7 +49,7 @@ mkdir -p "$T/kok"; dpkg-deb -x "$T"/p2/mranduvos-karsilama_2.0_all.deb "$T/kok"
 [ -s "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" ] && tamam "pakette imza anahtarlığı var" || kotu "pakette anahtarlık yok"
 # Yalnız denenen araçlar ve anahtarlık sisteme konur (apt ayarlarına dokunulmaz)
 install -d /usr/lib/mranduvos /usr/share/mranduvos/imza
-for a in kendini-guncelle yerel-depo imza-dogrula oyun-kur; do install -m755 "$T/kok/usr/lib/mranduvos/$a" /usr/lib/mranduvos/; done
+for a in kanal kendini-guncelle yerel-depo imza-dogrula oyun-kur; do install -m755 "$T/kok/usr/lib/mranduvos/$a" /usr/lib/mranduvos/; done
 install -m644 "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" /usr/share/mranduvos/imza/
 
 # Taklit komutlar: apt-get kurmaz, yalnız çağrıldığını yazar; kurulu sürüm 1.0 sanılır
@@ -124,6 +124,23 @@ grep -q 'imzası tutmadı' <(MRANDUVOS_ADRES="$URL/yanlis" /usr/lib/mranduvos/ke
 rm -f /usr/share/mranduvos/imza/anahtarlik.gpg
 dene dogru hayir "anahtarlığı olmayan sistem hiçbir şey kurmuyor"
 install -m644 "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" /usr/share/mranduvos/imza/
+
+echo "==> Kararlı ve deneme kanalı (belge/KANAL.md): kararlı 1.0, deneme 2.0"
+yayin kararli A "$T/p1"; echo 1.0 > "$Y/kararli/SURUM"
+for d in dogru yanlis eksik; do mkdir -p "$Y/k-$d/deneme"; echo 2.0 > "$Y/k-$d/deneme/SURUM"; ln -s "../$d" "$Y/k-$d/iso-2.0"; done
+mkdir -p "$Y/k-kacak/deneme"; echo ../dogru > "$Y/k-kacak/deneme/SURUM"; ln -s ../dogru "$Y/k-kacak/iso-.."
+export MRANDUVOS_KOK="$T/k"; mkdir -p "$T/k/etc/mranduvos"
+kanal() { export MRANDUVOS_YAYIN="$URL/$1"; dene "$2" "$3" "$4"; unset MRANDUVOS_YAYIN; }
+kanal k-dogru kararli hayir "ayar yok: deneme sürümü alınmıyor"
+echo deneme > "$T/k/etc/mranduvos/kanal"
+kanal k-dogru kararli evet "deneme kanalı: imzalı deneme sürümü kuruluyor"
+kanal k-yanlis kararli hayir "deneme kanalı: yanlış anahtarla imza kurulmuyor"
+kanal k-eksik kararli hayir "deneme kanalı: imzasız sürüm kurulmuyor"
+kanal k-kacak kararli hayir "deneme kanalı: SURUM'daki yol karakterleri kabul edilmiyor"
+kanal k-yok dogru evet "deneme okunamıyor: kararlıdaki yeni sürüm kuruluyor"
+mkdir -p "$T/k/var/lib/mranduvos"; echo 2.0 > "$T/k/var/lib/mranduvos/atlanan-surum"
+kanal k-dogru kararli hayir "atlanan sürüm bir daha alınmıyor"
+unset MRANDUVOS_KOK
 
 echo "==> İmzasız eski sürümden geçiş (main'deki eski betikler, imzalı yeni yayın)"
 eski() { sed "s|^ADRES=.*|ADRES=\"$URL/dogru\"|" "$KOK/belge/imza-deneme/$1" > "$T/$1"; chmod +x "$T/$1"; }

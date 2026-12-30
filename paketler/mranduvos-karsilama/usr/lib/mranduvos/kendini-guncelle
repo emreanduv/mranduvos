@@ -4,16 +4,19 @@
 # birkaç dakika sonra çalışır. Debian güvenlik güncellemelerini unattended-upgrades yapar.
 # İmzalı güncelleme (belge/IMZA.md): SHA256SUMS bizim anahtarımızla imzalı değilse, bir paket
 # özette yoksa ya da tutmuyorsa hiçbir şey kurulmaz; kurulu sürüm çalışmaya devam eder.
+# Hangi sürüme bakılacağını kanal söyler (kararlı ya da deneme; belge/KANAL.md).
+# --kararliya: kurulu sürüm daha yeni olsa da son kararlı sürüm kurulur (yalnız kanal kararli|geri kullanır; denetimler aynı).
 set -e
-ADRES="${MRANDUVOS_ADRES:-https://github.com/emreanduv/mranduvos/releases/latest/download}"
+KARARLIYA=; [ "${1:-}" != --kararliya ] || KARARLIYA=kararli
 # Son başarılı bakışın zamanı (bakim-sirasi --damga). İnternet yoksa ya da kurulum yarım kaldıysa yenilenmez.
 DAMGA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/son-kendini-guncelle"
 damgala() { { mkdir -p "${DAMGA%/*}" && touch "$DAMGA"; } 2>/dev/null || true; }
 grep -qw 'boot=live' /proc/cmdline && exit 0
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
-YENI="$(curl -fsSL --max-time 30 "$ADRES/SURUM" | tr -d '[:space:]')" || true
-[ -n "$YENI" ] || { echo "Sürüm bilgisi alınamadı (internet yok olabilir)"; exit 0; }
+SIRADAKI="$(/usr/lib/mranduvos/kanal adres $KARARLIYA)" || true
+YENI="${SIRADAKI%% *}"; ADRES="${SIRADAKI#* }"
+[ -n "$YENI" ] || { echo "Sürüm bilgisi alınamadı (internet yok olabilir)"; [ -z "$KARARLIYA" ] || exit 1; exit 0; }
 export DEBIAN_FRONTEND=noninteractive
 # Yarıda kalmış kurulum (elektrik kesildi, disk doldu) önce tamamlanır. Tamamlanamazsa ya da iki paketin sürümü ayrıysa
 # "güncel" denmez, aynı sürüm yeniden kurulur; yoksa bilgisayar bir sonraki sürüme dek yarım kalırdı.
@@ -22,7 +25,7 @@ SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo
 for p in mranduvos-tema mranduvos-karsilama; do
   [ "$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$p" 2>/dev/null)" = "installed $SIMDIKI" ] || { SIMDIKI=0; break; }
 done
-if ! dpkg --compare-versions "$YENI" gt "$SIMDIKI"; then
+if ! dpkg --compare-versions "$YENI" "$([ -n "$KARARLIYA" ] && echo ne || echo gt)" "$SIMDIKI"; then
   echo "MrAnduvOS güncel ($SIMDIKI)"; damgala; exit 0
 fi
 echo "MrAnduvOS $SIMDIKI → $YENI"
@@ -38,7 +41,9 @@ for p in mranduvos-tema mranduvos-karsilama; do
   [ "$v" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü ($v) duyurulanla ($YENI) aynı değil, kurulmadı"; exit 1; }
 done
 /usr/lib/mranduvos/canli-kaynak-temizle || true
+# Yerel depoda bekleyen yeni sürüm, "apt upgrade" ile geri gelmesin (dizini aşağıdaki apt-get update yeniden yazar)
+[ -z "$KARARLIYA" ] || rm -f /var/lib/mranduvos/depo/*.deb /var/lib/mranduvos/depo/SURUM /var/lib/mranduvos/depo/InRelease
 MRANDUVOS_YEREL_DEPO_ATLA=1 apt-get update -qq || true
-apt-get install -y -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb
+apt-get install -y ${KARARLIYA:+--allow-downgrades} -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb
 damgala
 echo "MrAnduvOS $YENI kuruldu."

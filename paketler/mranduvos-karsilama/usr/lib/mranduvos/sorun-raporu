@@ -12,7 +12,7 @@ BELGE="$(sudo -u "$KUL" xdg-user-dir DOCUMENTS 2>/dev/null || echo "$EV/Belgeler
 O="$BELGE/mranduvos-sorun-raporu-$(date +%Y%m%d-%H%M).txt"
 b(){ echo; echo "===== $*"; }
 {
-b MrAnduvOS; cat /usr/share/mranduvos/surum 2>/dev/null; date; uptime
+b MrAnduvOS; cat /usr/share/mranduvos/surum 2>/dev/null; echo "kanal: $(/usr/lib/mranduvos/kanal durum)"; cat /var/lib/mranduvos/atlanan-surum 2>/dev/null | sed "s/^/atlanan sürüm: /"; date; uptime
 b cekirdek; uname -r; cat /proc/cmdline
 b "ekran kartlari"; lspci -nnk | grep -A3 -E "VGA|3D|Display"
 b "birincil ekran karti"; cat /etc/mranduvos/ekran-karti 2>/dev/null || echo "tek kart"; sed -n "/mranduvos-ekran-karti/,/mranduvos-ekran-karti/p" /etc/environment
