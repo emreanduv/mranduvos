@@ -48,8 +48,10 @@ timeout 10 "$B" --yalniz-sira "$T/is" apt "$T/k5" 0; bak "güvenlik güncellemes
 oyun_kapat; wait $g; bak "bekleyen iş sonra koştu" 'grep -q "bitti g" "$T/k5"'
 "$B" "$T/is" y "$T/k5b" 4 & y=$!; sleep 0.5; "$B" --yalniz-sira "$T/is" apt "$T/k5b" 0; wait $y
 bak "süren işin bitmesini bekliyor" '[ "$(tr "\n" " " < "$T/k5b")" = "basla y bitti y basla apt bitti apt " ]'
+"$B" --yalniz-sira sleep 30 & y=$!; sleep 0.7; kill -TERM $y
 # shellcheck disable=SC2034  # bak içindeki eval okur
-"$B" --yalniz-sira sleep 30 & y=$!; sleep 0.7; kill -TERM $y; t=$SECONDS; wait $y
+t=$SECONDS
+wait $y
 bak "durdurma işin kendisine de ulaşıyor" '[ $((SECONDS - t)) -le 3 ]'
 
 echo "6) Yedek sessizce durmuyor (--damga)"
@@ -66,8 +68,9 @@ rm "$T/damga"; dam ilk 600; bak "ilk çalışmada damga 2 gün geriden başlıyo
 echo "7) Zamanlayıcı kapanırsa Timeshift'in cron işleri geri geliyor"
 Y="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos/yedek-cron"; export MRANDUVOS_KOK="$T/kok"
 mkdir -p "$T/kok/etc/cron.d" "$T/kok/etc/timeshift" "$T/kok/usr/bin"; printf '#!/bin/sh\n' > "$T/kok/usr/bin/timeshift"; chmod +x "$T/kok/usr/bin/timeshift"
+J="$T/kok/etc/timeshift/timeshift.json"
 # shellcheck disable=SC2034  # bak içindeki eval okur
-J="$T/kok/etc/timeshift/timeshift.json"; C="$T/kok/etc/cron.d"
+C="$T/kok/etc/cron.d"
 printf '{\n "schedule_daily" : "true",\n "schedule_boot" : "true"\n}\n' > "$J"; "$Y" geri; bak "ikisi de geldi" '[ -s "$C/timeshift-boot" ] && [ -s "$C/timeshift-hourly" ]'
 "$Y" al; bak "al: ikisi de kalktı" '[ -z "$(ls "$C")" ]'
 printf '{ "schedule_daily":"true", "schedule_boot":"false" }\n' > "$J"; "$Y" geri; bak "açılış yedeği kapalıysa yalnız saatlik" '[ "$(ls "$C")" = timeshift-hourly ]'; "$Y" al
