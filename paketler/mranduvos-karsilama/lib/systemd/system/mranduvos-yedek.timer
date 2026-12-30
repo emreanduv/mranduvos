@@ -1,10 +1,13 @@
 [Unit]
-Description=MrAnduvOS otomatik yedek: açılıştan 10 dk sonra ve saatte bir kontrol
+Description=MrAnduvOS otomatik yedek: açılıştan 30 dk sonra (gecikmişse 10 dk) ve saatte bir kontrol
+Wants=mranduvos-yedek-cron.service
 
 [Timer]
+# 10. dakikada yalnız gecikmiş yedek başlar (bakim-sirasi --damga); öbürü güncellemeden sonraya kalır
 OnBootSec=10min
-OnUnitActiveSec=1h
-Persistent=true
+OnBootSec=30min
+# Takvimle: OnUnitActiveSec tek başına, servis bu açılışta hiç çalışmadıysa zamanlayıcıyı bir daha uyandırmaz
+OnCalendar=hourly
 
 [Install]
 WantedBy=timers.target

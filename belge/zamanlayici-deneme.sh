@@ -53,6 +53,22 @@ for gun in 1 2 3; do
   bak "$gun. gün: oyun güncellemesi çalıştı" "bekle oyun-guncelle $((O0 + gun))"
   sudo systemctl daemon-reload
 done
+echo "4) Yedek zamanlayıcısı: takılmıyor, kapatılınca Timeshift'in cron işleri geri geliyor"
+Y=mranduvos-yedek; sahte=
+[ -e /usr/bin/timeshift ] || { sahte=1; printf '#!/bin/sh\n' | sudo tee /usr/bin/timeshift >/dev/null; sudo chmod +x /usr/bin/timeshift; }
+sudo mkdir -p /usr/lib/mranduvos /etc/timeshift; sudo cp "$K/usr/lib/mranduvos/yedek-cron" /usr/lib/mranduvos/
+printf '{ "schedule_daily" : "true", "schedule_boot" : "true" }\n' | sudo tee /etc/timeshift/timeshift.json >/dev/null
+sudo cp "$K/lib/systemd/system/$Y.service" "$K/lib/systemd/system/$Y.timer" "$K/lib/systemd/system/$Y-cron.service" $B/
+sudo sed -i -e '/^ExecStart=/d' -e "/^\[Service\]/a ExecStart=/bin/sh -c 'date +%%F_%%T >>/run/deneme-yedek'" $B/$Y.service
+sudo touch /etc/cron.d/timeshift-boot /etc/cron.d/timeshift-hourly
+cronlar(){ find /etc/cron.d -name 'timeshift-*' | wc -l; }
+sudo systemctl daemon-reload; printf '%s\nzamanla mranduvos-yedek.timer\n' "$ISLEV" | sudo sh -e; sleep 1
+bak "zamanlayıcı açılınca cron işleri kalktı" '[ "$(cronlar)" = 0 ]'
+sudo systemctl daemon-reload; bak "paket kurulumundan sonra takılı değil" "alt $Y.timer | grep -qxE 'waiting|running'"
+Y0=$(kez yedek); sudo date -s "$(date -d '1 hour' '+%F %H:59:58')" >/dev/null; bak "saat başı çalıştı" "bekle yedek $((Y0 + 1))"
+sudo systemctl stop $Y.timer; sleep 1
+bak "zamanlayıcı kapatılınca cron işleri geri geldi" '[ "$(cronlar)" = 2 ] && grep -q "tags B" /etc/cron.d/timeshift-boot'
+sudo rm -f $B/$Y.* $B/$Y-cron.service /etc/cron.d/timeshift-* /etc/timeshift/timeshift.json; [ -z "$sahte" ] || sudo rm -f /usr/bin/timeshift; sudo systemctl daemon-reload
 if [ $hata != 0 ]; then
   systemctl list-timers --all --no-pager | grep -E 'NEXT|mranduvos' || true
   sudo tail -n 9 /run/deneme-guncelle /run/deneme-oyun-guncelle || true

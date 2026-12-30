@@ -1,0 +1,20 @@
+#!/bin/sh
+# Timeshift'in kendi cron işleri: yedek-cron al | geri
+#   al   : kaldırır (sıra ve oyun beklemezler); aynı takvimi mranduvos-yedek.timer uygular
+#   geri : yerine koyar; zamanlayıcı kapatılır ya da paket kaldırılırsa yedek durmasın
+# mranduvos-yedek-cron.service zamanlayıcıyla birlikte açılıp kapanır ve bunu çağırır.
+KOK="${MRANDUVOS_KOK:-}"; D="$KOK/etc/cron.d"; AYAR="$KOK/etc/timeshift/timeshift.json"
+yaz() {
+  [ -e "$D/$1" ] && return 0
+  printf 'SHELL=/bin/bash\nPATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin\nMAILTO=""\n\n%s\n' "$2" > "$D/$1" && chmod 644 "$D/$1"
+}
+acik() { grep -Eq "\"schedule_($1)\"[[:space:]]*:[[:space:]]*\"true\"" "$AYAR" 2>/dev/null; }
+case "$1" in
+  al) rm -f "$D/timeshift-boot" "$D/timeshift-hourly" ;;
+  geri)
+    # Metin Timeshift'in kendi yazdığıyla aynıdır (Main.vala, cron_job_update); yedek kapalıysa hiçbir şey konmaz
+    [ -d "$D" ] && [ -x "$KOK/usr/bin/timeshift" ] || exit 0
+    if acik 'boot|hourly|daily|weekly|monthly'; then yaz timeshift-hourly '0 * * * * root timeshift --check --scripted'; fi
+    if acik boot; then yaz timeshift-boot '@reboot root sleep 10m && timeshift --create --scripted --tags B'; fi ;;
+  *) echo "Kullanım: yedek-cron al|geri" >&2; exit 2 ;;
+esac

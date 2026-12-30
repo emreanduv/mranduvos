@@ -4,6 +4,6 @@ After=local-fs.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/lib/mranduvos/yedek-ayar
+ExecStart=/usr/lib/mranduvos/bakim-sirasi --duraklat --damga /var/lib/mranduvos/son-yedek /usr/lib/mranduvos/yedek-ayar
 Nice=19
 IOSchedulingClass=idle

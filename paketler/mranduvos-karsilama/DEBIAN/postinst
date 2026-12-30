@@ -24,7 +24,9 @@ if [ "$1" = configure ]; then
   fi
   systemctl enable mranduvos-yedek.timer >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-yedek.timer /etc/systemd/system/timers.target.wants/mranduvos-yedek.timer
-  systemctl start mranduvos-yedek.timer >/dev/null 2>&1 || true
+  zamanla mranduvos-yedek.timer
+  # zaten açık olan zamanlayıcı yeni eklenen yardımcısını kendisi başlatmaz
+  systemctl start mranduvos-yedek-cron.service >/dev/null 2>&1 || true
   systemctl enable mranduvos-ilk-acilis.service >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-ilk-acilis.service /etc/systemd/system/multi-user.target.wants/mranduvos-ilk-acilis.service
   systemctl enable mranduvos-oyun-sunucu.service >/dev/null 2>&1 || \

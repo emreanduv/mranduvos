@@ -5,6 +5,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=-/usr/lib/mranduvos/kendini-guncelle
-ExecStart=-/usr/lib/mranduvos/hep-guncel
+ExecStart=-/usr/lib/mranduvos/bakim-sirasi /usr/lib/mranduvos/kendini-guncelle
+ExecStart=-/usr/lib/mranduvos/bakim-sirasi /usr/lib/mranduvos/hep-guncel
 Nice=10
+IOSchedulingClass=idle

@@ -36,5 +36,14 @@ if [ ! -s "$AYAR" ]; then
 J
   echo "Otomatik yedek ayarlandı"
 fi
-# Zamanı gelen anlık görüntüyü al (Timeshift kendi takvimine göre karar verir)
-timeshift --check --scripted || true
+# Zamanı gelen anlık görüntüyü al (Timeshift kendi takvimine göre karar verir; açılış yedeği de --check ile alınır).
+# Çıkış 0: gereken yedek alındı ya da sırası gelmedi. Yedek diski takılı değilse de 0 dönebilir, o yüzden listede yedek de aranır.
+DAMGA=/var/lib/mranduvos/son-yedek
+if timeshift --check --scripted && timeshift --list --scripted 2>/dev/null | grep -Eq '[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}'; then
+  mkdir -p "${DAMGA%/*}" && touch "$DAMGA"
+else
+  echo "Yedek alınamadı; saat başı yeniden denenecek"
+fi
+# Timeshift her çalıştığında kendi cron işlerini yeniden yazar. Zamanlayıcı açıksa kaldırılır, kapalıysa (elle çalıştırma) kalır.
+systemctl -q is-active mranduvos-yedek.timer && /usr/lib/mranduvos/yedek-cron al
+exit 0
