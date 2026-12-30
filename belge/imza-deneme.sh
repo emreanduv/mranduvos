@@ -128,6 +128,7 @@ install -m644 "$T/kok/usr/share/mranduvos/imza/anahtarlik.gpg" /usr/share/mrandu
 echo "==> Kararlı ve deneme kanalı (belge/KANAL.md): kararlı 1.0, deneme 2.0"
 yayin kararli A "$T/p1"; echo 1.0 > "$Y/kararli/SURUM"
 for d in dogru yanlis eksik; do mkdir -p "$Y/k-$d/deneme"; echo 2.0 > "$Y/k-$d/deneme/SURUM"; ln -s "../$d" "$Y/k-$d/iso-2.0"; done
+for d in dogru yanlis eksik; do mkdir -p "$Y/k3-$d/deneme"; echo 3.0 > "$Y/k3-$d/deneme/SURUM"; ln -s "../$d" "$Y/k3-$d/iso-3.0"; done
 mkdir -p "$Y/k-kacak/deneme"; echo ../dogru > "$Y/k-kacak/deneme/SURUM"; ln -s ../dogru "$Y/k-kacak/iso-.."
 export MRANDUVOS_KOK="$T/k"; mkdir -p "$T/k/etc/mranduvos"
 kanal() { export MRANDUVOS_YAYIN="$URL/$1"; dene "$2" "$3" "$4"; unset MRANDUVOS_YAYIN; }
@@ -137,9 +138,30 @@ kanal k-dogru kararli evet "deneme kanalı: imzalı deneme sürümü kuruluyor"
 kanal k-yanlis kararli hayir "deneme kanalı: yanlış anahtarla imza kurulmuyor"
 kanal k-eksik kararli hayir "deneme kanalı: imzasız sürüm kurulmuyor"
 kanal k-kacak kararli hayir "deneme kanalı: SURUM'daki yol karakterleri kabul edilmiyor"
+for d in dogru yanlis eksik; do kanal k3-$d dogru evet "deneme sürümü bozuk ($d): kararlıdaki yeni sürüm kuruluyor"; done
+printf 'deneme \r\n' > "$T/k/etc/mranduvos/kanal"; kanal k-dogru kararli evet "ayarda sondaki boşluk kanalı değiştirmiyor"
 kanal k-yok dogru evet "deneme okunamıyor: kararlıdaki yeni sürüm kuruluyor"
 mkdir -p "$T/k/var/lib/mranduvos"; echo 2.0 > "$T/k/var/lib/mranduvos/atlanan-surum"
 kanal k-dogru kararli hayir "atlanan sürüm bir daha alınmıyor"
+rm "$T/k/var/lib/mranduvos/atlanan-surum"; echo "geri 2.0" > "$T/k/var/lib/mranduvos/kararliya-donus"
+kanal k-dogru kararli hayir "yarım dönüş varken deneme alınmıyor"
+[ "$(cat "$T/k/var/lib/mranduvos/atlanan-surum")" = 2.0 ] && [ ! -e "$T/k/var/lib/mranduvos/kararliya-donus" ] \
+  && tamam "dönüş tamamlanınca bırakılan sürüm yazıldı, işaret kalktı" || kotu "dönüş işareti tamamlanmadı"
+printf '#!/bin/sh\ncase "$*" in *Status*) echo "installed 3.0" ;; *) echo 3.0 ;; esac\n' > "$T/bin/dpkg-query"  # kurulu 3.0, kararlı 2.0
+IS="$T/k/var/lib/mranduvos/kararliya-donus"
+donus() {  # donus <kararlı yayın> <beklenen ileti> <işaret kalsın mı> <açıklama>
+  MRANDUVOS_ADRES="$URL/$1" MRANDUVOS_YAYIN="$URL/k3-dogru" /usr/lib/mranduvos/kanal kararli > "$T/cikti.log" 2>&1
+  if grep -q "$2" "$T/cikti.log" && [ "$([ -e "$IS" ] && echo evet || echo hayir)" = "$3" ] && grep -q deneme "$T/k/etc/mranduvos/kanal"; then tamam "$4"
+  else kotu "$4"; sed 's/^/       /' "$T/cikti.log"; fi
+}
+donus yok "hiçbir ayar değişmedi" hayir "internet yok: dönüş başlamadı, ayar ve işaret değişmedi"
+donus yanlis "hiçbir ayar değişmedi" hayir "kararlının imzası bozuk: dönüş başlamadı"
+printf '#!/bin/sh\necho "$*" >> %s/apt.log\ncase "$*" in install*) exit 100 ;; esac\n' "$T" > "$T/bin/apt-get"
+donus dogru "yarım kaldı" evet "kurulum yarıda kaldı: işaret duruyor, sonra sürecek"
+donus yok "yarım kaldı" evet "yarım dönüş internetsiz de unutulmuyor"
+rm -f "$IS"
+printf '#!/bin/sh\necho "$*" >> %s/apt.log\n' "$T" > "$T/bin/apt-get"
+printf '#!/bin/sh\ncase "$*" in *Status*) echo "installed 1.0" ;; *) echo 1.0 ;; esac\n' > "$T/bin/dpkg-query"
 unset MRANDUVOS_KOK
 
 echo "==> İmzasız eski sürümden geçiş (main'deki eski betikler, imzalı yeni yayın)"
@@ -165,6 +187,10 @@ MRANDUVOS_ADRES="$URL/yanlis" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
 [ ! -f "$DEPO/mranduvos-karsilama.deb" ] && tamam "yerel-depo yanlış imzalı paketi almıyor" || kotu "yerel-depo yanlış imzalıyı aldı"
 MRANDUVOS_ADRES="$URL/eksik" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
 [ ! -f "$DEPO/mranduvos-karsilama.deb" ] && tamam "yerel-depo imzasız paketi almıyor" || kotu "yerel-depo imzasızı aldı"
+echo deneme > /etc/mranduvos/kanal 2>/dev/null || { mkdir -p /etc/mranduvos; echo deneme > /etc/mranduvos/kanal; }
+MRANDUVOS_ADRES="$URL/dogru" MRANDUVOS_YAYIN="$URL/k3-yanlis" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
+[ "$(cat "$DEPO/SURUM" 2>/dev/null)" = 2.0 ] && tamam "yerel-depo: deneme sürümü bozuksa kararlıyı alıyor" || kotu "yerel-depo bozuk denemede kararlıyı almadı"
+rm -rf "$DEPO" /etc/mranduvos/kanal
 MRANDUVOS_ADRES="$URL/dogru" /usr/lib/mranduvos/yerel-depo >/dev/null 2>&1
 [ -f "$DEPO/mranduvos-karsilama.deb" ] && [ -s "$DEPO/InRelease" ] && tamam "yerel-depo doğru imzalıyı alıp depoyu imzaladı" || kotu "yerel-depo doğru imzalıyı almadı"
 if command -v /usr/bin/apt-get >/dev/null; then
