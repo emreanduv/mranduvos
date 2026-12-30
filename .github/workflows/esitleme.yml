@@ -39,7 +39,9 @@ jobs:
             sayi="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?branch=main&per_page=100" --jq '.workflow_runs[] | select(.status != "completed") | .id')" || exit 1
             [ -n "$sayi" ]
           }
-          son="$(gh release list --exclude-pre-releases -L 40 --json tagName -q '[.[]|select(.tagName|startswith("iso-"))][0].tagName')"
+          # En yeni main derlemesi: deneme kanalı. Kararlıya bakılsaydı, o eski çizimleri taşıdıkça her gün yeni derleme başlardı.
+          son="$(gh release download deneme -p SURUM -O - 2>/dev/null | tr -d '[:space:]' | sed 's/^./iso-&/')" || true
+          [ -n "$son" ] || son="$(gh release list --exclude-pre-releases -L 40 --json tagName -q '[.[]|select(.tagName|startswith("iso-"))][0].tagName')"
           eski=""
           if [ -n "$son" ]; then
             varlik="$(gh release view "$son" --json assets -q '.assets[] | select(.name=="gece-ufku-kaynak.txt") | .name')"

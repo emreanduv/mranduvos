@@ -179,7 +179,12 @@ jobs:
           NOT
           if [ "$GITHUB_REF_NAME" = main ]; then
             gh release create "iso-$SURUM" _cikti/* --target "$GITHUB_SHA" \
-              --title "MrAnduvOS $SURUM" --notes-file notlar.md --latest
+              --title "MrAnduvOS $SURUM (deneme)" --notes-file notlar.md --prerelease
+            # Önce deneme (belge/KANAL.md): "deneme" etiketi yalnız sürümün adını taşır, dosyalar iso-$SURUM'dadır.
+            # Herkese kararli.yml açar; releases/latest burada değişmez.
+            gh release view deneme >/dev/null 2>&1 || gh release create deneme --prerelease --target "$GITHUB_SHA" \
+              --title "Deneme kanalı" --notes "Deneme sürümlerini alan bilgisayarların baktığı yer (belge/KANAL.md). İndirilecek dosya burada değil: kararlı sürüm Latest etiketli olandır."
+            gh release upload deneme _cikti/SURUM --clobber
           else
             gh release create "iso-$SURUM" _cikti/* --target "$GITHUB_SHA" \
               --title "MrAnduvOS $SURUM (deneme: $GITHUB_REF_NAME)" --notes-file notlar.md --prerelease

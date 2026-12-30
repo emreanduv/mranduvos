@@ -16,6 +16,11 @@ echo "==> Debian 13 görüntüsü ve yayındaki paket"
 D=https://cloud.debian.org/images/cloud/trixie/latest; I=debian-13-genericcloud-amd64.qcow2
 curl -fsSL --retry 3 -o "$T/$I" "$D/$I" && curl -fsSL --retry 3 "$D/SHA512SUMS" | grep " $I\$" > "$T/ozet" && ( cd "$T" && sha512sum -c --quiet ozet ) || dur "Debian görüntüsü inmedi"
 Y=https://github.com/emreanduv/mranduvos/releases/latest/download; mkdir "$T/yayin"
+if [ "${BASLANGIC:-kararli}" = deneme ]; then  # deneme kanalındaki bilgisayar da bu dala geçebilmeli
+  D="$(curl -fsSL --retry 3 "${Y%/latest/download}/download/deneme/SURUM" | tr -d '[:space:]')" || D=
+  if [ -z "$D" ] || ! dpkg --compare-versions "$D" gt "$(curl -fsSL --retry 3 "$Y/SURUM" | tr -d '[:space:]')"; then echo "Kararlıdan yeni deneme sürümü yok, atlandı"; exit 0; fi
+  Y="${Y%/latest/download}/download/iso-$D"
+fi
 for f in SURUM SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSL --retry 3 -o "$T/yayin/$f" "$Y/$f" || dur "$f inmedi"; done
 ESKI="$(tr -d '[:space:]' < "$T/yayin/SURUM")"
 "$KOK/imza/anahtarlik-yap.sh" "$T/gercek.gpg" 2>/dev/null

@@ -1,0 +1,59 @@
+name: Kararlı sürüm
+
+# Denenen sürümü herkese açar ya da bozuk çıkan kararlıyı geri çeker (belge/KANAL.md). Yalnız elle başlatılır.
+on:
+  workflow_dispatch:
+    inputs:
+      islem:
+        description: Ne yapılsın
+        type: choice
+        options: [gecir, geri-al]
+        default: gecir
+      surum:
+        description: "Kararlı olacak sürüm (örnek 2027.01.04-130)"
+        required: true
+      dell_saglam:
+        description: "Dell bu sürümde en az 72 saat (acilse en az bir açılış) sorunsuz çalıştı; KARARLILIK.md'ye baktım"
+        type: boolean
+        default: false
+      acil:
+        description: Acil düzeltme, 72 saat beklenmesin
+        type: boolean
+        default: false
+      neden:
+        description: Neden (acil geçişte ve geri almada zorunlu)
+        required: false
+      kuru:
+        description: Yalnız denetle, hiçbir şeyi değiştirme
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: kararli
+  cancel-in-progress: false
+
+jobs:
+  kararli:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sudo apt-get install -y -qq gpgv >/dev/null
+      - name: Denetle ve uygula
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISLEM: ${{ inputs.islem }}
+          SURUM: ${{ inputs.surum }}
+          DELL_SAGLAM: ${{ inputs.dell_saglam }}
+          ACIL: ${{ inputs.acil }}
+          NEDEN: ${{ inputs.neden }}
+          KURU: ${{ inputs.kuru && '1' || '' }}
+        run: ./yayin/kararli.sh "$ISLEM" "$SURUM"
