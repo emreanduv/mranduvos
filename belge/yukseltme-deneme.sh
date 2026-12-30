@@ -120,6 +120,9 @@ ACILIS="$(v cat /proc/sys/kernel/random/boot_id)"; v "systemctl reboot" 2>/dev/n
 for _ in $(seq 60); do Z="$(v cat /proc/sys/kernel/random/boot_id 2>/dev/null)"; [ -n "$Z" ] && [ "$Z" != "$ACILIS" ] && break; sleep 2; done
 bak "yeniden açıldı" '[ -n "$Z" ] && [ "$Z" != "$ACILIS" ]'; v "timeout 120 systemctl is-system-running --wait" >/dev/null
 yeni_saglam "yeniden başlatmadan sonra"
+v "systemctl start mranduvos-cokme-ozeti.service"; bak "çökme özeti: düzgün yeniden başlatma beklenmeyen kapanma sayılmadı, özeti herkes okuyor" 'v "runuser -u nobody -- cat /var/lib/mranduvos/cokme-ozeti >/root/ozet && ! grep kapanma /root/ozet"'
+v "sync; echo b > /proc/sysrq-trigger" 2>/dev/null & sleep 8; kill $! 2>/dev/null; bekle || dur "ani kapanmadan sonra açılmadı"; v "timeout 120 systemctl is-system-running --wait" >/dev/null
+v "systemctl start mranduvos-cokme-ozeti.service"; bak "çökme özeti: ani kapanma bir kez yazıldı" '[ "$(v "grep -c \"kapanma beklenmeyen 1\" /var/lib/mranduvos/cokme-ozeti")" = 1 ]'
 v "systemctl start mranduvos-yedek.service"; bak "yedek yeniyken açılışta yeniden yedek alınmıyor" '[ "$(yedek_say)" = 1 ]'
 v "systemctl stop mranduvos-yedek.timer"; bak "zamanlayıcı kapatılınca Timeshift'in cron işleri geri geliyor" 'v "ls /etc/cron.d/timeshift-hourly /etc/cron.d/timeshift-boot >/dev/null"'
 if [ $hata != 0 ]; then
