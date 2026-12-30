@@ -38,6 +38,14 @@ gnome-disk-utility
 file-roller
 vlc
 timeshift
+# macOS denkliği (belge/MACOS-DENKLIK.md): kişisel dosya yedeği (Time Machine), parmak izi (Touch ID),
+# ekran okuyucu (VoiceOver), şifre kasası (Anahtar Zinciri)
+deja-dup
+fprintd
+libpam-fprintd
+orca
+gnome-keyring
+seahorse
 gparted
 cups
 cups-browsed
