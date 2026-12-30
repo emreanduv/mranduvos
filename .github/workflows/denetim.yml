@@ -65,7 +65,15 @@ jobs:
           m=runpy.run_path('/tmp/kx/usr/lib/mranduvos/bilig.py', run_name='b'); u=m['Uygulama']()
           def s():
               w=u.pencere; w._temizle(); w.sohbet_sayfasi(); w.kok.pack_end(w._alt_bant(),False,False,0); w.show_all()
-              w._balon('Deneme','ben'); w._balon('**Kalın** metin','bilig'); w.yeni_sohbet()
+              w._balon('Deneme','ben'); w._balon('**Kalın** metin','bilig')
+              e=w._balon('','bilig'); w._yaz(e,'<b>kırık **işaret & < >'); assert e.get_text(), 'kırık biçimde boş cevap'
+              cagri=[]; w.kontrol_et=lambda: cagri.append('sifre'); w._kontrol_sor=lambda: cagri.append('kart'); w.motoru_ac=lambda: None
+              son=lambda: w.akis.get_children()[-1].get_children()[0].get_text()
+              w.gonder('Göğsüm ağrıyor, nefes alamıyorum'); assert '112' in son(), 'acil cevap yok'
+              w.gonder('Su kaç derecede donar?'); assert not cagri, 'donar onarım sandı'
+              w.gonder('Bilgisayarımı kontrol et'); assert cagri==['kart'], cagri
+              w.gonder('Bilgisayarımı kontrol et', onayli=True); assert cagri==['kart','sifre'], cagri
+              w._temizle(); w.kurulum_sayfasi(); w.show_all()
               u.quit(); return False
           GLib.timeout_add(800, s); u.run([]); print('bilig: tamam')"
 

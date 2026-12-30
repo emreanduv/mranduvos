@@ -10,12 +10,17 @@ Kademe (/etc/mranduvos/bilig): otomatik (varsayılan) | hafif | guclu | kapali
   kapali: model silinir (yer açılır), Bilig çalışmaz
 
 Kullanım: bilig-kur [--kademe K] [--ilk | --guncelle | --iste | --durum]
-  --ilk       kurulu değilse kur (ilk açılış); kapalıysa ya da bellek yetmiyorsa bir şey yapmaz
-  --guncelle  kuruluysa ya da yarım kaldıysa son sürüme getir (günlük güncelleme)
-  --iste      indirmeden yalnız "istendi" işaretini koy: ilk açılışta bakım sırası (oyun açık) beklerken
-              hizmet kesilse de günlük güncelleme kurulumu tamamlar
+  (seçeneksiz) kişinin isteği: Bilig penceresindeki "Bilig'i kur" düğmesi (pkexec)
+  --ilk       kurulu değilse kur; kapalıysa ya da bellek yetmiyorsa bir şey yapmaz (ilk açılış artık çağırmaz:
+              model indirme sormadan başlamaz)
+  --guncelle  kuruluysa ya da kişinin başlattığı kurulum yarım kaldıysa son sürüme getir (günlük güncelleme)
+  --iste      indirmeden yalnız "istendi" işaretini koy
   --durum     JSON durum (Sorun raporu ve Bilig penceresi için)
+Kendiliğinden işlerde (--ilk, --guncelle) sayaçlı (kotalı) bağlantıda indirilmez; indirme sürerken oyun açılırsa
+durur (yarım dosya kalır, bakım sırası ve yedek beklemez), bir sonraki günlük güncellemede kaldığı yerden sürer.
+Aynı anda iki kurulum çalışmaz (kilit); "MESAJ ..." satırları Bilig penceresinde kişiye gösterilir.
 """
+import fcntl
 import hashlib
 import json
 import os
@@ -24,6 +29,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -31,6 +37,8 @@ ADRES = os.environ.get("BILIG_ADRES", "https://github.com/emreanduv/mranduvos/re
 KOK = os.environ.get("BILIG_KOK", "/var/lib/mranduvos/bilig")
 AYAR = os.environ.get("BILIG_AYAR", "/etc/mranduvos/bilig")
 ISTENEN = os.environ.get("BILIG_ISTENEN", "/var/lib/mranduvos/istenen/bilig")
+OYUN_ACIK = os.environ.get("BILIG_OYUN_ACIK", "/usr/lib/mranduvos/bakim-sirasi --oyun-acik").split()
+SAYACLI = os.environ.get("BILIG_SAYACLI")  # denemede "1" / "0"
 DOGRULA = os.environ.get("BILIG_DOGRULA", "/usr/lib/mranduvos/imza-dogrula")
 KURULU = os.path.join(KOK, "kurulu.json")
 KADEMELER = ("otomatik", "hafif", "guclu", "kapali")
@@ -39,6 +47,35 @@ MIMARI = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine, os.unam
 
 def yaz(metin):
     print(metin, flush=True)
+
+
+def mesaj(metin):
+    """Kişiye gösterilecek neden (Bilig penceresi MESAJ satırını okur)."""
+    yaz(metin)
+    yaz("MESAJ " + metin)
+
+
+class OyunAcildi(Exception):
+    pass
+
+
+def sayacli():
+    """NetworkManager bağlantıyı sayaçlı (kotalı) sayıyor mu: 1 evet, 3 tahminen evet."""
+    if SAYACLI is not None:
+        return SAYACLI == "1"
+    try:
+        r = subprocess.run(["busctl", "get-property", "org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager",
+                            "org.freedesktop.NetworkManager", "Metered"], capture_output=True, text=True, timeout=5)
+        return r.returncode == 0 and r.stdout.split()[-1:] in (["1"], ["3"])
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def oyun_acik():
+    try:
+        return subprocess.run(OYUN_ACIK, capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
 
 
 def canli():
@@ -113,12 +150,15 @@ def sha(yol):
     return h.hexdigest()
 
 
-def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen):
-    """Kaldığı yerden devam eder; yüzdeyi yazar. Döner: inen bayt (toplam ilerleme için)."""
+def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen, oyunda_dur=False):
+    """Kaldığı yerden devam eder; yüzdeyi yazar. Döner: inen bayt (toplam ilerleme için).
+    oyunda_dur: kendiliğinden işte oyun açılınca durur (OyunAcildi), yarım dosya kalır."""
     bas = os.path.getsize(hedef) if os.path.exists(hedef) else 0
     if bas:
         if sha(hedef) == beklenen:
             return inen + bas
+    if oyunda_dur and oyun_acik():
+        raise OyunAcildi()
     try:
         r = istek(ad, bas)
     except urllib.error.HTTPError as e:
@@ -129,11 +169,16 @@ def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen):
     if bas and r.status != 206:  # sunucu kaldığı yeri desteklemiyor: baştan
         bas = 0
     son = -1
+    bakildi = time.monotonic()
     with r, open(hedef, "ab" if bas else "wb") as f:
         indi = bas
         for parca in iter(lambda: r.read(1 << 20), b""):
             f.write(parca)
             indi += len(parca)
+            if oyunda_dur and time.monotonic() - bakildi > 10:
+                bakildi = time.monotonic()
+                if oyun_acik():
+                    raise OyunAcildi()
             yuzde = int(100 * (inen + indi) / max(toplam_bayt, 1))
             if yuzde != son:
                 son = yuzde
@@ -166,10 +211,14 @@ def ozet_al(gecici):
 
 def bos_yer(yol):
     os.makedirs(yol, exist_ok=True)
+    if os.environ.get("BILIG_BOS_YER"):  # yalnız denemede
+        return int(os.environ["BILIG_BOS_YER"])
     return shutil.disk_usage(yol).free
 
 
 def kaldir_model(haric=None):
+    if haric is None:  # yarım inenler de gider (Kapalı seçilince yer kalmasın)
+        shutil.rmtree(os.path.join(KOK, ".inis"), ignore_errors=True)
     d = os.path.join(KOK, "model")
     if not os.path.isdir(d):
         return
@@ -178,12 +227,16 @@ def kaldir_model(haric=None):
             shutil.rmtree(os.path.join(d, ad), ignore_errors=True)
 
 
-def kur(hedef_kademe, oz, tanim):
+def kur(hedef_kademe, oz, tanim, oyunda_dur=False):
     motor = tanim["motor"].get(MIMARI)
     if not motor:
-        yaz(f"Bilig bu işlemci mimarisinde ({MIMARI}) henüz yok")
+        mesaj(f"Bilig bu işlemci mimarisinde ({MIMARI}) henüz yok")
         return False
-    model = tanim["modeller"][hedef_kademe]
+    model = tanim["modeller"].get(hedef_kademe)
+    if not model:
+        mesaj("Hafif model henüz yayında değil. Bu bilgisayarın belleği Güçlü model için az olabilir; "
+              "Ayarlar'dan Güçlü seçilebilir." if hedef_kademe == "hafif" else f"Bilig: {hedef_kademe} modeli yayında yok")
+        return False
     dosyalar = [motor] + model["dosyalar"]
     for d in dosyalar:
         if d not in oz:
@@ -196,7 +249,7 @@ def kur(hedef_kademe, oz, tanim):
         return True
     toplam = sum(tanim.get("boyut", {}).get(d, 0) for d in gerek)
     if bos_yer(KOK) < toplam + 1.5 * 2**30:
-        yaz(f"Bilig: diskte yer yok ({toplam / 2**30:.1f} GB + 1,5 GB gerekli), kurulmadı")
+        mesaj(f"Diskte yer yok: Bilig için {toplam / 2**30:.1f} GB ve 1,5 GB pay gerekli.")
         return False
     yaz(f"Bilig: {model['ad']} kuruluyor ({toplam / 2**30:.1f} GB)")
     inis = os.path.join(KOK, ".inis")  # yarım inenler burada bekler, kaldığı yerden devam
@@ -204,7 +257,7 @@ def kur(hedef_kademe, oz, tanim):
     inen = 0
     for d in gerek:
         yol = os.path.join(inis, d)
-        inen = buyuk_indir(d, yol, oz[d], toplam, inen)
+        inen = buyuk_indir(d, yol, oz[d], toplam, inen, oyunda_dur)
         if sha(yol) != oz[d]:
             os.remove(yol)
             yaz(f"Bilig: {d} denetimi tutmadı, kurulmadı (bir sonraki denemede yeniden iner)")
@@ -264,7 +317,7 @@ def durum():
     return {"kademe": k, "secim": secim(k), "bellek_gb": round(bellek_gb(), 1), "mimari": MIMARI,
             "kurulu": bool(var.get("model_yolu")) and os.path.exists(var.get("model_yolu", "")),
             "model": var.get("model"), "surum": var.get("surum"), "yarim": os.path.exists(ISTENEN),
-            "bos_yer_gb": round(shutil.disk_usage("/var/lib").free / 2**30, 1)}
+            "bos_yer_gb": round(shutil.disk_usage("/var/lib").free / 2**30, 1), "sayacli": sayacli()}
 
 
 def main(argv):
@@ -282,6 +335,13 @@ def main(argv):
     if canli():
         yaz("Bilig kurulu sistemde çalışır (canlı USB'de kurulmaz)")
         return 0
+    os.makedirs(KOK, exist_ok=True)
+    kilit = open(os.path.join(KOK, ".kilit"), "w")
+    try:
+        fcntl.flock(kilit, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        mesaj("Bilig zaten kuruluyor; bitince yeniden dene.")
+        return 3
     k = kademe_oku()
     hedef = secim(k)
     var = kurulu()
@@ -303,16 +363,22 @@ def main(argv):
         return 0
     if "--guncelle" in argv and not var and not os.path.exists(ISTENEN):
         return 0
+    kendiliginden = "--guncelle" in argv or "--ilk" in argv
+    if kendiliginden and sayacli():
+        yaz("Bilig: sayaçlı bağlantı, indirme Wi-Fi ya da kabloya geçince yapılır")
+        return 0
     os.makedirs(os.path.dirname(ISTENEN), exist_ok=True)
     open(ISTENEN, "w").close()
-    os.makedirs(KOK, exist_ok=True)
     os.chmod(KOK, 0o755)
     try:
         with tempfile.TemporaryDirectory() as g:
             oz, tanim = ozet_al(g)
-        ok = kur(hedef, oz, tanim)
+        ok = kur(hedef, oz, tanim, oyunda_dur=kendiliginden)
+    except OyunAcildi:
+        yaz("Bilig: oyun açıldı, indirme durdu; kaldığı yerden bir sonraki güncellemede sürer")
+        return 0
     except (OSError, urllib.error.URLError, RuntimeError, KeyError, ValueError, tarfile.TarError) as e:
-        yaz(f"Bilig kurulamadı: {e}")
+        mesaj(f"Bilig kurulamadı: {e}")
         return 1
     if ok:
         os.remove(ISTENEN)

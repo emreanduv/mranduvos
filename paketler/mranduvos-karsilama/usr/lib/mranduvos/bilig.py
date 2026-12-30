@@ -20,7 +20,8 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+gi.require_version("Pango", "1.0")
+from gi.repository import Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 ARACLAR = os.environ.get("MRANDUVOS_ARACLAR", os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ARACLAR)
@@ -53,6 +54,8 @@ METIN = {
         "kur_baslik": "Bilig'i kur",
         "kur_alt": "Bilig bilgisayarında, internetsiz çalışan Türkçe bir dil modelidir. Bir kez indirilir ({boyut}), sonra internet gerekmez.",
         "kur_dugme": "Bilig'i kur",
+        "simdi_degil": "Şimdi değil",
+        "sayacli": "Sayaçlı (kotalı) bir bağlantıdasın: indirme kotandan düşer. İstersen Wi-Fi'a ya da kablolu ağa geçince kur.",
         "kuruluyor": "İndiriliyor…",
         "kuruldu": "Bilig hazır.",
         "kurulamadi": "Bilig kurulamadı: internet bağlantısını ve boş yeri denetle, sonra yeniden dene.",
@@ -70,7 +73,8 @@ METIN = {
         "guclu_ad": "Güçlü",
         "imza": "Bir Mr. Anduv! yapımıdır.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
-        "kontrol_sozleri": ["kontrol et", "sorun raporu", "bilgisayarımda sorun", "neden donuyor", "onar"],
+        "kontrol_soru": "Bilgisayarını kontrol etmemi ister misin? Sorun raporunu alırım (yönetici şifresi istenir; rapor yalnız okur, hiçbir şeyi değiştirmez), bildiğim sorunları açıklarım.",
+        "kontrol_dugme": "Bilgisayarımı kontrol et",
         "rapor_aliniyor": "Sorun raporu alınıyor… (yönetici şifresi istenecek; rapor yalnız okur, hiçbir şeyi değiştirmez)",
         "rapor_alinamadi": "Sorun raporu alınamadı. Karşılama → Başla → Sorun raporu ile de alabilirsin.",
         "temiz": "Raporda bildiğim bir sorun görmedim. Yine de bir aksilik varsa raporu Belgeler klasöründen Claude'a gönderebilirsin.",
@@ -96,6 +100,8 @@ METIN = {
         "kur_baslik": "Install Bilig",
         "kur_alt": "Bilig is a Turkish language model that runs on your computer, offline. It downloads once ({boyut}); after that no internet is needed.",
         "kur_dugme": "Install Bilig",
+        "simdi_degil": "Not now",
+        "sayacli": "You are on a metered connection: the download counts against your data plan. You can install it later on Wi-Fi or a cable.",
         "kuruluyor": "Downloading…",
         "kuruldu": "Bilig is ready.",
         "kurulamadi": "Bilig could not be installed: check the internet connection and free disk space, then try again.",
@@ -113,7 +119,8 @@ METIN = {
         "guclu_ad": "Strong",
         "imza": "Bir Mr. Anduv! yapımıdır.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
-        "kontrol_sozleri": ["check my computer", "problem report", "diagnose", "repair", "fix my"],
+        "kontrol_soru": "Shall I check your computer? I'll take a problem report (an admin password is asked; the report only reads, it changes nothing) and explain the problems I know.",
+        "kontrol_dugme": "Check my computer",
         "rapor_aliniyor": "Taking a problem report… (an admin password will be asked; the report only reads, it changes nothing)",
         "rapor_alinamadi": "The problem report could not be taken. You can also take it from Welcome → Start → Problem report.",
         "temiz": "I found no known problem in the report. If something is still wrong, you can send the report in Documents to Claude.",
@@ -147,6 +154,7 @@ headerbar button:hover { background: #22305A; }
 .imza { color: #8A96B8; font-size: 11px; }
 .imza-yil { color: #FFCC00; font-weight: 800; font-size: 11px; letter-spacing: 2px; }
 .uyari { color: #8A96B8; font-size: 11px; }
+.sayacli { color: #F5C26B; }
 progressbar trough { background: #182241; min-height: 8px; border-radius: 4px; }
 progressbar progress { background: #E30A17; min-height: 8px; border-radius: 4px; }
 popover { background: #182241; color: #E8ECF6; }
@@ -302,10 +310,19 @@ class Pencere(Gtk.ApplicationWindow):
         self.ilerleme = Gtk.ProgressBar(show_text=False, no_show_all=True, margin_top=8)
         self.ilerleme_yazi = Gtk.Label(no_show_all=True)
         self.ilerleme_yazi.get_style_context().add_class("merhaba-alt")
-        self.kur_dugme = Gtk.Button(label=self.m("kur_dugme"), halign=Gtk.Align.CENTER)
+        self.kur_dugme = Gtk.Button(label=self.m("kur_dugme"))
         self.kur_dugme.get_style_context().add_class("birincil")
         self.kur_dugme.connect("clicked", lambda *_: self.kur([]))
-        kutu.pack_start(self.kur_dugme, False, False, 8)
+        if d.get("sayacli"):
+            u = Gtk.Label(label=self.m("sayacli"), wrap=True, justify=Gtk.Justification.CENTER, max_width_chars=60)
+            u.get_style_context().add_class("sayacli")
+            kutu.pack_start(u, False, False, 0)
+        dugmeler = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+        dugmeler.pack_start(self.kur_dugme, False, False, 0)
+        sonra = Gtk.Button(label=self.m("simdi_degil"))
+        sonra.connect("clicked", lambda *_: self.close())
+        dugmeler.pack_start(sonra, False, False, 0)
+        kutu.pack_start(dugmeler, False, False, 8)
         kutu.pack_start(self.ilerleme, False, False, 0)
         kutu.pack_start(self.ilerleme_yazi, False, False, 0)
 
@@ -348,7 +365,10 @@ class Pencere(Gtk.ApplicationWindow):
         for o in self.m("oneriler"):
             d = Gtk.Button(label=o)
             d.get_style_context().add_class("oneri")
-            d.connect("clicked", lambda _, s=o: self.gonder(s))
+            if o == self.m("kontrol_dugme"):  # düğme: kişinin onayı, şifre penceresi açılabilir
+                d.connect("clicked", lambda _, s=o: self.gonder(s, onayli=True))
+            else:
+                d.connect("clicked", lambda _, s=o: self.gonder(s))
             oneriler.add(d)
         kutu.pack_start(oneriler, False, False, 0)
         self.akis.pack_start(kutu, False, False, 0)
@@ -372,10 +392,15 @@ class Pencere(Gtk.ApplicationWindow):
 
     @staticmethod
     def _yaz(etiket, metin):
+        # Bozuk ya da iç içe geçmiş Markdown geçersiz işaret üretebilir; set_markup o zaman hata vermeden
+        # etiketi boş bırakır. Önce denetlenir, tutmazsa düz metin yazılır.
+        m = isaretle(metin)
         try:
-            etiket.set_markup(isaretle(metin))
+            Pango.parse_markup(m, -1, "\0")
         except GLib.Error:
             etiket.set_text(metin)
+            return
+        etiket.set_markup(m)
 
     def _asagi(self):
         def kaydir():
@@ -433,6 +458,7 @@ class Pencere(Gtk.ApplicationWindow):
         except GLib.Error:
             return
         self.kur_notu = None
+        self.kur_mesaji = None
         if getattr(self, "kur_dugme", None) and self.kur_dugme.get_parent():
             self.kur_dugme.set_sensitive(False)
             self.ilerleme.show()
@@ -457,6 +483,9 @@ class Pencere(Gtk.ApplicationWindow):
         if not metin:
             return False
         for satir in metin.splitlines():
+            if satir.startswith("MESAJ "):
+                self.kur_mesaji = satir[6:].strip()
+                continue
             if not satir.startswith("İNDİRME "):
                 continue
             try:
@@ -474,10 +503,11 @@ class Pencere(Gtk.ApplicationWindow):
     def _kur_bitti(self, pid, durum_kodu):
         GLib.spawn_close_pid(pid)
         if durum_kodu != 0:
+            neden = getattr(self, "kur_mesaji", None) or self.m("kurulamadi")
             if self.kur_notu:
-                self.kur_notu.set_text(self.m("kurulamadi"))
+                self.kur_notu.set_text(neden)
             elif getattr(self, "ilerleme_yazi", None) and self.ilerleme_yazi.get_parent():
-                self.ilerleme_yazi.set_text(self.m("kurulamadi"))
+                self.ilerleme_yazi.set_text(neden)
                 self.kur_dugme.set_sensitive(True)
             return
         self.kur_dugme = None
@@ -540,7 +570,7 @@ class Pencere(Gtk.ApplicationWindow):
         self.hazir = False
 
     # --- sohbet ---
-    def gonder(self, soru=None):
+    def gonder(self, soru=None, onayli=False):
         if not hasattr(self, "giris") or self.uretiyor:
             return
         soru = (soru or self.giris.get_text()).strip()
@@ -551,8 +581,16 @@ class Pencere(Gtk.ApplicationWindow):
             self.karsilama_kutusu.destroy()
             self.karsilama_kutusu = None
         self._balon(soru, "ben")
-        if any(k in bilig_bilgi.kucuk(soru) for d in METIN.values() for k in d["kontrol_sozleri"]):
+        acil = bilig_bilgi.acil(soru, self.dil)
+        if acil:  # acil sağlık: modelden ve araçtan önce, sabit 112 cevabı
+            self._balon(acil, "bilig")
+            self.gecmis.append((soru, acil))
+            return
+        if onayli:
             self.kontrol_et()
+            return
+        if bilig_bilgi.kontrol_istegi(soru):  # sohbet cümlesi şifre penceresini kendisi açmaz: önce onay düğmesi
+            self._kontrol_sor()
             return
         kesin = bilig_bilgi.araclar(soru, dil=self.dil)
         if kesin:  # hesap ve gün sorusu: modelden değil araçtan, kesin cevap (küçük model yanılabiliyor)
@@ -611,6 +649,20 @@ class Pencere(Gtk.ApplicationWindow):
         return False
 
     # --- bilgisayarı kontrol et (Sorun raporu + güvenli onarım tarifleri, bilig_teshis / bilig-onar) ---
+    def _kontrol_sor(self):
+        satir = Gtk.Box()
+        kart = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        kart.get_style_context().add_class("balon-bilig")
+        kart.pack_start(Gtk.Label(label=self.m("kontrol_soru"), xalign=0, wrap=True, max_width_chars=64), False, False, 0)
+        d = Gtk.Button(label=self.m("kontrol_dugme"), halign=Gtk.Align.START)
+        d.get_style_context().add_class("birincil")
+        d.connect("clicked", lambda b: (b.set_sensitive(False), self.kontrol_et()))
+        kart.pack_start(d, False, False, 0)
+        satir.pack_start(kart, False, False, 0)
+        self.akis.pack_start(satir, False, False, 0)
+        satir.show_all()
+        self._asagi()
+
     def kontrol_et(self):
         yol = bilig_teshis.son_rapor()
         if yol and time.time() - os.path.getmtime(yol) < 600:
