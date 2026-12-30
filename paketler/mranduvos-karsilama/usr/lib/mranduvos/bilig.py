@@ -25,6 +25,7 @@ from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 ARACLAR = os.environ.get("MRANDUVOS_ARACLAR", os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ARACLAR)
 import bilig_bilgi  # noqa: E402
+import bilig_teshis  # noqa: E402
 from bilig_motor import Motor  # noqa: E402
 
 PAYLASIM = bilig_bilgi.PAYLASIM
@@ -40,7 +41,7 @@ METIN = {
         "merhaba": "Merhaba, ben Bilig.",
         "merhaba_alt": "MrAnduvOS'un yerleşik yardımcısıyım. Bilgisayarında, internetsiz çalışırım; konuşmalarımız hiçbir yere gitmez.",
         "oneriler": ["Sistemimi nasıl güncellerim?", "PS4'ümü bilgisayara bağlamak istiyorum",
-                     "1.250 liranın yüzde 18'i kaç eder?", "Bilgisayarım yavaşladı, ne yapayım?"],
+                     "1.250 liranın yüzde 18'i kaç eder?", "Bilgisayarımı kontrol et"],
         "yer": "Bilig'e sor…",
         "gonder": "Gönder",
         "durdur": "Durdur",
@@ -69,13 +70,21 @@ METIN = {
         "guclu_ad": "Güçlü",
         "imza": "Bir Mr. Anduv! yapımıdır.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
+        "kontrol_sozleri": ["kontrol et", "sorun raporu", "bilgisayarımda sorun", "neden donuyor", "onar"],
+        "rapor_aliniyor": "Sorun raporu alınıyor… (yönetici şifresi istenecek; rapor yalnız okur, hiçbir şeyi değiştirmez)",
+        "rapor_alinamadi": "Sorun raporu alınamadı. Karşılama → Başla → Sorun raporu ile de alabilirsin.",
+        "temiz": "Raporda bildiğim bir sorun görmedim. Yine de bir aksilik varsa raporu Belgeler klasöründen Claude'a gönderebilirsin.",
+        "bulgu_bas": "Sorun raporunda {n} şey buldum:",
+        "onar_bitti": "Tamam: {ad} bitti.",
+        "onar_olmadi": "{ad} tamamlanamadı. Ayrıntı /var/log/mranduvos-bilig-onar.log ve Sorun raporunda.",
+        "onariliyor": "{ad} çalışıyor…",
     },
     "en": {
         "alt_hazir": "Built-in assistant · offline",
         "merhaba": "Hello, I'm Bilig.",
         "merhaba_alt": "MrAnduvOS's built-in assistant. I run on your computer, offline; our conversations never leave it.",
         "oneriler": ["How do I update my system?", "I want to connect my PS4",
-                     "What is 18% of 1,250?", "My computer got slow, what can I do?"],
+                     "What is 18% of 1,250?", "Check my computer"],
         "yer": "Ask Bilig…",
         "gonder": "Send",
         "durdur": "Stop",
@@ -104,6 +113,14 @@ METIN = {
         "guclu_ad": "Strong",
         "imza": "Bir Mr. Anduv! yapımıdır.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
+        "kontrol_sozleri": ["check my computer", "problem report", "diagnose", "repair", "fix my"],
+        "rapor_aliniyor": "Taking a problem report… (an admin password will be asked; the report only reads, it changes nothing)",
+        "rapor_alinamadi": "The problem report could not be taken. You can also take it from Welcome → Start → Problem report.",
+        "temiz": "I found no known problem in the report. If something is still wrong, you can send the report in Documents to Claude.",
+        "bulgu_bas": "I found {n} thing(s) in the problem report:",
+        "onar_bitti": "Done: {ad} finished.",
+        "onar_olmadi": "{ad} did not finish. Details are in /var/log/mranduvos-bilig-onar.log and the problem report.",
+        "onariliyor": "{ad} is running…",
     },
 }
 
@@ -534,6 +551,9 @@ class Pencere(Gtk.ApplicationWindow):
             self.karsilama_kutusu.destroy()
             self.karsilama_kutusu = None
         self._balon(soru, "ben")
+        if any(k in bilig_bilgi.kucuk(soru) for d in METIN.values() for k in d["kontrol_sozleri"]):
+            self.kontrol_et()
+            return
         if not self.motor:
             self.motoru_ac()
         if not getattr(self, "hazir", False):
@@ -583,6 +603,72 @@ class Pencere(Gtk.ApplicationWindow):
             self.gecmis.append((soru, cevap))
         self.giris.grab_focus()
         return False
+
+    # --- bilgisayarı kontrol et (Sorun raporu + güvenli onarım tarifleri, bilig_teshis / bilig-onar) ---
+    def kontrol_et(self):
+        yol = bilig_teshis.son_rapor()
+        if yol and time.time() - os.path.getmtime(yol) < 600:
+            self._raporu_acikla(yol)
+            return
+        not_ = self._balon(self.m("rapor_aliniyor"), "not")
+        self._pkexec([os.path.join(ARACLAR, "sorun-raporu")], lambda ok, _c: self._rapor_alindi(ok, not_))
+
+    def _rapor_alindi(self, ok, not_):
+        yol = bilig_teshis.son_rapor()
+        if not ok or not yol or time.time() - os.path.getmtime(yol) > 600:
+            not_.set_text(self.m("rapor_alinamadi"))
+            return
+        not_.get_parent().destroy()
+        self._raporu_acikla(yol)
+
+    def _raporu_acikla(self, yol):
+        try:
+            metin = open(yol, encoding="utf-8", errors="replace").read()
+        except OSError:
+            self._balon(self.m("rapor_alinamadi"), "not")
+            return
+        bulgular = bilig_teshis.aciklama(bilig_teshis.teshis(metin), self.dil)
+        if not bulgular:
+            self._balon(self.m("temiz"), "bilig")
+            return
+        self._balon(self.m("bulgu_bas", n=len(bulgular)), "bilig")
+        for baslik, aciklama, tarif, dugme_adi in bulgular:
+            satir = Gtk.Box()
+            kart = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            kart.get_style_context().add_class("balon-bilig")
+            e = Gtk.Label(xalign=0, wrap=True, max_width_chars=64)
+            e.set_markup(f"<b>{html.escape(baslik)}</b>\n{html.escape(aciklama)}")
+            kart.pack_start(e, False, False, 0)
+            if tarif:
+                d = Gtk.Button(label=dugme_adi, halign=Gtk.Align.START)
+                d.get_style_context().add_class("birincil")
+                d.connect("clicked", lambda b, t=tarif, a=dugme_adi: self.onar(b, t, a))
+                kart.pack_start(d, False, False, 0)
+            satir.pack_start(kart, False, False, 0)
+            self.akis.pack_start(satir, False, False, 0)
+            satir.show_all()
+        self._asagi()
+
+    def onar(self, dugme, tarif, ad):
+        dugme.set_sensitive(False)
+        not_ = self._balon(self.m("onariliyor", ad=ad), "not")
+
+        def bitti(ok, _cikti):
+            not_.set_text(self.m("onar_bitti" if ok else "onar_olmadi", ad=ad))
+            if not ok:
+                dugme.set_sensitive(True)
+        self._pkexec([os.path.join(ARACLAR, "bilig-onar"), tarif], bitti)
+
+    def _pkexec(self, komut, bitti):
+        """Yönetici aracını pkexec ile arka planda çalıştırır; bitince bitti(başarılı mı, çıktı)."""
+        def calis():
+            try:
+                r = subprocess.run(["pkexec"] + komut, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=3600)
+                sonuc = (r.returncode == 0, r.stdout[-4000:])
+            except (OSError, subprocess.TimeoutExpired):
+                sonuc = (False, "")
+            GLib.idle_add(lambda: bitti(*sonuc) and False)
+        threading.Thread(target=calis, daemon=True).start()
 
     def durdur(self):
         self.iptal.set()

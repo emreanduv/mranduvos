@@ -1,0 +1,31 @@
+#!/bin/sh
+# Bilig'in "Onar" düğmesi (root, pkexec). Yalnız bu listedeki bilinen, güvenli tarifleri çalıştırır;
+# serbest komut, dosya yolu ya da argüman almaz. Her tarif zaten var olan bir MrAnduvOS aracını ya da
+# Debian'ın kendi onarım komutunu çağırır. Kişinin dosyalarına dokunmaz, hiçbir şey silmez (temizlik
+# yalnız paket önbelleğini, eski günlükleri ve kullanılmayan Flathub çalışma ortamlarını boşaltır).
+# Kullanım: bilig-onar <tarif>     tarifler: apt-onar guncelle flathub polaris ekran-karti temizlik coredump bilig
+set -u
+[ "$(id -u)" = 0 ] || exec pkexec /usr/lib/mranduvos/bilig-onar "$@"
+T="${1:-}"
+G=/var/log/mranduvos-bilig-onar.log
+echo "$(date '+%F %T') $T" >> "$G"
+export DEBIAN_FRONTEND=noninteractive
+case "$T" in
+  apt-onar)   # yarım kalmış kurulumu tamamla (elektrik kesildi, pencere kapandı…)
+    dpkg --configure -a && apt-get -y -o Dpkg::Options::=--force-confold -f install ;;
+  guncelle)   exec /usr/lib/mranduvos/guncelle ;;
+  flathub)    /usr/lib/mranduvos/flathub-hazirla && echo "Flathub anahtarı yerinde." ;;
+  polaris)    /usr/lib/mranduvos/polaris-sabit && echo "Polaris kartı tam güç kipinde sabitlendi." ;;
+  ekran-karti)
+    /usr/lib/mranduvos/ekran-karti-sec && cat /etc/mranduvos/ekran-karti 2>/dev/null
+    echo "Bir sonraki girişte geçerli olur." ;;
+  temizlik)
+    apt-get clean
+    journalctl --vacuum-size=300M >/dev/null 2>&1 || true
+    if command -v flatpak >/dev/null; then flatpak uninstall --system --unused -y --noninteractive || true; fi
+    df -h / ;;
+  coredump)   # çökme kaydı (yalnız ad ve yığın; bellek dökümü saklanmaz, yapılandırma bu pakette: 50-mranduvos.conf)
+    apt-get update -qq && apt-get install -y -qq systemd-coredump ;;
+  bilig)      exec /usr/lib/mranduvos/bilig-kur --guncelle ;;
+  *) echo "Bilinmeyen tarif: $T" >&2; exit 2 ;;
+esac

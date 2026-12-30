@@ -109,6 +109,26 @@ assert "pwd" in b.ara("Uçbirimde bulunduğum klasörü nasıl görürüm?")[0][
 y = b.yonerge("Temel.", "1.200 liranın yüzde 15'i", simdi=t)
 assert "30 Aralık 2026 Çarşamba" in y and "= 180" in y
 print("araçlar tamam")
+import bilig_teshis as tz
+rapor = """===== ekran kartlari
+03:00.0 VGA compatible controller [0300]: AMD Polaris [1002:67df]
+===== bellek ve disk
+/dev/sda2       234G  222G   12G  95% /
+===== ekran karti ve cekirdek hatalari (bu acilis)
+amdgpu 0000:03:00.0: [drm] *ERROR* ring gfx timeout
+===== son guncelleme
+2026-12-10 06:12:01,123 INFO Packages that will be upgraded
+===== kisinin son islemi
+E: dpkg was interrupted, you must manually run 'dpkg --configure -a'
+"""
+assert tz.teshis(rapor, t) == ["apt", "gpu_sifirlama", "disk", "guncel_degil"], tz.teshis(rapor, t)
+assert tz.teshis("===== MrAnduvOS\nsorun yok", t) == []
+onar = open(sys.argv[1] + "/bilig-onar").read()
+for anahtar in tz.BULGULAR.values():  # her önerilen tarif bilig-onar'ın listesinde olmalı
+    for dil in ("tr", "en"):
+        tarif = anahtar[dil][2]
+        assert tarif is None or f"\n  {tarif})" in onar, tarif
+print("teşhis tamam")
 EOF
 
 echo
