@@ -1,0 +1,94 @@
+#!/bin/bash
+# Arka plan bakımı (yedek, güncelleme) sırayla koşar ve oyun açıkken bekler.
+#   bakim-sirasi [--duraklat] [--yalniz-sira] [--seyrek] [--damga dosya] komut [seçenek...]
+#   --duraklat : iş sürerken oyun açılırsa iş dondurulur, oyun kapanınca kaldığı yerden sürer (yalnız yedek;
+#                güncelleme dondurulmaz, paket kurulumu ya da indirme yarıda kalmasın)
+#   --yalniz-sira : oyunu beklemez, yalnız süren bakım işini bekler (Debian'ın kendi güncellemesi)
+#   --damga dosya : son başarılı çalışmanın zamanı bu dosyanın tarihidir (işin kendisi günceller, yalnız başarıda). 3 günü
+#                   geçtiyse oyun beklenmez, iş dondurulmaz: bilgisayar her gün oyunla kısa açılsa da iş yapılır.
+#                   Yedek o durumda sırayı da en çok 30 dk bekler; takılan bir güncelleme yedeği durdurmasın
+#   --seyrek : damga 36 saatten yeniyse açılışın ilk 30 dakikasında başlanmaz (yalnız yedek)
+# Dell, 27 Aralık 2026: açılıştan 10 dk sonra yedek ve güncelleme birlikte koştu, dönen disk yarım saat %80 dolu
+# kaldı, oyunlar 55 saniyede açılmadı. İkisi de en düşük öncelikteyken oldu; öncelik tek başına yetmiyor.
+# Bakım hiç kapanmaz: oyun günlerce açık kalsa bile en çok 6 saat beklenir, sonra iş yine yapılır.
+KILIT="${MRANDUVOS_KILIT:-/run/mranduvos-bakim.kilit}"
+EN_COK="${MRANDUVOS_EN_COK:-21600}"
+GEC_SIRA="${MRANDUVOS_GEC_SIRA:-1800}"
+ARA="${MRANDUVOS_ARA:-10}"
+CALISMA="${MRANDUVOS_CALISMA:-/run/user}"
+
+duraklat=; damga=; seyrek=; beklenen=0; sira="$EN_COK"
+while :; do
+  case "$1" in
+    --duraklat) duraklat=1; shift ;;
+    --yalniz-sira) beklenen="$EN_COK"; shift ;;
+    --seyrek) seyrek=1; shift ;;
+    --damga) damga="$2"; shift 2 ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || { echo "Kullanım: bakim-sirasi [--duraklat] [--yalniz-sira] [--seyrek] [--damga dosya] komut..." >&2; exit 2; }
+
+oyun_acik() {
+  # Steam/Proton, Lutris, Gamescope ve eski oyun öykünücüleri; kendi oyunlarımız Chrome kapalıyken açıldıysa
+  pgrep -f -- '/steamapps/common/|lutris-wrapper|--app=http://127\.0\.0\.1:19' >/dev/null && return 0
+  pgrep -x -- 'gamescope.*|retroarch|dosbox.*|scummvm' >/dev/null && return 0
+  # Chrome zaten açıkken oyun onun içinde açılır, ayrı süreç görünmez: mranduvos-oyun açılış anını yazar
+  [ -n "$(find "$CALISMA" -mindepth 2 -maxdepth 2 -name mranduvos-oyun -mmin -180 2>/dev/null)" ] &&
+    pgrep -x -- 'chrome|chromium' >/dev/null
+}
+
+if [ -n "$damga" ]; then
+  # İlk kez: 2 gün gecikmiş say, hiç bitmeyen iş de bir gün sonra beklemeyi bıraksın
+  [ -e "$damga" ] || { mkdir -p "$(dirname "$damga")"; touch -d '2 days ago' "$damga"; }
+  yas=$(( ($(date +%s) - $(stat -c %Y "$damga" 2>/dev/null || echo 0)) / 3600 ))
+  acik="${MRANDUVOS_ACIK:-$(cut -d. -f1 /proc/uptime)}"
+  # Tarih ileride görünüyorsa saat düzeltilmiştir; damgaya güvenilmez, gecikmiş sayılır
+  if [ "$yas" -ge 72 ] || [ "$yas" -lt -1 ]; then
+    echo "bakim-sirasi: son başarılı çalışma çok eski, oyun beklenmeden başlanıyor"; beklenen="$EN_COK"
+    [ -z "$duraklat" ] || sira="$GEC_SIRA"
+  elif [ -n "$seyrek" ] && [ "$yas" -lt 36 ] && [ "$acik" -lt 1740 ]; then exit 0; fi
+fi
+
+# Oyun kapansın, sonra önceki bakım işi bitsin. Oyun beklerken sıra tutulmaz: Debian'ın güvenlik güncellemesi arkada kalmasın.
+# Kilit yalnız sahibine açık: okuyabilen her kullanıcı kilidi tutup yedeği ve güncellemeyi durdurabilirdi.
+( umask 077; : >>"$KILIT" ) && chmod 600 "$KILIT"
+exec 9>"$KILIT"
+while :; do
+  while [ "$beklenen" -lt "$EN_COK" ] && oyun_acik; do
+    [ "$beklenen" = 0 ] && echo "bakim-sirasi: oyun açık, $1 bekliyor"
+    sleep "$ARA"; beklenen=$((beklenen + ARA))
+  done
+  flock -w "$sira" 9 || { echo "bakim-sirasi: önceki iş bitmedi, beklemeden başlanıyor"; break; }
+  # sıra beklerken oyun açılmış olabilir
+  [ "$beklenen" -lt "$EN_COK" ] && oyun_acik || break
+  flock -u 9
+done
+
+# Dondurma yalnız kendi systemd hizmetimizin içinde: orada bizden başka süreç yoktur
+grup="/sys/fs/cgroup$(sed -n 's/^0:://p' /proc/self/cgroup)"
+case "$grup" in */mranduvos-*.service) ;; *) duraklat= ;; esac
+if [ -z "$duraklat" ]; then
+  # Hizmet durdurulursa haber işe de gitsin (apt-daily'de systemd yalnız ana süreci durdurur)
+  "$@" 9>&- &
+  is=$!; trap 'kill -TERM "$is" 2>/dev/null' TERM INT
+  while :; do wait "$is"; kod=$?; kill -0 "$is" 2>/dev/null || exit "$kod"; done
+fi
+
+hepsine() {
+  local s; mapfile -t surecler < "$grup/cgroup.procs"
+  for s in "${surecler[@]}"; do [ "$s" = $$ ] || kill "-$1" "$s" 2>/dev/null; done
+}
+"$@" 9>&- &
+is=$!
+donuk=
+while kill -0 "$is" 2>/dev/null; do
+  if [ "$beklenen" -lt "$EN_COK" ] && oyun_acik; then
+    [ -n "$donuk" ] || echo "bakim-sirasi: oyun açıldı, $1 duraklatıldı"
+    donuk=1; hepsine STOP; beklenen=$((beklenen + ARA))
+  elif [ -n "$donuk" ]; then
+    donuk=; hepsine CONT; echo "bakim-sirasi: $1 sürüyor"
+  fi
+  sleep "$ARA"
+done
+wait "$is"

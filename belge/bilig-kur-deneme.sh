@@ -78,6 +78,15 @@ mkdir -p "$T/kok/.inis"; head -c 700000 "$Y/hafif.gguf" > "$T/kok/.inis/hafif.gg
 kur --kademe hafif | tail -1
 cmp -s "$Y/hafif.gguf" "$T/kok/model/hafif/hafif.gguf" && tamam "yarım dosya tamamlandı, model doğru" || kotu "yarım dosya bozuk tamamlandı"
 
+echo "==> İlk açılış: önce işaret, indirme bakım sırasında"
+rm -f "$T/istenen/bilig"
+kur --iste >/dev/null; [ ! -e "$T/istenen/bilig" ] && tamam "kurulu iken --iste işaret koymadı" || kotu "kurulu iken işaret kondu"
+mv "$T/kok/kurulu.json" "$T/kurulu.yedek"
+kur --iste >/dev/null; [ -e "$T/istenen/bilig" ] && [ ! -e "$T/kok/kurulu.json" ] && tamam "--iste yalnız işaret koydu, indirmedi" || kotu "--iste yanlış"
+c="$(kur --guncelle)"; [ ! -e "$T/istenen/bilig" ] && [ -e "$T/kok/kurulu.json" ] && tamam "günlük güncelleme işareti görüp kurdu" || kotu "işaretli kurulum tamamlanmadı: $c"
+rm -f "$T/kurulu.yedek"
+grep -q "bakim-sirasi /usr/lib/mranduvos/bilig-kur --ilk" "$A/ilk-acilis" && tamam "ilk açılış indirmesi bakım sırasında" || kotu "ilk açılış indirmesi sıraya girmiyor"
+
 echo "==> Kapalı"
 kur --kademe kapali | tail -1
 [ ! -e "$T/kok/model/hafif" ] && [ ! -e "$T/kok/kurulu.json" ] && tamam "kapalı: model silindi" || kotu "kapalıda model duruyor"

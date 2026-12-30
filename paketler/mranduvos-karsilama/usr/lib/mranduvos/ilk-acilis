@@ -12,9 +12,12 @@ oyunlar_kur() {
   /usr/lib/mranduvos/oyun-kur --hepsi && touch "$OI"
 }
 # Bilig: belleği yeten bilgisayarda yerleşik yardımcının modeli ilk internet bağlantısında bir kez iner
-# (7 GB+ bellek güçlü, 3,5 GB+ hafif model). Yarım kalırsa günlük güncelleme tamamlar.
+# (7 GB+ bellek güçlü, 3,5 GB+ hafif model). Büyük indirme bakım sırasına girer: oyun açıkken ve süren
+# güncelleme/yedek bitene dek bekler. Önce "istendi" işareti konur; hizmet beklerken kesilse de
+# günlük güncelleme (hep-guncel, kendisi bakım sırasında) kurulumu tamamlar.
 bilig_kur() {
-  nice -n 10 /usr/lib/mranduvos/bilig-kur --ilk >/var/log/mranduvos-bilig.log 2>&1 || true
+  /usr/lib/mranduvos/bilig-kur --iste >/var/log/mranduvos-bilig.log 2>&1 || true
+  nice -n 10 /usr/lib/mranduvos/bakim-sirasi /usr/lib/mranduvos/bilig-kur --ilk >>/var/log/mranduvos-bilig.log 2>&1 || true
 }
 mkdir -p /var/lib/mranduvos
 /usr/lib/mranduvos/cowork-hazirla

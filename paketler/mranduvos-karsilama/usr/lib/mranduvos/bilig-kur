@@ -9,9 +9,11 @@ Kademe (/etc/mranduvos/bilig): otomatik (varsayılan) | hafif | guclu | kapali
   otomatik: bellek 7 GB ve üstü → güçlü (cisimcik-4b), 3,5 GB ve üstü → hafif (Kumru-2B), altı → kurulmaz
   kapali: model silinir (yer açılır), Bilig çalışmaz
 
-Kullanım: bilig-kur [--kademe K] [--ilk | --guncelle | --durum]
+Kullanım: bilig-kur [--kademe K] [--ilk | --guncelle | --iste | --durum]
   --ilk       kurulu değilse kur (ilk açılış); kapalıysa ya da bellek yetmiyorsa bir şey yapmaz
   --guncelle  kuruluysa ya da yarım kaldıysa son sürüme getir (günlük güncelleme)
+  --iste      indirmeden yalnız "istendi" işaretini koy: ilk açılışta bakım sırası (oyun açık) beklerken
+              hizmet kesilse de günlük güncelleme kurulumu tamamlar
   --durum     JSON durum (Sorun raporu ve Bilig penceresi için)
 """
 import hashlib
@@ -293,6 +295,11 @@ def main(argv):
             f"Bilig için bellek yetmiyor ({bellek_gb():.1f} GB; en az 3,5 GB). Ayarlardan Hafif seçilebilir.")
         return 0
     if "--ilk" in argv and var.get("kademe") == hedef:
+        return 0
+    if "--iste" in argv:
+        if var.get("kademe") != hedef:
+            os.makedirs(os.path.dirname(ISTENEN), exist_ok=True)
+            open(ISTENEN, "w").close()
         return 0
     if "--guncelle" in argv and not var and not os.path.exists(ISTENEN):
         return 0
