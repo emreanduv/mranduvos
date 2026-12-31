@@ -6,4 +6,6 @@ liste=/var/lib/mranduvos/oyunlar.json
 port=$(python3 -c "import json,sys;print(next(o['port'] for o in json.load(open(sys.argv[2]))['oyunlar'] if o['anahtar']==sys.argv[1]))" "$anahtar" "$liste" 2>/dev/null) || { echo "Bilinmeyen oyun: $anahtar" >&2; exit 2; }
 # arka plan bakımı (bakim-sirasi) oyun açıldığını bilsin; yazılamazsa (disk dolu, izin) oyun yine açılır
 [ -d "$XDG_RUNTIME_DIR" ] && ( : > "$XDG_RUNTIME_DIR/mranduvos-oyun" ) 2>/dev/null
+# pencere kapanınca işaret kalksın, Chrome açık kalsa da
+setsid "${0%/*}/../lib/mranduvos/oyun-izle" >/dev/null 2>&1 </dev/null &
 exec mranduvos-web-ac "http://127.0.0.1:$port/"

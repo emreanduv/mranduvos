@@ -6,7 +6,7 @@ KOK="$(cd "$(dirname "$0")/.." && pwd)"; B="$KOK/paketler/mranduvos-karsilama/us
 T="$(mktemp -d)"; BIRIM="mranduvos-deneme-$$"
 sd=(systemd-run --user); sc=(systemctl --user)
 systemctl --user is-system-running >/dev/null 2>&1 || [ -S "${XDG_RUNTIME_DIR:-/yok}/bus" ] || { sd=(sudo systemd-run); sc=(sudo systemctl); }
-oyun=; chrome=; trap 'kill $oyun $chrome 2>/dev/null; "${sc[@]}" stop $BIRIM.service 2>/dev/null; rm -rf "$T"' EXIT
+oyun=; chrome=; trap 'kill $oyun $chrome 2>/dev/null; pkill -f -- "^/bin/sh $KOK/[^ ]*/oyun-izle\$"; "${sc[@]}" stop $BIRIM.service 2>/dev/null; rm -rf "$T"' EXIT
 export MRANDUVOS_KILIT="$T/kilit" MRANDUVOS_ARA=1 MRANDUVOS_EN_COK=60 MRANDUVOS_CALISMA="$T/run"
 mkdir -p "$T/run/1000" "$T/steamapps/common/Deneme"
 hata=0; bak() { if eval "$2"; then echo "  ✔ $1"; else echo "  ✘ $1"; hata=1; fi; }
@@ -108,7 +108,7 @@ bak "duraklamış yedek durdurulabiliyor ($((SECONDS - t)) sn)" '[ $((SECONDS - 
 oyun_kapat; sleep 1.2; bak "durdurulan iş arkada sürmüyor" '[ "$n1" = "$(wc -l < "$T/k8.sayac")" ]'
 
 echo "8) Son çalışmanın zamanı yalnız başarıda yenileniyor"
-L="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos"; V="$T/kok8/var/lib/mranduvos"; mkdir -p "$V" "$T/kok8/etc/timeshift" "$T/sahte" "$T/yayin"; echo '{}' > "$T/kok8/etc/timeshift/timeshift.json"
+L="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos"; V="$T/kok8/var/lib/mranduvos"; mkdir -p "$V" "$T/kok8/etc/timeshift" "$T/kok8/run" "$T/sahte" "$T/yayin"; echo '{}' > "$T/kok8/etc/timeshift/timeshift.json"
 sahte() { printf '#!/bin/sh\n%s\n' "$2" > "$T/sahte/$1"; chmod +x "$T/sahte/$1"; }
 yenilendi() { [ -n "$(find "$V/$1" -mmin -2 2>/dev/null)" ]; }
 kos8() { touch -d '4 days ago' "$V/$1"; shift; env MRANDUVOS_KOK="$T/kok8" PATH="$T/sahte:$PATH" "$@" >"$T/c8" 2>&1; }
@@ -155,9 +155,42 @@ oyunkur bozuk; bak "inen oyun dosyası bozuk: yenilenmedi" '! yenilendi son-oyun
 
 echo "9) İşaret dosyası yazılamasa da oyun açılıyor"
 printf '#!/bin/sh\necho "$1" > "%s"\n' "$T/acilan" > "$T/sahte/mranduvos-web-ac"; printf '#!/bin/sh\necho 19001\n' > "$T/sahte/python3"; chmod +x "$T/sahte"/*
-oyunac() { rm -f "$T/acilan"; PATH="$T/sahte:$PATH" XDG_RUNTIME_DIR="$1" "$KOK/paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun" deneme 2>/dev/null; }
-mkdir -p "$T/dolu/mranduvos-oyun" "$T/bos"; oyunac "$T/dolu"; bak "yazılamıyor: oyun açıldı" '[ -s "$T/acilan" ]'
+oyunac() { rm -f "$T/acilan"; MRANDUVOS_PENCERE_BEKLE="${bekleme:-20}" PATH="$T/sahte:$PATH" XDG_RUNTIME_DIR="$1" "$KOK/paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun" deneme 2>/dev/null; }
+bekleme=0; mkdir -p "$T/dolu/mranduvos-oyun" "$T/bos"; oyunac "$T/dolu"; bak "yazılamıyor: oyun açıldı" '[ -s "$T/acilan" ]'
 oyunac "$T/bos"; bak "yazılabiliyor: oyun açıldı, işaret kondu" '[ -s "$T/acilan" ] && [ -e "$T/bos/mranduvos-oyun" ]'
+
+# Sahte ekran: $T/pencere/<no> dosyası açık pencere, içeriği sınıfı. Chrome bu bölüm boyunca açık.
+mkdir -p "$T/pencere" "$T/run/1000"; echo '"google-chrome", "Google-chrome"' > "$T/pencere/0x1"
+cat > "$T/sahte/xprop" <<X
+#!/bin/bash
+case "\$*" in
+  *-root*) echo "_NET_CLIENT_LIST(WINDOW): window id # \$(ls "$T/pencere" | paste -sd,)" ;;
+  *-spy*) while [ -e "$T/pencere/\$2" ]; do sleep 0.1; done ;;
+  *) echo "WM_CLASS(STRING) = \$(cat "$T/pencere/\$2")" ;;
+esac
+X
+chmod +x "$T/sahte/xprop"; sinif='"127.0.0.1", "Google-chrome"'; R="$T/run/1000"; bekleme=20
+"$T/chrome" -c 'import time; time.sleep(300)' & chrome=$!
+izli() { pgrep -fc -- "^/bin/sh $KOK/[^ ]*/oyun-izle\$"; }
+bagli() { [ ! -e "$R/mranduvos-oyun" ]; }
+bekle() { for _ in $(seq 80); do eval "$1" && return; sleep 0.1; done; }
+oyunac "$R"; olc; bak "pencere henüz yok: oyun açık sayılıyor" '[ "$uyku" = 21600 ]'
+echo '"google-chrome", "Google-chrome"' > "$T/pencere/0x5"; sleep 2.5; bak "sonradan açılan sıradan Chrome penceresi oyun sanılmadı" '[ "$(izli)" = 1 ] && ! bagli'
+echo "$sinif" > "$T/pencere/0x2"; bekle bagli; bak "oyun penceresi açıldı: izleyici ona bağlandı" '[ "$(izli)" = 1 ] && bagli'
+olc; bak "açılış işareti kalktığı hâlde açık oyun bekleniyor" '[ "$uyku" = 21600 ]'
+oyunac "$R"; sleep 1.5; bak "ikinci oyun, birincinin penceresini kendisinin sanmıyor" '[ "$(izli)" = 2 ] && ! bagli'
+echo "$sinif" > "$T/pencere/0x3"; bekle bagli; rm "$T/pencere/0x2"; sleep 2; olc; bak "biri kapandı, öteki açık: bekleniyor" '[ "$uyku" = 21600 ]'
+rm "$T/pencere/0x3"; bekle '[ "$(izli)" = 0 ]'; olc; bak "oyunlar kapandı, Chrome açık: beklenmiyor" '[ "$(izli)" = 0 ] && kill -0 $chrome && [ "$uyku" = 0 ]'
+# İki oyun tam aynı anda: ikisi de önce 0x6'ya bağlanır; 0x6 kapanınca 0x7 hâlâ açık
+oyunac "$R"; oyunac "$R"; bekle '[ "$(izli)" = 2 ]'; sleep 0.5; echo "$sinif" > "$T/pencere/.y"; cp "$T/pencere/.y" "$T/pencere/0x7"; mv "$T/pencere/.y" "$T/pencere/0x6"; bekle bagli; sleep 1.5
+rm "$T/pencere/0x6"; sleep 2; olc; bak "aynı anda açılan iki oyundan biri kapandı: bekleniyor" '[ "$(izli)" -ge 1 ] && [ "$uyku" = 21600 ]'
+rm "$T/pencere/0x7"; bekle '[ "$(izli)" = 0 ]'; olc; bak "ikisi de kapandı: beklenmiyor" '[ "$(izli)" = 0 ] && [ "$uyku" = 0 ]'
+# Boş dosyalar bakımı ne geciktirir ne de oyunu açık gösterir
+: > "$R/mranduvos-oyun.self"; : > "$R/mranduvos-oyun.999999999"; olc; bak "izleyicisi olmayan işaret dosyaları bekletmiyor" '[ "$uyku" = 0 ]'
+( cd "$R" && seq -f 'mranduvos-oyun.%g' 1 10000 | xargs touch ); : > "$R/mranduvos-oyun"
+t=$(date +%s%N); MRANDUVOS_EN_COK=3 "$B" "$T/is" cok "$T/k9" 0 >/dev/null; t=$(( ($(date +%s%N) - t) / 1000000 )); bak "10.000 boş işaret en çok beklemeyi uzatmıyor ($t ms)" 'grep -q "bitti cok" "$T/k9" && [ "$t" -lt 6000 ]'
+find "$R" -name 'mranduvos-oyun*' -delete; rm -f "$T"/pencere/0x5
+kill $chrome; wait $chrome 2>/dev/null; chrome=
 
 echo "10) Zamanlayıcı kapanırsa Timeshift'in cron işleri geri geliyor"
 Y="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos/yedek-cron"; export MRANDUVOS_KOK="$T/kok"
