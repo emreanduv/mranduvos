@@ -41,9 +41,11 @@ case "$1" in
 esac
 # Süren günlük güncelleme bitmeden kanal değişmez (aynı kilit: kendini-guncelle). Yoksa o sırada kurulan sürüm bırakılan sürüm sayılmazdı.
 if [ -z "${MRANDUVOS_KILITLI:-}" ]; then
-  KILIT="${MRANDUVOS_KOK:-}/run/mranduvos-kendini.kilit"
+  KILIT="${MRANDUVOS_KOK:-}/run/mranduvos-kendini.kilit"; ( umask 077; : >>"$KILIT" ) && chmod 600 "$KILIT"
   flock -n "$KILIT" true || echo "Süren güncelleme bekleniyor; bitince devam edilecek."
-  exec env MRANDUVOS_KILITLI=1 flock -o -w 1800 "$KILIT" "$0" "$@"
+  MRANDUVOS_KILITLI=1 flock -o -w "${MRANDUVOS_KILIT_SN:-1800}" -E 75 "$KILIT" "$0" "$@"; s=$?
+  [ "$s" != 75 ] || { echo "Süren güncelleme bitmedi, hiçbir şey değişmedi. Sonra yeniden dene."; s=1; }
+  exit "$s"
 fi
 case "$1" in
   deneme)

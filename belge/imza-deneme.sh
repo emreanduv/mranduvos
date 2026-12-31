@@ -183,6 +183,11 @@ kos() {
 son() { [ "$(cat "$T/kurulu")" = 1.0 ] && [ ! -e "$IS" ] && [ "$(grep -c '^install' "$T/apt.log")" = "$1" ]; }  # kararlıda bitti, <n> kurulum yapıldı
 yaris 1.0 gunluk kararli
 bak 'son 2 && grep -qx kararli "$T/k/etc/mranduvos/kanal" && grep -q "Süren güncelleme bekleniyor" "$T/cikti.log"' "yarış: günlük güncelleme kurarken kararlı istendi, bitince kararlıya dönüldü"
+K="$T/k/run/mranduvos-kendini.kilit"; bak '[ "$(stat -c %a "$K")" = 600 ]' "kilit dosyası 600: başka kullanıcı kilidi tutamaz"
+chmod 644 "$K"; for k in gunluk kararli; do
+  flock "$K" sleep 3 & ( export MRANDUVOS_KILIT_SN=1; sleep 0.3; kos $k ) > "$T/cikti.log" 2>&1; s=$?; wait $!
+  bak '[ "$s" = 1 ] && grep -q "Süren güncelleme bitmedi" "$T/cikti.log" && [ ! -e "$IS" ] && [ "$(stat -c %a "$K")" = 600 ]' "kilit bırakılmadı ($k): çıkış 1, sebep yazıldı, açık kalan dosya 600 oldu"
+done
 ( kos gunluk ) > "$T/cikti.log" 2>&1; bak 'son 2' "yarıştan sonraki güncelleme denemeyi geri getirmiyor"
 yaris 1.0 gunluk geri
 bak 'son 2 && grep -qx deneme "$T/k/etc/mranduvos/kanal" && [ "$(cat "$ATLANAN")" = 2.0 ]' "yarış: günlük güncelleme kurarken geri istendi, yeni kurulan sürüm atlandı"
