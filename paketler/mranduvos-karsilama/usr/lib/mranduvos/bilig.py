@@ -78,6 +78,7 @@ METIN = {
         "hafif_ad": "Hafif",
         "guclu_ad": "Güçlü",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_satir": "Acil durumda 112'yi ara. Bilig acil yardım çağıramaz.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
         "kontrol_soru": "Bilgisayarını kontrol etmemi ister misin? Sorun raporunu alırım (yönetici şifresi istenir; rapor yalnız okur, hiçbir şeyi değiştirmez), bildiğim sorunları açıklarım.",
         "kontrol_dugme": "Bilgisayarımı kontrol et",
@@ -130,6 +131,7 @@ METIN = {
         "hafif_ad": "Light",
         "guclu_ad": "Strong",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_satir": "In an emergency call 112, or your local emergency number. Bilig cannot call for help.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
         "kontrol_soru": "Shall I check your computer? I'll take a problem report (an admin password is asked; the report only reads, it changes nothing) and explain the problems I know.",
         "kontrol_dugme": "Check my computer",
@@ -167,6 +169,7 @@ headerbar button:hover { background: #22305A; }
 .imza { color: #8A96B8; font-size: 11px; }
 .imza-yil { color: #FFCC00; font-weight: 800; font-size: 11px; letter-spacing: 2px; }
 .uyari { color: #8A96B8; font-size: 11px; }
+.acil-satir { color: #FFB3B8; font-size: 12px; font-weight: 700; }
 .sayacli { color: #F5C26B; }
 progressbar trough { background: #182241; min-height: 8px; border-radius: 4px; }
 progressbar progress { background: #E30A17; min-height: 8px; border-radius: 4px; }
@@ -271,6 +274,11 @@ class Pencere(Gtk.ApplicationWindow):
             self.kok.remove(c)
 
     def _alt_bant(self):
+        dis = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # Her sayfada, modelden ve desenlerden bağımsız: ikisi de kaçırsa bile kişi numarayı görür
+        acil = Gtk.Label(label=self.m("acil_satir"), wrap=True, justify=Gtk.Justification.CENTER, margin_top=4)
+        acil.get_style_context().add_class("acil-satir")
+        dis.pack_start(acil, False, False, 0)
         bant = Gtk.Box(spacing=6, margin_start=16, margin_end=16, margin_top=6, margin_bottom=6)
         bant.get_style_context().add_class("alt-bant")
         uyari = Gtk.Label(label=self.m("uyari"), xalign=0)
@@ -282,7 +290,8 @@ class Pencere(Gtk.ApplicationWindow):
         yil.get_style_context().add_class("imza-yil")
         bant.pack_end(yil, False, False, 0)
         bant.pack_end(imza, False, False, 0)
-        return bant
+        dis.pack_start(bant, False, False, 0)
+        return dis
 
     def yukle(self):
         """Duruma göre sayfa: canlı USB, kurulum, kapalı ya da sohbet."""
