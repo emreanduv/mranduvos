@@ -20,6 +20,13 @@ Hiçbir şey yapmaları gerekmez. Bugün baktıkları adres değişmez, yalnız 
 - Adresi `kendini-guncelle` ve `yerel-depo` için tek yardımcı verir. Denemedeki bilgisayar iki kanaldan **yeni olanı** alır; deneme okunamazsa kararlıya bakar, yani güncellemesiz kalmaz.
 - `deneme`'deki `SURUM` imzasızdır, yalnız hangi sürüme bakılacağını söyler. Paketin imzası, özeti, duyurulan sürümle aynı olması ve kuruludan yeni olması bugünkü gibi denetlenir. **İmza kuralı değişmez.**
 
+## Yayın ritmi (30-31 Aralık 2026 kararı)
+- main'e birleştirmeler toplanır; main'e girmek tek başına sürüm çıkarmaz.
+- Deneme sürümü en çok haftada iki kez çıkar: **pazartesi ve perşembe akşamı** (`iso.yml`, İstanbul 18.17 ve 20.47).
+- Önceki deneme 72 saatini doldurup kararlı olmadan ya da geri çekilmeden yenisi çıkmaz. İş akışı bunu kendisi denetler ve bekleyen varsa uyarı yazar.
+- **İstisna acil güvenlik düzeltmesi:** `iso.yml` elle, "acil" seçilerek başlatılır.
+- 72 saat dolunca Dell'in zil yoklaması "kararlıya hazır" diye haber verir; geçişi CEO oturumu başlatır.
+
 ## Denemeden kararlıya
 Elle başlatılan tek iş akışı (`kararli.yml`, sürüm adıyla). Şunlardan biri tutmazsa durur:
 1. Sürüm main'den derlenmiş; imzası ve bütün özetleri (ISO'lar dahil) tutuyor.
@@ -27,21 +34,22 @@ Elle başlatılan tek iş akışı (`kararli.yml`, sürüm adıyla). Şunlardan 
 3. Dell en az **72 saattir** bu sürümde ve en az bir kez onunla açılmış; `KARARLILIK.md`'de o günlerde sıfırlayan olay yok.
 4. "Yayını durdurur" etiketli açık hata yok.
 
-İlk ikisini ve dördüncüyü iş akışı kendisi denetler. Üçüncüyü Dell'in kaydına bakarak çalıştıran onaylar; bilgisayar dışarıya kendiliğinden bilgi göndermez.
+İlk ikisini ve dördüncüyü iş akışı kendisi denetler. Üçüncünün bir bölümünü de: sürümün ardından 72 saat dolmadan yeni bir main sürümü çıktıysa durur, çünkü Dell o sürümde o kadar kalmamıştır. Kalanını Dell'in kaydına bakarak çalıştıran onaylar; bilgisayar dışarıya kendiliğinden bilgi göndermez.
 
-Arada yeni bir deneme çıkarsa süre onun için baştan başlar. Bu yüzden işler toplanıp main'e haftada bir iki kez girer. Pazar derlemesi de önce denemedir.
+Arada yeni bir deneme çıkarsa süre onun için baştan başlar. Yayın ritmi bunun için var.
 
 **Acil düzeltme:** kararlıdaki kullanıcıyı etkileyen hatada 72 saat beklenmez; diğer şartlar aynen geçerlidir.
 
 ## Bozuk sürüm çıkarsa
-- **Denemedeyken:** kararlıya geçirilmez, kullanıcı etkilenmez. Denemedeki bilgisayar kararlı sürüme iner (`mranduvos-kanal geri`): imzalı kararlı paketler `--allow-downgrades` ile kurulur, bozuk sürümün adı yazılır ve bir daha alınmaz.
-- **Kararlıya geçtiyse:** önce `latest` bir önceki sürüme alınır, yayılma durur. Bozuk sürümü almış olanlar eski numaraya kendiliğinden inmez; bu bilerek böyle, yoksa eski ve açığı olan bir sürüm herkese dayatılabilirdi. Onlar için değişiklik main'de geri alınır ve **yeni numarayla** acil çıkar (derleme bugün yaklaşık 50 dakika).
+- **Denemedeyken:** `kararli.yml` "cek" ile geri çekilir: bir daha kararlı yapılamaz, deneme kanalı kararlı sürümü gösterir, yeni denemenin yolu açılır. Kararlı kanaldaki kullanıcı etkilenmez. Denemedeki bilgisayar kararlı sürüme iner (`mranduvos-kanal geri`): imzalı kararlı paketler `--allow-downgrades` ile kurulur, bozuk sürümün adı yazılır ve bir daha alınmaz.
+- **Kararlıya geçtiyse:** `kararli.yml` "geri-al" ile `latest` bir önceki sürüme alınır, yayılma durur. **Geri alma, bozuğu almış bilgisayarı indirmez; yalnız henüz almamış olanları korur.** Bozuk sürümü almış olanlar eski numaraya kendiliğinden inmez; bu bilerek böyle, yoksa eski ve açığı olan bir sürüm herkese dayatılabilirdi. Onlar için değişiklik main'de geri alınır ve **yeni numarayla** acil çıkar (derleme bugün yaklaşık 50 dakika).
+- **Kullanıcı kendisi dönmek isterse:** Karşılama → Kişiselleştir → "Deneme sürümlerini al". Anahtar açıksa kapatılır; bilgisayar son kararlı sürüme iner. Zaten kapalıysa bir kez açılıp kapatılır. Her seferinde parola sorulur. Bu ikinci yol, geri alınmış gerçek bir kararlı sürümle henüz denenmedi.
 - **Bilgisayar açılmıyorsa:** Timeshift yedeği.
 
 Kurulumdan sonra kendini yoklayıp kendiliğinden geri dönme bu işte yok; önce elle geri dönüş sağlam çalışsın.
 
 ## Birlikte değişmesi gerekenler
-- `esitleme.yml` son sürümü ön sürümleri atlayarak arıyor. Böyle kalırsa kararlı eski çizimleri taşıdığı sürece her gün yeni derleme başlatır ve 72 saat hiç dolmaz. En yeni main derlemesine bakmalı.
+- `esitleme.yml` son sürümü ön sürümleri atlayarak arıyor. Böyle kalırsa kararlı eski çizimleri taşıdığı sürece her gün yeni derleme başlatır ve 72 saat hiç dolmaz. Artık derleme başlatmaz; çizimleri pazartesi ve perşembe derlemesi alır.
 - `yukseltme-deneme.sh` yalnız `latest`'ten başlıyor; hem kararlıdan hem denemeden başlamalı.
 - Dal derlemeleri bugünkü gibi imzasız ön sürüm kalır; `deneme` etiketini yalnız main ilerletir.
 
