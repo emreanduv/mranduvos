@@ -67,7 +67,7 @@ jobs:
   gunluk-guncelleme:
     # Hiç kapanmayan bilgisayar, araya paket kurulumu girse de ertesi günün güncellemesini alıyor mu?
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20   # olağanı 5-10 dakika (paket sunucusunun hızına göre); 10'da sağlam koşu iptal oluyordu
     steps:
       - uses: actions/checkout@v4
       - name: Günlük güncelleme denemesi

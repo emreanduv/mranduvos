@@ -119,11 +119,30 @@ v "systemctl start mranduvos-guncelle.service"; bak "yeniden çalışınca günc
 
 echo "5) Kurulum yarıda ölürse aynı sürümle toparlanıyor"
 durum() { v "dpkg-query -W -f='\${db:Status-Status} \${Version} ' mranduvos-karsilama mranduvos-tema"; }
+# kes <paket> <birim>: paketin postinst'i ortasında, ilk sistem komutunda bekletilir ve birim o sırada öldürülür. Eskiden
+# postinst koşarken yakalanmaya çalışılıyordu; kurulum erken bitince test yanlış yere kırmızı veriyordu
+v 'cat > /root/kes; chmod +x /root/kes' <<'KES'
+#!/bin/bash
+# kes hazirla <paket> | kes oldur <birim>
+case "$1" in
+  hazirla)
+    rm -f /run/kes-*; echo "$2" > /run/kes-paket
+    for k in systemctl dpkg-divert; do
+      mv /usr/bin/$k /usr/bin/$k.asil
+      printf '%s\n' '#!/bin/sh' "if grep -qa \"mranduvos-\$(cat /run/kes-paket).postinst\" /proc/\$PPID/cmdline; then touch /run/kes-bekliyor; sleep 600; fi" "exec /usr/bin/$k.asil \"\$@\"" > /usr/bin/$k
+      chmod 755 /usr/bin/$k
+    done ;;
+  oldur)
+    for _ in $(seq 1800); do [ -e /run/kes-bekliyor ] && break; sleep 0.1; done
+    [ -e /run/kes-bekliyor ] || echo "kes: postinst beklemeye girmedi"
+    systemctl.asil kill --kill-whom=all -s KILL "$2"
+    for k in systemctl dpkg-divert; do mv -f /usr/bin/$k.asil /usr/bin/$k; done
+    while [ "$(systemctl show -p ActiveState --value "$2")" = activating ] || systemctl is-active -q "$2"; do sleep 0.5; done ;;
+esac
+KES
 yarida() {  # yarida <paket> <sürüm>: paketin postinst'i koşarken güncelleme öldürülür
   local surum2="$2"; yayinla "$surum2"
-  v "touch -d '4 days ago' /var/lib/mranduvos/son-kendini-guncelle; systemctl start --no-block mranduvos-guncelle.service
-  for _ in \$(seq 9000); do pgrep -f '[m]randuvos-$1.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL mranduvos-guncelle.service; break; }; sleep 0.02; done
-  while [ \"\$(systemctl show -p ActiveState --value mranduvos-guncelle.service)\" = activating ]; do sleep 0.5; done"
+  v "touch -d '4 days ago' /var/lib/mranduvos/son-kendini-guncelle; /root/kes hazirla $1; systemctl start --no-block mranduvos-guncelle.service; /root/kes oldur mranduvos-guncelle.service"
   D1="$(durum)"; bak "$1 kurulurken öldü, sistem yarım ($D1)" '[ "$D1" != "installed $surum2 installed $surum2 " ] && [ -n "$(v dpkg --audit)" ]'
   bak "$1: yarım kurulum başarı sayılmadı" 'v "[ -z \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -60)\" ]"'
   v "systemctl start mranduvos-guncelle.service"
@@ -160,9 +179,8 @@ bak "sonraki deneme ($D2S) günlük güncellemeyle geldi" '[ "$(surum)" = "$D2S"
 
 # Dönüş, paketler kurulurken öldürülüyor (elektrik kesilmesi gibi); günlük güncelleme onu tamamlamalı, deneme sürümünü geri kurmamalı
 donus_kes() {  # donus_kes <geri|kararli> <paket>
-  v "systemd-run -q --no-block --unit=donus -p RemainAfterExit=no --setenv=MRANDUVOS_ADRES=http://10.0.2.2:18080/son --setenv=MRANDUVOS_YAYIN=http://10.0.2.2:18080 /usr/lib/mranduvos/kanal $1
-  for _ in \$(seq 9000); do pgrep -f '[m]randuvos-$2.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL donus.service; break; }; sleep 0.02; done
-  while systemctl is-active -q donus.service; do sleep 0.5; done; systemctl reset-failed donus.service 2>/dev/null; true"
+  v "/root/kes hazirla $2; systemd-run -q --no-block --unit=donus -p RemainAfterExit=no --setenv=MRANDUVOS_ADRES=http://10.0.2.2:18080/son --setenv=MRANDUVOS_YAYIN=http://10.0.2.2:18080 /usr/lib/mranduvos/kanal $1
+  /root/kes oldur donus.service; systemctl reset-failed donus.service 2>/dev/null; true"
   D1="$(durum)"; ISARET="$(v "cat /var/lib/mranduvos/kararliya-donus")"
   bak "$1, $2 kurulurken öldü: yarım ($D1), işaret duruyor ($ISARET)" "[ -n \"\$(v dpkg --audit)\" ] && [ '$ISARET' = '$1 $D2S' ]"
 }
