@@ -5,7 +5,7 @@
 | Parça | Kaynak | Lisans | Nasıl kullanılıyor |
 |---|---|---|---|
 | Taban sistem | Debian 13 "trixie" (deb.debian.org) | DFSG uyumlu (paket paket) | live-build ile ISO |
-| LMDE araçları | Linux Mint "gigi" deposu (packages.linuxmint.com) | GPL-2.0+/GPL-3.0 | mintupdate, mintinstall, mint-themes, mint-y-icons; Mint sanat ve marka paketleri alınmaz |
+| LMDE araçları | Linux Mint "gigi" deposu (packages.linuxmint.com) | GPL-2.0+/GPL-3.0 | mintinstall, mint-themes, mint-y-icons, mint-translations; Mint sanat ve marka paketleri alınmaz |
 | Masaüstü | XFCE 4.20 + Whisker menü; Cinnamon (Debian paketleri) | GPL-2.0+ | iki ayrı ISO sürümü |
 | USB'den açılış | Ventoy (kullanıcının kendi USB'si) | GPL-3.0 | ISO Ventoy'la açılır; `belge/ventoy-deneme.sh` ile denenir |
 | Kurulum programı | Calamares + calamares-settings-debian | GPL-3.0+ | MrAnduvOS markasıyla |
@@ -104,3 +104,37 @@ Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmad
 | GNOME Anahtarlık, seahorse | Debian | GPL-2.0+ | şifre kasası, ISO'da |
 | LocalSend | Flathub org.localsend.localsend_app | MIT | AirDrop karşılığı, Uygulama Merkezi |
 | NormCap | Flathub com.github.dynobo.normcap | GPL-3.0 | ekrandan yazı tanıma (Canlı Metin karşılığı), Uygulama Merkezi |
+
+## ISO'daki öteki parçalar (31 Aralık 2026)
+Lisanslar kurulu paketlerin kendi `copyright` dosyalarından okundu; paketin tam dökümü oradadır.
+
+| Parça | Kaynak | Lisans | Nasıl kullanılıyor |
+|---|---|---|---|
+| Linux çekirdeği | Debian | GPL-2.0 | işletim sistemi çekirdeği |
+| Donanım yazılımları: Intel, AMD, NVIDIA, Realtek, Atheros, MediaTek, Broadcom; işlemci mikrokodları | Debian `non-free-firmware` | **Kapalı kaynak**, üreticinin dağıtım izniyle | ekran kartı, Wi-Fi, ses ve işlemci için; Debian ayrı bölümde verir |
+| Firefox ESR | Debian | MPL-2.0 ve ekleri | tarayıcı; değiştirilmemiş Debian paketi |
+| LibreOffice (Writer, Calc, Impress) | Debian | MPL-2.0 ve ekleri | ofis |
+| VLC, GStreamer eklentileri (libav, good, bad, ugly) | Debian | GPL-2.0+ / LGPL-2.1+ | görüntü ve ses |
+| File Roller, GParted, GNOME Diskler, system-config-printer | Debian | GPL-2.0+ | arşiv, disk, yazıcı |
+| PipeWire, WirePlumber | Debian | LGPL-2.1+ ve MIT / MIT | ses |
+| Flatpak | Debian | LGPL-2.1+ | uygulama kurulumu |
+| Poppler araçları, ffmpegthumbnailer | Debian | GPL-2.0 / GPL-3.0, GPL-2.0+ | önizleme |
+| Hunspell Türkçe | Debian | GPL-2.0 / LGPL-2.1 | yazım denetimi |
+| package-update-indicator, zram-tools | Debian | MIT, ISC | güncelleme bildirimi, sıkıştırılmış takas |
+| Carlito, Caladea, Liberation 2, Noto, Noto Emoji | Debian | SIL OFL 1.1 (ekleri GPL / Apache-2.0) | yazı tipleri |
+| Pardus araçları: kalıp yazıcı, USB biçimlendirici, açılış onarımı, yazı tipi yöneticisi, kablosuz nokta, telefon bağlama, ebeveyn denetimi, kalem, paket kurucu, bilgisayarım | Pardus deposu (depo.pardus.org.tr) | GPL-3.0+ (kurulu olanların `copyright` dosyası) | yerli araçlar; Pardus'un görünüm ve marka paketleri alınmaz |
+
+## Dağıtım olarak lisans ve marka durumu (31 Aralık 2026)
+Yol haritasının 7. maddesi. Bu bir durum dökümüdür, hukuk görüşü değildir.
+
+| Konu | Bugünkü durum | Eksik |
+|---|---|---|
+| Kendi kodumuz | GPL-3.0, tamamı bu depoda; her sürüm kendi commit'inden derlenir | yok |
+| Bağımsızlık | README'de yazılı: MrAnduvOS, Debian ve Linux Mint'ten bağımsız bir türevdir; adlar sahiplerinindir | aynı not sistemin içinde ve İngilizce olarak yok |
+| `os-release` | `ID=mranduvos`, `ID_LIKE=debian`, bağlantılar bizim depoya gider | sürüm alanı kurulum gününde kalıyor: Dell 127'deyken `VERSION_ID` hâlâ 2026.12.18-26. Güncelleme yenilemeli |
+| `dpkg` satıcısı | `Debian` (`/etc/dpkg/origins/default`) | `mranduvos` satıcı dosyası (`Parent: Debian`) yok; Debian türev kuralları bunu bekler |
+| Başkasının kaynak kodu | Debian ve Mint paketleri değiştirilmeden alınır; kaynakları kendi depolarında, eski Debian sürümleri snapshot.debian.org'da | ISO sayfasında kaynağın nereden alınacağı yazmıyor; ISO'nun paket ve sürüm listesi yayımlanmıyor. GPL için 1.0'dan önce ikisi de gerekli |
+| Kapalı parçalar | yalnız donanım yazılımları ISO'da; Claude, Chrome, Steam gibi uygulamalar sonradan sahibinin kaynağından iner | indirme sayfasında "kapalı donanım yazılımı içerir" notu yok |
+| MrAnduvOS adı | kullanımda | tescil Emre'nin kararı |
+
+**Sıradaki kod işleri (bu belgede yapılmadı):** `os-release` sürümünü güncellemede yenilemek, `dpkg` satıcı dosyası, her ISO'nun yanında paket listesi ve kaynak notu.
