@@ -3,7 +3,7 @@ Version: @SURUM@
 Architecture: all
 Maintainer: Mr. Anduv! <emreanduv@users.noreply.github.com>
 Depends: python3, python3-gi, gir1.2-gtk-3.0, pkexec | policykit-1, curl, gnupg, gpgv, pciutils, systemd-timesyncd, unattended-upgrades, zram-tools, irqbalance, systemd-coredump, mranduvos-tema
-Recommends: gamemode, flatpak, timeshift, package-update-indicator, poppler-utils, ffmpegthumbnailer, cron
+Recommends: gamemode, flatpak, timeshift, package-update-indicator, poppler-utils, ffmpegthumbnailer, cron, x11-utils
 Conflicts: mintupdate
 Section: admin
 Priority: optional

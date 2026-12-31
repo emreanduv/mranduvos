@@ -155,9 +155,32 @@ oyunkur bozuk; bak "inen oyun dosyası bozuk: yenilenmedi" '! yenilendi son-oyun
 
 echo "9) İşaret dosyası yazılamasa da oyun açılıyor"
 printf '#!/bin/sh\necho "$1" > "%s"\n' "$T/acilan" > "$T/sahte/mranduvos-web-ac"; printf '#!/bin/sh\necho 19001\n' > "$T/sahte/python3"; chmod +x "$T/sahte"/*
-oyunac() { rm -f "$T/acilan"; PATH="$T/sahte:$PATH" XDG_RUNTIME_DIR="$1" "$KOK/paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun" deneme 2>/dev/null; }
-mkdir -p "$T/dolu/mranduvos-oyun" "$T/bos"; oyunac "$T/dolu"; bak "yazılamıyor: oyun açıldı" '[ -s "$T/acilan" ]'
+oyunac() { rm -f "$T/acilan"; MRANDUVOS_PENCERE_BEKLE="${bekleme:-20}" PATH="$T/sahte:$PATH" XDG_RUNTIME_DIR="$1" "$KOK/paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun" deneme 2>/dev/null; }
+bekleme=0; mkdir -p "$T/dolu/mranduvos-oyun" "$T/bos"; oyunac "$T/dolu"; bak "yazılamıyor: oyun açıldı" '[ -s "$T/acilan" ]'
 oyunac "$T/bos"; bak "yazılabiliyor: oyun açıldı, işaret kondu" '[ -s "$T/acilan" ] && [ -e "$T/bos/mranduvos-oyun" ]'
+
+# Sahte ekran: $T/pencere/<no> dosyası açık pencere, içeriği sınıfı. Chrome bu bölüm boyunca açık.
+mkdir -p "$T/pencere" "$T/run/1000"; echo '"google-chrome", "Google-chrome"' > "$T/pencere/0x1"
+cat > "$T/sahte/xprop" <<X
+#!/bin/bash
+case "\$*" in
+  *-root*) echo "_NET_CLIENT_LIST(WINDOW): window id # \$(ls "$T/pencere" | paste -sd,)" ;;
+  *-spy*) while [ -e "$T/pencere/\$2" ]; do sleep 0.1; done ;;
+  *) echo "WM_CLASS(STRING) = \$(cat "$T/pencere/\$2")" ;;
+esac
+X
+chmod +x "$T/sahte/xprop"; sinif='"127.0.0.1", "Google-chrome"'; R="$T/run/1000"; bekleme=20
+"$T/chrome" -c 'import time; time.sleep(300)' & chrome=$!
+izli() { find "$R" -name 'mranduvos-oyun.*' | wc -l; }
+bekle() { for _ in $(seq 60); do eval "$1" && return; sleep 0.1; done; }
+oyunac "$R"; olc; bak "pencere henüz yok: oyun açık sayılıyor" '[ "$uyku" = 21600 ]'
+echo "$sinif" > "$T/pencere/0x2"; bekle '[ "$(izli)" = 1 ]'; bak "pencere açıldı: işaret pencereye bağlandı" '[ "$(izli)" = 1 ] && [ ! -e "$R/mranduvos-oyun" ]'
+touch -d '5 hours ago' "$R"/mranduvos-oyun.*; olc; bak "5 saattir açık oyun hâlâ bekleniyor" '[ "$uyku" = 21600 ]'
+oyunac "$R"; sleep 1.5; bak "ikinci oyun, birincinin penceresini kendisinin sanmıyor" '[ "$(izli)" = 1 ] && [ -e "$R/mranduvos-oyun" ]'
+echo "$sinif" > "$T/pencere/0x3"; bekle '[ "$(izli)" = 2 ]'; rm "$T/pencere/0x2"; bekle '[ "$(izli)" = 1 ]'; olc; bak "biri kapandı, öteki açık: bekleniyor" '[ "$(izli)" = 1 ] && [ "$uyku" = 21600 ]'
+rm "$T/pencere/0x3"; bekle '[ "$(izli)" = 0 ]'; olc; bak "oyun kapandı, Chrome açık: beklenmiyor" '[ -z "$(ls "$R")" ] && kill -0 $chrome && [ "$uyku" = 0 ]'
+: > "$R/mranduvos-oyun.999999999"; olc; bak "ölmüş izleyicinin işareti bekletmiyor" '[ "$uyku" = 0 ]'; rm "$R/mranduvos-oyun.999999999"
+kill $chrome; wait $chrome 2>/dev/null; chrome=
 
 echo "10) Zamanlayıcı kapanırsa Timeshift'in cron işleri geri geliyor"
 Y="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos/yedek-cron"; export MRANDUVOS_KOK="$T/kok"

@@ -30,10 +30,15 @@ done
 [ $# -gt 0 ] || { echo "Kullanım: bakim-sirasi [--duraklat] [--yalniz-sira] [--seyrek] [--damga dosya] komut..." >&2; exit 2; }
 
 oyun_acik() {
-  # Steam/Proton, Lutris, Gamescope ve eski oyun öykünücüleri; kendi oyunlarımız Chrome kapalıyken açıldıysa
-  pgrep -f -- '/steamapps/common/|lutris-wrapper|--app=http://127\.0\.0\.1:19' >/dev/null && return 0
+  # Steam/Proton, Lutris, Gamescope ve eski oyun öykünücüleri
+  pgrep -f -- '/steamapps/common/|lutris-wrapper' >/dev/null && return 0
   pgrep -x -- 'gamescope.*|retroarch|dosbox.*|scummvm' >/dev/null && return 0
-  # Chrome zaten açıkken oyun onun içinde açılır, ayrı süreç görünmez: mranduvos-oyun açılış anını yazar
+  # Kendi oyunlarımız Chrome'un içinde açılır, ayrı süreç görünmez: penceresini oyun-izle bekler, işareti kendi süreç numarasını taşır
+  local i
+  for i in "$CALISMA"/*/mranduvos-oyun.*; do
+    grep -qs oyun-izle "/proc/${i##*.}/cmdline" && return 0
+  done
+  # Pencere henüz görülmediyse ya da görülemiyorsa: mranduvos-oyun'un yazdığı açılış anı, 3 saat geçerli
   [ -n "$(find "$CALISMA" -mindepth 2 -maxdepth 2 -name mranduvos-oyun -mmin -180 2>/dev/null)" ] &&
     pgrep -x -- 'chrome|chromium' >/dev/null
 }
