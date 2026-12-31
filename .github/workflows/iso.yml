@@ -108,6 +108,7 @@ jobs:
           path: |
             _cikti/*.iso
             _cikti/*.sha256
+            _cikti/*.paketler.tsv
           compression-level: 0
           retention-days: 3
 
@@ -143,7 +144,7 @@ jobs:
           MRANDUVOS_IMZA_PAROLA: ${{ github.ref == 'refs/heads/main' && secrets.MRANDUVOS_IMZA_PAROLA || '' }}
         run: |
           set -uo pipefail
-          ( cd _cikti && cat ./*.iso.sha256 > ISO-SHA256SUMS )
+          ( cd _cikti && { cat ./*.iso.sha256; sha256sum ./*.paketler.tsv | sed 's, \./, ,'; } > ISO-SHA256SUMS )
           ./imza/imzala.sh _cikti/SHA256SUMS _cikti/ISO-SHA256SUMS; s=$?
           if [ $s -ne 0 ]; then
             if [ "$GITHUB_REF_NAME" = main ] || [ $s -ne 3 ]; then
@@ -173,6 +174,8 @@ jobs:
           3. Bilgisayarı USB'den aç (Casper'da F7 ya da F12). Ventoy'da ISO'yu seç → **Boot in normal mode**.
           4. Masaüstündeki **MrAnduvOS kur**: dil, saat dilimi, kullanıcı, **Diski sil ve kur**.
           5. Yeniden başlat, internete bağlan: Claude kendiliğinden kurulur.
+
+          **Kaynak kod:** MrAnduvOS'un kendi kodu bu depoda, bu sürümün commit'inde. Öbür paketler Debian, Linux Mint ve Pardus'tan değiştirilmeden alınır; \`…paketler.tsv\` her ISO'daki paketin sürümünü ve kaynak kodunun adresini verir. Bulamadığın bir kaynak olursa depoda sorun aç. ISO, donanım için kapalı kaynak donanım yazılımları da içerir (Debian \`non-free-firmware\`).
 
           Her iki ISO da derlemede Ventoy'lu sanal bir USB'den açılarak denendi.
           Commit: ${GITHUB_SHA}

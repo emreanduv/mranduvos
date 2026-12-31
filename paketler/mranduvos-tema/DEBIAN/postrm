@@ -7,6 +7,8 @@ geri() {
 }
 if [ "$1" = remove ] || [ "$1" = purge ]; then
   geri $XFX/xsettings.xml
+  # dpkg satıcısı yeniden Debian
+  if [ "$(readlink /etc/dpkg/origins/default 2>/dev/null)" = mranduvos ]; then ln -sfn debian /etc/dpkg/origins/default; fi
   geri $XFX/xfwm4.xml
   geri $XFX/xfce4-power-manager.xml
   geri $XFX/xfce4-screensaver.xml

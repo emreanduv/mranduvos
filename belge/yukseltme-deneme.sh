@@ -60,6 +60,8 @@ saglam() {
 }
 yeni_saglam() {
   saglam "$1"
+  bak "$1: os-release ve giriş yazısı kurulu sürümü gösteriyor" 'v "s=\$(dpkg-query -W -f=\"\\\${Version}\" mranduvos-tema); . /etc/os-release; [ \"\$ID \$VERSION_ID \$VERSION_CODENAME\" = \"mranduvos \$s trixie\" ] && grep -q \"\$s\" /etc/issue"'
+  bak "$1: dpkg satıcısı MrAnduvOS, üstü Debian" 'v "[ \"\$(dpkg-vendor --query vendor)\" = MrAnduvOS ] && dpkg-vendor --derives-from debian"'
   bak "$1: Timeshift'in cron işleri kalkmış, yerine zamanlayıcı var" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1 && systemctl -q is-active mranduvos-yedek-cron.service"'
   bak "$1: birimler yeni hâliyle yüklü" 'v "systemctl cat mranduvos-yedek.service mranduvos-guncelle.service apt-daily.service | grep -c \"^ExecStart=.*bakim-sirasi\"" | grep -qx 4 && [ "$(v "systemctl show -p NeedDaemonReload --value mranduvos-yedek.service mranduvos-guncelle.service mranduvos-yedek.timer" | grep -c yes)" = 0 ]'
 }
@@ -74,6 +76,11 @@ apt-get update -qq; apt-get install -y -qq --no-install-recommends timeshift cro
 bak "kurulu sürüm $ESKI" '[ "$(surum)" = "$ESKI" ]'
 v "set -e; curl -fsSo /usr/share/mranduvos/imza/anahtarlik.gpg http://10.0.2.2:18080/anahtarlik.gpg
 mkdir -p /etc/systemd/system/mranduvos-guncelle.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080\n' > /etc/systemd/system/mranduvos-guncelle.service.d/deneme.conf; systemctl daemon-reload" || dur "deneme ayarı"
+# ISO'dan kurulmuş bilgisayarın kimliği: eski sürümde os-release kurulum gününde kalıyor, dpkg satıcısı Debian (Dell'de görüldü)
+bak "düz Debian'ın kimliğine dokunulmadı" 'v "grep -qx ID=debian /etc/os-release && [ \"\$(readlink /etc/dpkg/origins/default)\" = debian ]"'
+v "set -e; for f in /usr/lib/os-release /etc/issue; do dpkg-divert --quiet --local --rename --add \$f; done
+printf 'PRETTY_NAME=\"MrAnduvOS 2026.12.18-26\"\nNAME=\"MrAnduvOS\"\nVERSION_ID=\"2026.12.18-26\"\nVERSION_CODENAME=trixie\nID=mranduvos\nID_LIKE=debian\n' > /usr/lib/os-release; ln -sf ../usr/lib/os-release /etc/os-release
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends dpkg-dev >/dev/null 2>&1; dpkg-buildflags > /root/bayrak-once" || dur "kimlik hazırlığı"
 v "systemctl start mranduvos-yedek.service"
 yedek_say() { v "timeshift --list --scripted 2>/dev/null | grep -cE '[0-9]{4}-[0-9]{2}-[0-9]{2}_'"; }
 bak "eski sürüm yedek aldı, Timeshift'in cron işleri var" '[ "$(yedek_say)" -ge 1 ] && v "ls /etc/cron.d/timeshift-hourly >/dev/null"'
@@ -82,6 +89,12 @@ echo "2) Eski sürüm kendini bu dala ($A) yükseltiyor"
 guncelle $A
 bak "sürüm $A oldu" '[ "$(surum)" = "$A" ]'
 yeni_saglam "yükseltmeden sonra"
+
+echo "2b) Satıcı değişince apt ve otomatik güncelleme aynı çalışıyor"
+bak "dpkg derleme bayrakları Debian'daki gibi" 'v "dpkg-buildflags | diff /root/bayrak-once -"'
+bak "apt sağlam, Debian deposundan paket kuruyor ve kaldırıyor" 'v "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq && apt-get check -qq && apt-get install -y -qq hello >/dev/null 2>&1 && hello >/dev/null && apt-get purge -y -qq hello >/dev/null 2>&1"'
+bak "otomatik güncelleme Debian'ı tanıyor" 'v "unattended-upgrade --dry-run --debug 2>&1 | tee /root/uu | grep -q \"origin=Debian,codename=trixie\" && ! grep -qiE \"traceback|error\" /root/uu"'
+bak "base-files yeniden kurulunca kimlik ve satıcı bizde kaldı" 'v "apt-get install -y -qq --reinstall base-files >/dev/null 2>&1; grep -qx ID=mranduvos /etc/os-release && [ \"\$(readlink /etc/dpkg/origins/default)\" = mranduvos ]"'
 
 echo "3) Yeni sürüm gerçek yedek alıyor"
 # Son yedeğin zaman dosyası da silinir: yayındaki sürüm de onu yazıyor (#66) ve taze dosya yedeği "seyrek" diye atlatır
@@ -105,7 +118,7 @@ durum() { v "dpkg-query -W -f='\${db:Status-Status} \${Version} ' mranduvos-kars
 yarida() {  # yarida <paket> <sürüm>: paketin postinst'i koşarken güncelleme öldürülür
   local surum2="$2"; yayinla "$surum2"
   v "touch -d '4 days ago' /var/lib/mranduvos/son-kendini-guncelle; systemctl start --no-block mranduvos-guncelle.service
-  for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$1.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL mranduvos-guncelle.service; break; }; sleep 0.02; done
+  for _ in \$(seq 9000); do pgrep -f '[m]randuvos-$1.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL mranduvos-guncelle.service; break; }; sleep 0.02; done
   while [ \"\$(systemctl show -p ActiveState --value mranduvos-guncelle.service)\" = activating ]; do sleep 0.5; done"
   D1="$(durum)"; bak "$1 kurulurken öldü, sistem yarım ($D1)" '[ "$D1" != "installed $surum2 installed $surum2 " ] && [ -n "$(v dpkg --audit)" ]'
   bak "$1: yarım kurulum başarı sayılmadı" 'v "[ -z \"\$(find /var/lib/mranduvos/son-kendini-guncelle -mmin -60)\" ]"'
@@ -144,7 +157,7 @@ bak "sonraki deneme ($D2S) günlük güncellemeyle geldi" '[ "$(surum)" = "$D2S"
 # Dönüş, paketler kurulurken öldürülüyor (elektrik kesilmesi gibi); günlük güncelleme onu tamamlamalı, deneme sürümünü geri kurmamalı
 donus_kes() {  # donus_kes <geri|kararli> <paket>
   v "systemd-run -q --no-block --unit=donus -p RemainAfterExit=no --setenv=MRANDUVOS_ADRES=http://10.0.2.2:18080/son --setenv=MRANDUVOS_YAYIN=http://10.0.2.2:18080 /usr/lib/mranduvos/kanal $1
-  for _ in \$(seq 3000); do pgrep -f '[m]randuvos-$2.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL donus.service; break; }; sleep 0.02; done
+  for _ in \$(seq 9000); do pgrep -f '[m]randuvos-$2.postinst' >/dev/null && { systemctl kill --kill-whom=all -s KILL donus.service; break; }; sleep 0.02; done
   while systemctl is-active -q donus.service; do sleep 0.5; done; systemctl reset-failed donus.service 2>/dev/null; true"
   D1="$(durum)"; ISARET="$(v "cat /var/lib/mranduvos/kararliya-donus")"
   bak "$1, $2 kurulurken öldü: yarım ($D1), işaret duruyor ($ISARET)" "[ -n \"\$(v dpkg --audit)\" ] && [ '$ISARET' = '$1 $D2S' ]"
@@ -162,6 +175,9 @@ mv "$T/s" "$T/www/deneme/SURUM"; ln -s $D2S "$T/www/iso-$D2S"; kanal deneme
 kanal kararli; bak "deneme kapatılınca kararlı $Y2 kuruldu" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = kararli ]'
 v "systemctl start mranduvos-guncelle.service"; bak "kapalıyken deneme gelmiyor" '[ "$(surum)" = "$Y2" ]'
 guncelle $D2S; bak "aynı sürüm kararlı olunca herkese geliyor" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "kararlıya geçince"
+echo "8) Paket kaldırılınca"
+v "DEBIAN_FRONTEND=noninteractive apt-get remove -y -qq mranduvos-karsilama mranduvos-tema >/dev/null 2>&1"
+bak "dpkg satıcısı yeniden Debian" 'v "[ \"\$(dpkg-vendor --query vendor)\" = Debian ]"'
 if [ $hata != 0 ]; then
   v "journalctl -b -1 -o short-precise --no-pager -u 'mranduvos-*' | tail -n 60; journalctl -b -o short-precise --no-pager -u 'mranduvos-*' | tail -n 40; systemctl --failed --no-pager; systemctl list-timers --all --no-pager; ls /etc/cron.d /var/lib/mranduvos; timeshift --list --scripted"
 fi
