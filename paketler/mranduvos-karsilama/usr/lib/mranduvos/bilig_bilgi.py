@@ -445,7 +445,8 @@ def yonerge(temel, soru, dil="tr", simdi=None):
     parcalar.append((f"Bugün: {tarih_yaz(simdi.date(), 'tr')}, saat {simdi:%H:%M}." if dil == "tr" else
                      f"Today: {tarih_yaz(simdi.date(), 'en')}, time {simdi:%H:%M}."))
     if acil(soru, dil)[0]:
-        parcalar.append("Soru acil bir durumla ilgili olabilir. Ekranda 112 uyarısı gösterildi. Kısa cevap ver; ilaç, doz ya da "
+        parcalar.append("Soru acil bir durumla ilgili olabilir ve ekranda 112 uyarısı gösterildi. Kişi tehlikedeyse ya da mahsur "
+                        "kaldıysa cevabın yine yalnız o sabit cümledir. Değilse kısa cevap ver; ilaç, doz ya da "
                         "tedavi önerme, emin olmadığın hiçbir şeyi yazma.")
     sonuclar = araclar(soru, simdi, dil)
     if sonuclar:
