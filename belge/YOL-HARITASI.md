@@ -18,7 +18,7 @@ Emre onayladı (26 Aralık 2026). Hedef: **23 Nisan 2027'de 1.0**. Tarihler hede
 2. **Eski sistemlerin geçişi.** İmza getiren güncelleme, imzasız sürümden gelen bilgisayarı güncellemesiz bırakmaz; anahtar değiştirme yolu baştan düşünülür.
    ✅ Özet dosyası biçimi aynı kaldı, imza yanına eklendi: eski betikler yeni sürümü kuruyor (denendi); asıl + yedek anahtar, çalınırsa yedekle iptal (`belge/IMZA.md`).
 3. **Kararlı ve deneme kanalı.** Günlük derlemeler "deneme"; kullanıcıya önerilen indirme "kararlı". Bozuk sürümden geri dönüş denenir.
-   🔄 Tasarım onay bekliyor: `belge/KANAL.md`.
+   🔄 Tasarım onaylandı (30 Aralık 2026): `belge/KANAL.md`.
 4. **Donanım listesi.** Denenen her bilgisayar: ekran kartı, ses, Wi-Fi, uyku, yazıcı sonucu.
 5. **Site ve belgeler.** Türkçe ve İngilizce: indirme, kurulum, imza doğrulama, hata bildirme, sürüm notları.
 6. **Destek sözü.** Sürüm ömrü ve güvenlik güncellemesi süresi yazılır; tutamayacağımız süre yazılmaz.

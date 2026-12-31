@@ -1,6 +1,6 @@
 # Kararlı ve deneme kanalı (yol haritası 3)
 
-Durum: **tasarım onaylandı (30 Aralık 2026).** Bilgisayar tarafı PR #75'te, yayın tarafı PR #77'de (taslak); ikisi de henüz main'de değil.
+Durum: **tasarım onaylandı (30 Aralık 2026).** Bilgisayar tarafı (PR #75) main'de; yayın tarafı PR #77'de.
 
 **Bugün.** main'deki her derleme aynı anda herkese gider (`releases/latest`). Bozuk bir sürüm bütün bilgisayarlara ulaşır, geri dönüş yolu da denenmedi.
 
@@ -55,7 +55,7 @@ Arada yeni bir deneme çıkarsa süre onun için baştan başlar. Yayın ritmi b
 **Acil düzeltme:** kararlıdaki kullanıcıyı etkileyen hatada 72 saat beklenmez; diğer şartlar aynen geçerlidir.
 
 ## Bozuk sürüm çıkarsa
-- **Denemedeyken:** `kararli.yml` "cek" ile geri çekilir: bir daha kararlı yapılamaz, deneme kanalı kararlı sürümü gösterir, yeni denemenin yolu açılır. Kararlı kanaldaki kullanıcı etkilenmez. Denemedeki bilgisayar kararlı sürüme iner (`mranduvos-kanal geri`): imzalı kararlı paketler `--allow-downgrades` ile kurulur, bozuk sürümün adı yazılır ve bir daha alınmaz.
+- **Denemedeyken:** `kararli.yml` "cek" ile geri çekilir: bir daha kararlı yapılamaz, deneme kanalı kararlı sürümü gösterir, yeni denemenin yolu açılır. Kararlı kanaldaki kullanıcı etkilenmez. Denemedeki bilgisayar kendiliğinden inmez; üstünde `mranduvos-kanal geri` elle çalıştırılınca kararlı sürüme iner: imzalı kararlı paketler `--allow-downgrades` ile kurulur, bozuk sürümün adı yazılır ve bir daha alınmaz.
 - **Kararlıya geçtiyse:** `kararli.yml` "geri-al" ile `latest` bir önceki sürüme alınır, yayılma durur. **Geri alma, bozuğu almış bilgisayarı indirmez; yalnız henüz almamış olanları korur.** Bozuk sürümü almış olanlar eski numaraya kendiliğinden inmez; bu bilerek böyle, yoksa eski ve açığı olan bir sürüm herkese dayatılabilirdi. Onlar için değişiklik main'de geri alınır ve **yeni numarayla** acil çıkar (derleme bugün yaklaşık 50 dakika).
 - **Kullanıcı kendisi dönmek isterse:** Karşılama → Kişiselleştir → "Deneme sürümlerini al". Anahtar açıksa kapatılır; bilgisayar son kararlı sürüme iner. Zaten kapalıysa bir kez açılıp kapatılır. Her seferinde parola sorulur. Bu ikinci yol, geri alınmış gerçek bir kararlı sürümle henüz denenmedi.
 - **Bilgisayar açılmıyorsa:** Timeshift yedeği.
