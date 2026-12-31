@@ -16,7 +16,7 @@ jobs:
       - name: Araçlar
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb fonts-inter >/dev/null
+          sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb xfwm4 x11-utils dbus fonts-inter >/dev/null
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh belge/imza-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
@@ -54,6 +54,8 @@ jobs:
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"
       - name: Bilig kurulumu (imzalı taklit yayın) ve hesap araçları
         run: bash belge/bilig-kur-deneme.sh
+      - name: Bilig'in 112 satırı küçük ekranda görünüyor mu
+        run: bash belge/bilig-pencere-deneme.sh paketler/mranduvos-karsilama
       - name: Bilig penceresi açılıyor mu
         run: |
           mkdir -p /tmp/bk

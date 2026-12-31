@@ -288,7 +288,8 @@ def _zam_indirim(soru, dil):
 def araclar(soru, simdi=None, dil="tr"):
     """Sorudaki hesap ve gün hesaplarını yapar; yönergeye eklenecek kesin satırları döner."""
     simdi = simdi or datetime.datetime.now()
-    if not saf_hesap(soru):
+    # Çok uzun işlem ve programcı yazımı (0x10, 1e999) yanlış okunur: araç susar
+    if len(soru) > 500 or re.search(r"\b0x[0-9a-f]|\d[eE][+-]?\d", soru, re.I) or not saf_hesap(soru):
         return []
     s = kucuk(soru)
     sonuc = []
@@ -440,7 +441,8 @@ def yonerge(temel, soru, dil="tr", simdi=None):
     parcalar = [temel.strip()]
     if dil == "en":
         # Küçük model tırnak içindeki cümleyi çevirmeden yazıyor; İngilizcesi burada konur
-        parcalar[0] = parcalar[0].replace("Hemen 112'yi ara.", "Call 112 now, or your local emergency number.")
+        parcalar[0] = (parcalar[0].replace("Yalnız kalma, güvendiğin birine şimdi haber ver.", "Don't stay alone, tell someone you trust right now.")
+                       .replace("Hemen 112'yi ara.", "Call 112 now, or your local emergency number."))
         parcalar.append("The user writes in English: answer in English.")
     parcalar.append((f"Bugün: {tarih_yaz(simdi.date(), 'tr')}, saat {simdi:%H:%M}." if dil == "tr" else
                      f"Today: {tarih_yaz(simdi.date(), 'en')}, time {simdi:%H:%M}."))

@@ -169,7 +169,7 @@ headerbar button:hover { background: #22305A; }
 .imza { color: #8A96B8; font-size: 11px; }
 .imza-yil { color: #FFCC00; font-weight: 800; font-size: 11px; letter-spacing: 2px; }
 .uyari { color: #8A96B8; font-size: 11px; }
-.acil-satir { color: #FFB3B8; font-size: 12px; font-weight: 700; }
+.acil-satir { color: #FFB3B8; font-size: 0.95em; font-weight: 700; }
 .sayacli { color: #F5C26B; }
 progressbar trough { background: #182241; min-height: 8px; border-radius: 4px; }
 progressbar progress { background: #E30A17; min-height: 8px; border-radius: 4px; }
@@ -245,7 +245,10 @@ class Pencere(Gtk.ApplicationWindow):
         self.kur_notu = None
         self.hazirlaniyor_balonu = None
         self.karsilama_kutusu = None
-        self.set_default_size(720, 760)
+        # 112 satırı en altta: pencere en kısa ekranın çalışma alanına (panel hariç) sığmalı
+        ekran = Gdk.Display.get_default()
+        alan = min((ekran.get_monitor(i).get_workarea().height for i in range(ekran.get_n_monitors())), default=820)
+        self.set_default_size(720, min(760, alan - 60))
         self.set_icon_name("mranduvos-bilig")
         saglayici = Gtk.CssProvider()
         saglayici.load_from_data(CSS)

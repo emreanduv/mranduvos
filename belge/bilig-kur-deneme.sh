@@ -260,6 +260,10 @@ for soru, parca in {"1.000 liranın %20 KDV'si": "= 200", "40.000 lira maaşa y�
                     "9999999 gün sonra hangi gün": "takvimin dışına", "99999999999999 gün sonra": "takvimin dışına"}.items():
     s = " | ".join(b.araclar(soru, t))
     assert parca in s, (soru, s)
+# Yanlış okunacak yazımda araç susar; çok uzun işlem pencereyi durdurmaz
+for q in ("1e999*2", "0x10+1", "+".join(["1"] * 2000), "2.5e3+1"):
+    assert b.araclar(q, t) == [], (q[:20], b.araclar(q, t))
+assert b.araclar("5x3", t) == ["5x3 = 15"], b.araclar("5x3", t)
 assert b.araclar("1914-1918 nedir?", t) == [] and b.araclar("yüzde 25 zam alırsam", t) == []
 # Araç yalnız soru baştan sona hesapsa cevaplar
 for q in ["2 gün önce göğsüm ağrımaya başladı", "1914-1918 arasında ne oldu?", "192.168.1.1/24 ne demek?",
