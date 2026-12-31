@@ -1,0 +1,3 @@
+#!/bin/sh
+# Kararlı ve deneme kanalı: mranduvos-kanal durum|deneme|kararli|geri (belge/KANAL.md)
+exec /usr/lib/mranduvos/kanal "$@"

@@ -25,8 +25,13 @@ if [ "$1" = configure ]; then
   systemctl enable mranduvos-yedek.timer >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-yedek.timer /etc/systemd/system/timers.target.wants/mranduvos-yedek.timer
   zamanla mranduvos-yedek.timer
+  systemctl enable mranduvos-cokme-ozeti.timer >/dev/null 2>&1 || \
+    ln -sf /lib/systemd/system/mranduvos-cokme-ozeti.timer /etc/systemd/system/timers.target.wants/mranduvos-cokme-ozeti.timer
+  zamanla mranduvos-cokme-ozeti.timer
   # zaten açık olan zamanlayıcı yeni eklenen yardımcısını kendisi başlatmaz
   systemctl start mranduvos-yedek-cron.service >/dev/null 2>&1 || true
+  # yardımcı zaten açıksa start bir şey yapmaz; arada Timeshift elle çalışıp cron işlerini geri yazmış olabilir
+  if systemctl -q is-active mranduvos-yedek.timer 2>/dev/null; then /usr/lib/mranduvos/yedek-cron al || true; fi
   systemctl enable mranduvos-ilk-acilis.service >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-ilk-acilis.service /etc/systemd/system/multi-user.target.wants/mranduvos-ilk-acilis.service
   systemctl enable mranduvos-oyun-sunucu.service >/dev/null 2>&1 || \

@@ -4,15 +4,32 @@
 # birkaç dakika sonra çalışır. Debian güvenlik güncellemelerini unattended-upgrades yapar.
 # İmzalı güncelleme (belge/IMZA.md): SHA256SUMS bizim anahtarımızla imzalı değilse, bir paket
 # özette yoksa ya da tutmuyorsa hiçbir şey kurulmaz; kurulu sürüm çalışmaya devam eder.
+# Hangi sürüme bakılacağını kanal söyler (kararlı ya da deneme; belge/KANAL.md).
+# Kararlıya dönüş (kanal kararli|geri) kalıcı bir işaret bırakır. İşaret varken son kararlı sürüm, kurulu sürüm daha yeni olsa da
+# kurulur (denetimler aynı); yarıda kesilen dönüşü sonraki güncelleme sürdürür, bitince kanal ayarını yazıp işareti siler.
+# Çıkış 1: paketlere dokunulmadan duruldu. Çıkış 3: kurulum yarıda kaldı.
 set -e
-ADRES="${MRANDUVOS_ADRES:-https://github.com/emreanduv/mranduvos/releases/latest/download}"
+V="${MRANDUVOS_KOK:-}/var/lib/mranduvos"; DONUS="$V/kararliya-donus"
+KARARLIYA=; [ ! -s "$DONUS" ] || KARARLIYA=kararli
 # Son başarılı bakışın zamanı (bakim-sirasi --damga). İnternet yoksa ya da kurulum yarım kaldıysa yenilenmez.
 DAMGA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/son-kendini-guncelle"
 damgala() { { mkdir -p "${DAMGA%/*}" && touch "$DAMGA"; } 2>/dev/null || true; }
+donus_bitti() {  # ayar önce, işaret en son: arada kesilirse bir sonraki çalışma aynısını yazar
+  [ -s "$DONUS" ] || return 0
+  read -r islem birakilan < "$DONUS" || true
+  if [ "$islem" = geri ]; then
+    [ "$birakilan" = "$YENI" ] || echo "$birakilan" > "$V/atlanan-surum"
+  else
+    A="${MRANDUVOS_KOK:-}/etc/mranduvos/kanal"; mkdir -p "${A%/*}"; echo kararli > "$A.yeni"; chmod 644 "$A.yeni"; mv "$A.yeni" "$A"
+    rm -f "$V/atlanan-surum"
+  fi
+  sync; rm -f "$DONUS"
+}
 grep -qw 'boot=live' /proc/cmdline && exit 0
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
-YENI="$(curl -fsSL --max-time 30 "$ADRES/SURUM" | tr -d '[:space:]')" || true
+SIRADAKI="$("${0%/*}/kanal" adres)" || true
+YENI="${SIRADAKI%% *}"; ADRES="${SIRADAKI#* }"
 [ -n "$YENI" ] || { echo "Sürüm bilgisi alınamadı (internet yok olabilir)"; exit 0; }
 export DEBIAN_FRONTEND=noninteractive
 # Yarıda kalmış kurulum (elektrik kesildi, disk doldu) önce tamamlanır. Tamamlanamazsa ya da iki paketin sürümü ayrıysa
@@ -22,23 +39,34 @@ SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo
 for p in mranduvos-tema mranduvos-karsilama; do
   [ "$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$p" 2>/dev/null)" = "installed $SIMDIKI" ] || { SIMDIKI=0; break; }
 done
-if ! dpkg --compare-versions "$YENI" gt "$SIMDIKI"; then
-  echo "MrAnduvOS güncel ($SIMDIKI)"; damgala; exit 0
+if ! dpkg --compare-versions "$YENI" "$([ -n "$KARARLIYA" ] && echo ne || echo gt)" "$SIMDIKI"; then
+  echo "MrAnduvOS güncel ($SIMDIKI)"; donus_bitti; damgala; exit 0
 fi
-echo "MrAnduvOS $SIMDIKI → $YENI"
 cd "$GECICI"
-for f in SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do
-  curl -fsSLo "$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: $f indirilemedi, kurulu sürüm kalıyor"; exit 1; }
-done
-/usr/lib/mranduvos/imza-dogrula "$GECICI" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb \
-  || { echo "MrAnduvOS: güncelleme doğrulanamadı, kurulu sürüm ($SIMDIKI) kalıyor"; exit 1; }
-# İmzalı paketin içindeki sürüm, duyurulan sürümle aynı olmalı (eski bir imzalı paket yeni diye sunulamaz)
-for p in mranduvos-tema mranduvos-karsilama; do
-  v="$(dpkg-deb -f "$p.deb" Version 2>/dev/null)"
-  [ "$v" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü ($v) duyurulanla ($YENI) aynı değil, kurulmadı"; exit 1; }
-done
+al() {  # $ADRES'teki $YENI sürümünü indirir ve denetler
+  echo "MrAnduvOS $SIMDIKI → $YENI"
+  for f in SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do
+    curl -fsSLo "$f" --max-time 300 "$ADRES/$f" || { echo "MrAnduvOS: $f indirilemedi, kurulu sürüm kalıyor"; return 1; }
+  done
+  /usr/lib/mranduvos/imza-dogrula "$GECICI" SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb \
+    || { echo "MrAnduvOS: güncelleme doğrulanamadı, kurulu sürüm ($SIMDIKI) kalıyor"; return 1; }
+  # İmzalı paketin içindeki sürüm, duyurulan sürümle aynı olmalı (eski bir imzalı paket yeni diye sunulamaz)
+  for p in mranduvos-tema mranduvos-karsilama; do
+    v="$(dpkg-deb -f "$p.deb" Version 2>/dev/null)"
+    [ "$v" = "$YENI" ] || { echo "MrAnduvOS: $p sürümü ($v) duyurulanla ($YENI) aynı değil, kurulmadı"; return 1; }
+  done
+}
+if ! al; then
+  # Deneme sürümü bozuksa yeni bir kararlı sürümden de geri kalınmaz
+  DENENEN="$ADRES"; SIRADAKI="$("${0%/*}/kanal" adres kararli)" || exit 1
+  YENI="${SIRADAKI%% *}"; ADRES="${SIRADAKI#* }"
+  [ "$ADRES" != "$DENENEN" ] && dpkg --compare-versions "$YENI" gt "$SIMDIKI" || exit 1
+  echo "Deneme sürümü alınamadı, kararlı sürüme bakılıyor"; al || exit 1
+fi
 /usr/lib/mranduvos/canli-kaynak-temizle || true
+# Yerel depoda bekleyen yeni sürüm, "apt upgrade" ile geri gelmesin (dizini aşağıdaki apt-get update yeniden yazar)
+[ -z "$KARARLIYA" ] || rm -f /var/lib/mranduvos/depo/*.deb /var/lib/mranduvos/depo/SURUM /var/lib/mranduvos/depo/InRelease
 MRANDUVOS_YEREL_DEPO_ATLA=1 apt-get update -qq || true
-apt-get install -y -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb
-damgala
+apt-get install -y ${KARARLIYA:+--allow-downgrades} -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb || exit 3
+donus_bitti; damgala
 echo "MrAnduvOS $YENI kuruldu."

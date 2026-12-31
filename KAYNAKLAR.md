@@ -107,3 +107,13 @@ ISO'ya gömülmez (2 GB sınırı); ilk internet bağlantısında kendi "bilig" 
 | Bilig penceresi, bilgi bankası, hesap aracı | bu depo (`bilig.py`, `bilig_bilgi.py`, `bilig/bilgi.json`) | GPL-3.0 (Mr. Anduv!) | Windows+A; hesap ve gün hesabını model değil araç yapar |
 
 Faz 0 denemesi (50 soru, x86 ve ARM): `belge/bilig/`, sonuçlar Projects "MrAnduvOS yerleşik yapay zekâ" belgesinde. Qwen3.5-4B tarih uydurduğu için elendi.
+
+## macOS denkliği (30 Aralık 2026)
+| Parça | Kaynak | Lisans | Nasıl kullanılıyor |
+|---|---|---|---|
+| Déjà Dup | Debian | GPL-3.0+ | kişisel dosya yedeği (Time Machine karşılığı), ISO'da |
+| fprintd, libpam-fprintd | Debian | GPL-2.0+ | parmak iziyle giriş (okuyuculu makinelerde), ISO'da |
+| Orca | Debian | LGPL-2.1+ | ekran okuyucu, ISO'da |
+| GNOME Anahtarlık, seahorse | Debian | GPL-2.0+ | şifre kasası, ISO'da |
+| LocalSend | Flathub org.localsend.localsend_app | MIT | AirDrop karşılığı, Uygulama Merkezi |
+| NormCap | Flathub com.github.dynobo.normcap | GPL-3.0 | ekrandan yazı tanıma (Canlı Metin karşılığı), Uygulama Merkezi |

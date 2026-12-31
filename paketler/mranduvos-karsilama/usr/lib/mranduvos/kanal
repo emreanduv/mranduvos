@@ -1,0 +1,61 @@
+#!/bin/sh
+# Kararlı ve deneme kanalı (belge/KANAL.md).
+#   kanal adres [kararli]  sıradaki sürümü ve adresini yazar: "<sürüm> <adres>" (yetki istemez; okunamazsa boş, çıkış 1)
+#   kanal durum            kararli | deneme
+#   kanal deneme           deneme sürümlerini al, varsa hemen kur
+#   kanal kararli          denemeyi bırak, son kararlı sürüme dön
+#   kanal geri             kararlı sürüme in, bu sürümü deneme olarak bir daha alma; kanal deneme kalır
+# Hangi kanal olursa olsun imzayı, özeti ve sürümü kendini-guncelle denetler; buradaki bilgi yalnız nereye bakılacağıdır.
+AYAR="${MRANDUVOS_KOK:-}/etc/mranduvos/kanal"
+ATLA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/atlanan-surum"
+KARARLI="${MRANDUVOS_ADRES:-https://github.com/emreanduv/mranduvos/releases/latest/download}"
+YAYIN="${MRANDUVOS_YAYIN:-https://github.com/emreanduv/mranduvos/releases/download}"
+# Yarım kalan dönüş: "<kararli|geri> <bırakılan sürüm>". Kurulumdan önce yazılır, kendini-guncelle dönüş bitince siler.
+# Durduğu sürece yalnız kararlı sürüme bakılır; elektrik kesilirse günlük güncelleme dönüşü kaldığı yerden sürdürür.
+DONUS="${MRANDUVOS_KOK:-}/var/lib/mranduvos/kararliya-donus"
+durum() {
+  if grep -qs '^kararli ' "$DONUS" || [ "$(tr -d '[:space:]' < "$AYAR" 2>/dev/null)" != deneme ]; then echo kararli; else echo deneme; fi
+}
+oku() { curl -fsSL --max-time 20 "$1" 2>/dev/null | tr -d '[:space:]'; }
+adres() {
+  k="$(oku "$KARARLI/SURUM")"
+  if [ "$1" != kararli ] && [ ! -s "$DONUS" ] && [ "$(durum)" = deneme ]; then
+    d="$(oku "$YAYIN/deneme/SURUM")"
+    # Adresin parçası olacak: yalnız rakam, nokta ve tire. Kararlı daha yeniyse ya da deneme okunamazsa kararlı alınır.
+    case "$d" in
+      ''|*[!0-9.-]*) ;;
+      *) if [ "$d" != "$(cat "$ATLA" 2>/dev/null)" ] && { [ -z "$k" ] || dpkg --compare-versions "$d" gt "$k"; }; then
+           echo "$d $YAYIN/iso-$d"; return 0
+         fi ;;
+    esac
+  fi
+  [ -n "$k" ] && echo "$k $KARARLI"
+}
+yaz() { mkdir -p "${1%/*}" && echo "$2" > "$1.yeni" && chmod 644 "$1.yeni" && sync "$1.yeni" && mv "$1.yeni" "$1"; }  # yaz <dosya> <satır>
+kurulu() { dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null; }
+case "$1" in
+  adres) adres "$2"; exit ;;
+  durum) durum; exit ;;
+  deneme|kararli|geri) [ "$(id -u)" = 0 ] || { echo "yönetici yetkisi gerekiyor: sudo mranduvos-kanal $1"; exit 1; } ;;
+  *) echo "Kullanım: mranduvos-kanal durum|deneme|kararli|geri" >&2; exit 2 ;;
+esac
+case "$1" in
+  deneme)
+    rm -f "$ATLA" "$DONUS"; yaz "$AYAR" deneme
+    echo "Deneme sürümleri açık: yeni sürümler bu bilgisayara herkesten önce gelir."
+    "${0%/*}/kendini-guncelle" || echo "Şimdi güncellenemedi; günlük güncellemede yeniden denenir." ;;
+  *)
+    # Yarım kalmış bir dönüş varsa bırakılan sürüm ondan alınır: kurulu görünen sürüm artık o olmayabilir
+    yarim="$(cat "$DONUS" 2>/dev/null)"; eski="${yarim#* }"; eski="${eski:-$(kurulu)}"
+    yaz "$DONUS" "$1 $eski" || { echo "Diske yazılamadı, hiçbir şey değişmedi."; exit 1; }
+    s=0; "${0%/*}/kendini-guncelle" || s=$?
+    if [ -s "$DONUS" ]; then
+      if [ "$s" = 3 ] || [ -n "$yarim" ]; then
+        echo "Kararlı sürüme dönüş yarım kaldı; günlük güncellemede kendiliğinden sürer."
+      else rm -f "$DONUS"; echo "Kararlı sürüme dönülemedi, hiçbir ayar değişmedi."; fi
+      exit 1
+    fi
+    if [ "$1" = kararli ]; then echo "Deneme sürümleri kapalı."
+    elif [ "$(cat "$ATLA" 2>/dev/null)" = "$eski" ]; then echo "$eski deneme olarak bir daha alınmayacak. Aynı sürüm kararlı olursa herkes gibi bu bilgisayara da gelir."
+    fi ;;
+esac

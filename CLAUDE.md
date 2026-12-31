@@ -28,6 +28,12 @@ Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yaz�
 6. ✅ Yazıcı ve telefon: cups-browsed + ipp-usb + gutenprint + HP sürücüleri ISO'da; telefon (KDE Connect) karşılamadan tek tıkla.
 7. 🔄 ARM sürümü (Emre, 25 Aralık 2026: "mutlaka ekleyelim"; Emre'nin M2 MacBook'u var, sınama cihazı UTM): `MRANDUVOS_MIMARI=arm64` ile XFCE arm64 ISO, GitHub'ın ARM derleyicisinde (`ubuntu-24.04-arm`) derlenir, `belge/arm-deneme.sh` UEFI arm64 sanal makinede (UTM'deki gibi qemu `virt`) açar, son ekran boş kalırsa derleme kırmızıdır. ARM'da yalnız UEFI (GRUB), mikrokod yok; Chrome, Steam, Wine, i386 ve ChatGPT atlanır; Mint'in mimariden bağımsız paketleri Mint'in imzalı dizininden özet denetimiyle indirilir (Mint deposu arm64 yayınlamaz). Yeni kodda mimariye bağlı satırlar `dpkg --print-architecture` ile ayrılır. Sonraki adım: M çipli Mac'e doğrudan kurulum (Asahi). iPhone/iPad'e kurulum Apple'ın kilidi yüzünden yok; onlar uzaktan erişimle (RustDesk) bağlanır.
 
+## macOS ile denklik (Emre, 30 Aralık 2026: "nasıl ki Kaptan Mecit'le CBM'yi eşitliyoruz, macOS'la MrAnduvOS'u da denk götürelim")
+MrAnduvOS Emre'nin en önemli, başat projesidir; her zaman en iyisi için çalışılır. Teknik ve fikrî temel Debian, Linux Mint ve Pardus'tur, bundan kopulmaz; ama kullanım kolaylığı, konforu ve kullanıcı dostu olmakta macOS'la denk tutulur.
+- **Defter:** `belge/MACOS-DENKLIK.md` her macOS özelliğinin MrAnduvOS karşılığını ve durumunu (`✓ ~ ⏳ —`) tutar. Her büyük işte ve her yeni macOS sürümünde bakılır; `⏳` satırlar yol haritasına girer, tahminle `✓` yazılmaz.
+- Denklik rahatlıktadır, görüntü kopyasında değil: Apple'ın adı, logosu, simgesi ve arayüz tasarımı alınmaz. Hesap ve sunucu isteyen özellikler (iCloud, Bul) bağımsızlık ilkesi gereği yerli ya da yerel karşılıkla verilir.
+- Yeni bir denklik satırı tamamlanınca Bilig'in bilgi bankasına da karşılığı eklenir.
+
 ## Yerli ve milli (Emre, 18 Aralık 2026: "her zaman her yerde tam destek")
 Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her köşesinde hissettirilir:
 - Önce Türkçe: kurulum, karşılama, menüler, Türkçe yazım denetimi (hunspell-tr), Türkçe Q klavye, İstanbul saati, Türk tarih biçimi.
