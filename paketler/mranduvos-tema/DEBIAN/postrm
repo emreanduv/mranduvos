@@ -5,10 +5,14 @@ geri() {
   rm -f "$1"
   dpkg-divert --package mranduvos-tema --rename --remove "$1" >/dev/null || true
 }
+# dpkg satıcısı yeniden Debian. Güncellemede de: satıcı dosyası olmayan eski bir sürüme dönülürse bağ boşa düşmesin;
+# yeni sürümün postinst'i bağı yeniden kurar
+case "$1" in remove|purge|upgrade)
+  SATICI="${MRANDUVOS_KOK:-}/etc/dpkg/origins/default"
+  if [ "$(readlink "$SATICI" 2>/dev/null)" = mranduvos ]; then ln -sfn debian "$SATICI"; fi ;;
+esac
 if [ "$1" = remove ] || [ "$1" = purge ]; then
   geri $XFX/xsettings.xml
-  # dpkg satıcısı yeniden Debian
-  if [ "$(readlink /etc/dpkg/origins/default 2>/dev/null)" = mranduvos ]; then ln -sfn debian /etc/dpkg/origins/default; fi
   geri $XFX/xfwm4.xml
   geri $XFX/xfce4-power-manager.xml
   geri $XFX/xfce4-screensaver.xml

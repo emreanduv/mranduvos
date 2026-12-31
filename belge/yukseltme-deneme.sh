@@ -96,6 +96,10 @@ bak "apt sağlam, Debian deposundan paket kuruyor ve kaldırıyor" 'v "export DE
 bak "otomatik güncelleme Debian'ı tanıyor" 'v "unattended-upgrade --dry-run --debug 2>&1 | tee /root/uu | grep -q \"origin=Debian,codename=trixie\" && ! grep -qiE \"traceback|error\" /root/uu"'
 bak "base-files yeniden kurulunca kimlik ve satıcı bizde kaldı" 'v "apt-get install -y -qq --reinstall base-files >/dev/null 2>&1; grep -qx ID=mranduvos /etc/os-release && [ \"\$(readlink /etc/dpkg/origins/default)\" = mranduvos ]"'
 
+kur_elle() { v "set -e; cd /root; for p in tema karsilama; do curl -fsSo \$p.deb http://10.0.2.2:18080/$1/mranduvos-\$p.deb; done; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --allow-downgrades ./tema.deb ./karsilama.deb >/dev/null 2>&1"; }
+kur_elle eski; bak "satıcı dosyası olmayan yayındaki sürüme ($ESKI) dönülünce dpkg satıcısı geçerli" '[ "$(surum)" = "$ESKI" ] && v "[ -e /etc/dpkg/origins/default ] && dpkg-vendor --query vendor >/dev/null && dpkg-buildflags | diff /root/bayrak-once -"'
+kur_elle $A; yeni_saglam "geri dönüp yeniden yükseltince"
+
 echo "3) Yeni sürüm gerçek yedek alıyor"
 # Son yedeğin zaman dosyası da silinir: yayındaki sürüm de onu yazıyor (#66) ve taze dosya yedeği "seyrek" diye atlatır
 v "timeshift --delete-all --scripted >/dev/null 2>&1; rm -f /var/lib/mranduvos/son-yedek"; bak "önceki yedek silindi (yalnız deneme makinesinde)" '[ "$(yedek_say)" = 0 ]'
