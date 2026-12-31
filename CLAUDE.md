@@ -146,8 +146,7 @@ Oyunlar sekmesinde "Türk yapımı oyunlar" bölümü: Türk stüdyolarının St
 
 ## Derleme
 - `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo MRANDUVOS_MASAUSTU=xfce ./derle.sh` (ya da `cinnamon`).
-- `.github/workflows/iso.yml`: pazartesi ve perşembe akşamı `main`'den iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine **deneme sürümü** olarak koyar.
-- **Yayın ritmi (Emre'nin onayı, 31 Aralık 2026):** `main`'e girmek sürüm çıkarmaz. Önceki deneme kararlı olmadan ya da geri çekilmeden yenisi çıkmaz, acil güvenlik düzeltmesi istisna. Dell'de 72 saat sorunsuz çalışan sürüm `kararli.yml` ile herkese açılır (`belge/KANAL.md`).
+- `.github/workflows/iso.yml`: `main`'e gönderimde, etiketle ve haftada bir (güvenlik güncellemeleri ISO'ya girsin diye) iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine koyar.
 - `.github/workflows/denetim.yml`: her PR'da sırsız denetim (shellcheck, Python derleme, .desktop doğrulama, paket derleme, kural taraması).
 
 ## Ortak çalışma: ChatGPT + Claude

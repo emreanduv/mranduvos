@@ -5,6 +5,7 @@
 #            almış bilgisayarlar için düzeltme yeni numarayla çıkmalı. Yarıda kalırsa aynı komut kaldığı yerden bitirir.
 #   cek      denemede bozuk çıkan ön sürümü geri çeker: kararlı yapılamaz, deneme kanalı kararlıyı gösterir.
 #   sirada   yeni deneme çıkabilir mi? Önceki deneme kararlı olmuş ya da geri çekilmiş olmalı (iso.yml sorar; çıkış 0 evet, 4 hayır).
+#            Bekleyen 5 günü, acil çıkan 6 saati geçtiyse çıkış 5: unutulmuştur, iş kırmızı biter (esitleme.yml her gün sorar).
 # Ortam: GH_REPO, GH_TOKEN; DELL_SAGLAM=true (Dell en az 72 saat, en az bir açılış, kayıtta sıfırlayan olay yok);
 #   ACIL=true ve NEDEN (72 saat beklenmez, diğer denetimler aynı); KURU=1 yalnız denetler, hiçbir şeyi değiştirmez.
 set -euo pipefail
@@ -19,7 +20,8 @@ gh api "repos/$GH_REPO/releases?per_page=100" > "$T/hepsi.json" || dur "Yayın l
 hepsi() { python3 -c 'import json,sys; L=json.load(open(sys.argv[1])); print(eval(sys.argv[2]))' "$T/hepsi.json" "$1"; }
 deneme_surumu() {  # deneme kanalının gösterdiği sürüm; kanal hiç açılmadıysa boş
   local k
-  [ "$(hepsi 'any(r["tag_name"]=="deneme" for r in L)')" = True ] || return 0
+  # Listede aranmaz: etiket eski tarihli, yeni yayınlar onu ilk sayfadan düşürür. Yalnız 404 "yok" demektir, başka hata iş durdurur
+  if ! gh api "repos/$GH_REPO/releases/tags/deneme" >/dev/null 2>"$T/yok"; then grep -q 'HTTP 404' "$T/yok"; return; fi
   k="$(mktemp -d -p "$T")"; gh release download deneme -D "$k" -p SURUM >&2 || return 1
   tr -d '[:space:]' < "$k/SURUM"
 }
@@ -33,8 +35,18 @@ deneme_cevir() {  # deneme_cevir <bozuk> <yerine>: kanal bozuğu gösteriyorsa s
 if [ "$ISLEM" = sirada ]; then
   B="$(deneme_surumu)" || dur "Deneme kanalı okunamadı"
   if [ -z "$B" ] || dpkg --compare-versions "$B" le "$ESKI"; then echo "✓ Bekleyen deneme yok"; exit 0; fi
-  case "$(hepsi "[r.get('name') or '' for r in L if r['tag_name']=='iso-$B']")" in *"geri çekildi"*) echo "✓ $B geri çekilmiş"; exit 0 ;; esac
-  echo "Deneme $B hâlâ bekliyor (kararlı $ESKI)"; exit 4
+  gh api "repos/$GH_REPO/releases/tags/iso-$B" > "$T/b.json" || dur "iso-$B yayını okunamadı"
+  python3 - "$T/b.json" "$B" "$ESKI" <<'P'
+import datetime, json, sys
+r = json.load(open(sys.argv[1])); ad = r.get("name") or ""
+if "geri çekildi" in ad: print(f"✓ {sys.argv[2]} geri çekilmiş"); sys.exit(0)
+saat = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(r["published_at"].replace("Z", "+00:00"))).total_seconds() / 3600
+acil = "acil" in ad
+if saat > (6 if acil else 120):
+    print(f"::error::{'Acil düzeltme' if acil else 'Deneme'} {sys.argv[2]} {int(saat)} saattir bekliyor (kararlı {sys.argv[3]}): kararli.yml ile herkese aç ya da geri çek"); sys.exit(5)
+print(f"Deneme {sys.argv[2]} {int(saat)} saattir bekliyor (kararlı {sys.argv[3]})"); sys.exit(4)
+P
+  exit
 fi
 
 gh api "repos/$GH_REPO/releases/tags/iso-$S" > "$T/r.json" || dur "iso-$S yayını yok"
@@ -87,11 +99,11 @@ case "$ISLEM" in
     else
       [ "$SAAT" -ge 72 ] || dur "iso-$S yalnız $SAAT saattir yayında; 72 saat dolmadan hiçbir bilgisayarda denenmiş olamaz"
       # Denemedeki bilgisayar yeni çıkanı alır: sonraki main sürümü 72 saatten erken çıktıysa Dell bunda o kadar kalmamıştır
-      python3 - "$T/hepsi.json" "iso-$S" > "$T/ardindan" <<'P' || dur "Sonraki sürümler okunamadı"
+      python3 - "$T/hepsi.json" "$T/r.json" > "$T/ardindan" <<'P' || dur "Sonraki sürümler okunamadı"
 import datetime, json, sys
 z = lambda r: datetime.datetime.fromisoformat(r["published_at"].replace("Z", "+00:00"))
 L = [r for r in json.load(open(sys.argv[1])) if r["tag_name"].startswith("iso-") and r.get("published_at")]
-b = next(z(r) for r in L if r["tag_name"] == sys.argv[2])
+b = z(json.load(open(sys.argv[2])))
 for r in sorted(L, key=z):
     fark = (z(r) - b).total_seconds()
     if 0 < fark < 72 * 3600: print(r["tag_name"], int(fark // 3600))

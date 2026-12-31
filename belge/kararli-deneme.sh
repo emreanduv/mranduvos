@@ -26,10 +26,11 @@ if a[0] == "api" and "/labels/" in a[1]:
     if os.path.exists(T + "/etiketsiz"): sys.exit("404")
     print("yayini-durdurur")
 elif a[0] == "api" and "/releases?" in a[1]:
-    print(json.dumps([dict(json.load(open(yol(e))), tag_name=e) for e in sorted(os.listdir(T + "/y"), reverse=True)]))
+    print(json.dumps([dict(json.load(open(yol(e))), tag_name=e) for e in sorted(os.listdir(T + "/y"), reverse=True) if e != "deneme"]))  # gerçekte de 100 yayından sonra listeden düşer
 elif a[0] == "api":
     e = open(T + "/latest").read() if a[1].endswith("/latest") else a[1].rsplit("/", 1)[1]
-    if not os.path.exists(yol(e)): sys.exit("404")
+    if e == "deneme" and os.path.exists(T + "/agsiz"): sys.exit("gh: HTTP 502")
+    if not os.path.exists(yol(e)): sys.exit("gh: Not Found (HTTP 404)")
     print(e if "--jq" in a else open(yol(e)).read())
 elif a[:2] == ["release", "download"]:
     for f in os.listdir(f"{T}/y/{a[2]}"):
@@ -145,7 +146,13 @@ echo x >> "$Y2/SHA256SUMS"; ORTAM=(NEDEN=bozuk); calis cek 2027.01.05-2; bak "im
 calis sirada; bak "çekilince yenisi çıkabiliyor" '[ $? = 0 ]'
 kur; echo 2 > "$T/patla"; calis cek 2027.01.05-2; rm "$T/patla"; calis sirada; bak "çekme yarıda kalsa da yenisi çıkabiliyor" '[ $? = 0 ] && grep -q "geri çekilmiş" "$T/c"'
 kur; ORTAM=(DELL_SAGLAM=true); calis gecir 2027.01.05-2; calis sirada; bak "kararlı olunca yenisi çıkabiliyor" '[ $? = 0 ]'
-rm "$D"; calis sirada; bak "deneme kanalı okunamayınca iş durur, sessizce geçmez" '[ $? = 1 ]'
+kur 119; calis sirada; bak "5 gün dolmadan yalnız bekletiyor" '[ $? = 4 ]'
+kur 121; calis sirada; bak "5 günü geçen bekleyen: iş kırmızı" '[ $? = 5 ] && grep -q "::error::Deneme 2027.01.05-2" "$T/c"'
+kur 5; sed -i 's/"name": "2027.01.05-2"/"name": "x (deneme, acil)"/' "$Y2/r.json"; calis sirada; bak "yeni acil düzeltme henüz unutulmuş sayılmıyor" '[ $? = 4 ]'
+kur 7; sed -i 's/"name": "2027.01.05-2"/"name": "x (deneme, acil)"/' "$Y2/r.json"; calis sirada; bak "acil düzeltmenin ikinci adımı unutulunca iş kırmızı" '[ $? = 5 ] && grep -q "::error::Acil" "$T/c"'
+kur; touch "$T/agsiz"; calis sirada; bak "GitHub hatası \"bekleyen yok\" sayılmıyor" '[ $? = 1 ]'
+ORTAM=(NEDEN=bozuk); calis cek 2027.01.05-2; bak "GitHub hatasında çekme ✓ yazmıyor" '[ $? = 1 ]'; rm "$T/agsiz"
+kur; rm "$D"; calis sirada; bak "deneme kanalı okunamayınca iş durur, sessizce geçmez" '[ $? = 1 ]'
 rm "$T/y/deneme/r.json"; rmdir "$T/y/deneme"; calis sirada; bak "kanal hiç açılmamışken ilk deneme çıkabiliyor" '[ $? = 0 ]'
 [ $hata = 0 ] && echo "SONUÇ: temiz" || echo "SONUÇ: HATA VAR"
 exit $hata

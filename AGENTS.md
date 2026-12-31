@@ -4,7 +4,7 @@ Tam protokol: emreanduv/mranduv-studio `AGENTS.md`. Bu repo: MrAnduvOS işletim 
 
 - İşe başlamadan önce `main`, açık dallar, PR'lar ve Issue'lar okunur; öbür ajanın son işi sessizce ezilmez.
 - İş `claude/<konu>` ya da `chatgpt/<konu>` dalında; `main`'e birleştirme `CLAUDE.md`'deki şartlarla.
-- **`main`'e girmek sürüm çıkarmaz.** Deneme sürümü pazartesi ve perşembe akşamı çıkar (`iso.yml`); önceki deneme kararlı olmadan ya da geri çekilmeden yenisi çıkmaz, acil güvenlik düzeltmesi istisna (`belge/KANAL.md`). Birleştirme şartları `CLAUDE.md`'de (yeşil denetim + iki ISO + Ventoy denemesi; Emre'ye sorulmaz). Belge değişikliğinde de dal + PR kullanılır.
+- **`main`'e her gönderim ISO derlemesini başlatır ve Release açar**; bu depoda birleştirme şartları `CLAUDE.md`'de (yeşil denetim + iki ISO + Ventoy denemesi; Emre'ye sorulmaz) (`iso.yml`). Belge değişikliği (`*.md`, `belge/`) başlatmaz; yine de dal + PR kullanılır.
 - Denetim komutları: `./belge/kural-denetimi.sh`, `shellcheck`, `./paketler/paketle.sh _paketler 0.0.0`, Denetim iş akışı (`denetim.yml`, sırsız).
 - Her iş ChatGPT'ye denetletilir: rapor "Denetim: <iş>" Issue'su, önerilen kod `chatgpt/<konu>-denetim` dalı.
 - Repo public: sır asla girmez.
