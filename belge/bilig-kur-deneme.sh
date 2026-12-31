@@ -191,7 +191,7 @@ python3 "$A/bilig-kur" --durum | python3 -c "import json,sys; d=json.load(sys.st
 
 echo "==> Hesap aracı ve bilgi bankası"
 MRANDUVOS_PAYLASIM="$KOK/paketler/mranduvos-karsilama/usr/share/mranduvos" python3 - "$A" "$KOK/belge/bilig/acil-cumleler.txt" <<'EOF' && tamam "araçlar doğru" || kotu "araçlar yanlış"
-import datetime, sys
+import datetime, os, sys
 sys.path.insert(0, sys.argv[1])
 import bilig_bilgi as b
 t = datetime.datetime(2026, 12, 30, 14, 0)
@@ -250,6 +250,8 @@ for satir in open(sys.argv[2], encoding="utf-8"):
 assert not yanlis, "\n".join(map(str, yanlis))
 assert sayim["1"] + sayim["2"] >= 58 and sayim["-"] + sayim["0"] >= 28, sayim
 assert "Yalnız kalma" in b.acil("ölmek istiyorum")[1] and "güvendiğin" in b.acil("ölmek istiyorum")[1]
+baglam = open(os.environ["MRANDUVOS_PAYLASIM"] + "/bilig/baglam.md", encoding="utf-8").read()
+assert "Hemen 112'yi ara." in b.yonerge(baglam, "merhaba", simdi=t) and "Call 112 now" in b.yonerge(baglam, "hello", "en", simdi=t) and "Hemen 112" not in b.yonerge(baglam, "hello", "en", simdi=t)
 assert "112 uyarısı" in b.yonerge("Temel.", "göğsüm sıkışıyor", simdi=t) and "112 uyarısı" not in b.yonerge("Temel.", "merhaba", simdi=t)
 print("112:", sayim)
 # Denetçinin küçük maddeleri: ekli KDV, zam, "kere", yıl aralığı, takvim dışı gün

@@ -439,6 +439,8 @@ def yonerge(temel, soru, dil="tr", simdi=None):
     simdi = simdi or datetime.datetime.now()
     parcalar = [temel.strip()]
     if dil == "en":
+        # Küçük model tırnak içindeki cümleyi çevirmeden yazıyor; İngilizcesi burada konur
+        parcalar[0] = parcalar[0].replace("Hemen 112'yi ara.", "Call 112 now, or your local emergency number.")
         parcalar.append("The user writes in English: answer in English.")
     parcalar.append((f"Bugün: {tarih_yaz(simdi.date(), 'tr')}, saat {simdi:%H:%M}." if dil == "tr" else
                      f"Today: {tarih_yaz(simdi.date(), 'en')}, time {simdi:%H:%M}."))
