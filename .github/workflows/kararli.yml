@@ -7,13 +7,13 @@ on:
       islem:
         description: Ne yapılsın
         type: choice
-        options: [gecir, geri-al]
+        options: [gecir, geri-al, cek]
         default: gecir
       surum:
-        description: "Kararlı olacak sürüm (örnek 2027.01.04-130)"
+        description: "Kararlı olacak sürüm; cek için bozuk çıkan deneme sürümü (örnek 2027.01.04-130)"
         required: true
       dell_saglam:
-        description: "Dell bu sürümde en az 72 saat (acilse en az bir açılış) sorunsuz çalıştı; KARARLILIK.md'ye baktım"
+        description: "Dell bu sürümde gerçekten en az 72 saat kaldı (acilse en az bir açılış) ve sorunsuz çalıştı; KARARLILIK.md'ye baktım"
         type: boolean
         default: false
       acil:
@@ -21,7 +21,7 @@ on:
         type: boolean
         default: false
       neden:
-        description: Neden (acil geçişte ve geri almada zorunlu)
+        description: Neden (acil geçişte, geri almada ve çekmede zorunlu)
         required: false
       kuru:
         description: Yalnız denetle, hiçbir şeyi değiştirme
