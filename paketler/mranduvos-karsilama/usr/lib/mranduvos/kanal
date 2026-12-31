@@ -32,7 +32,7 @@ adres() {
   [ -n "$k" ] && echo "$k $KARARLI"
 }
 yaz() { mkdir -p "${1%/*}" && echo "$2" > "$1.yeni" && chmod 644 "$1.yeni" && sync "$1.yeni" && mv "$1.yeni" "$1"; }  # yaz <dosya> <satır>
-kurulu() { dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null; }
+kurulu() { dpkg-query -W -f='${Version}' "${1:-mranduvos-karsilama}" 2>/dev/null; }
 case "$1" in
   adres) adres "$2"; exit ;;
   durum) durum; exit ;;
@@ -41,7 +41,16 @@ case "$1" in
 esac
 case "$1" in
   deneme)
-    rm -f "$ATLA" "$DONUS"; yaz "$AYAR" deneme
+    # Yarım kalmış dönüş ya da ayrı sürümde iki paket varken önce kararlı tamamlanır: deneme yayını yoksa bilgisayar
+    # yarım kalırdı, çünkü eski sürüme inmeye yalnız dönüş işareti izin verir
+    if [ -s "$DONUS" ] || [ "$(kurulu)" != "$(kurulu mranduvos-tema)" ]; then
+      [ -s "$DONUS" ] || yaz "$DONUS" "geri $(kurulu)" || { echo "Diske yazılamadı, hiçbir şey değişmedi."; exit 1; }
+      "${0%/*}/kendini-guncelle" || true
+      if [ -s "$DONUS" ]; then
+        echo "Önce yarım kalan kurulum bitmeli; internet gelince kendiliğinden sürer. Sonra deneme sürümlerini yeniden aç."; exit 1
+      fi
+    fi
+    rm -f "$ATLA"; yaz "$AYAR" deneme
     echo "Deneme sürümleri açık: yeni sürümler bu bilgisayara herkesten önce gelir."
     "${0%/*}/kendini-guncelle" || echo "Şimdi güncellenemedi; günlük güncellemede yeniden denenir." ;;
   *)

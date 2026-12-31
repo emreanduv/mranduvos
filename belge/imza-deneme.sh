@@ -147,8 +147,31 @@ rm "$T/k/var/lib/mranduvos/atlanan-surum"; echo "geri 2.0" > "$T/k/var/lib/mrand
 kanal k-dogru kararli hayir "yarım dönüş varken deneme alınmıyor"
 [ "$(cat "$T/k/var/lib/mranduvos/atlanan-surum")" = 2.0 ] && [ ! -e "$T/k/var/lib/mranduvos/kararliya-donus" ] \
   && tamam "dönüş tamamlanınca bırakılan sürüm yazıldı, işaret kalktı" || kotu "dönüş işareti tamamlanmadı"
-printf '#!/bin/sh\ncase "$*" in *Status*) echo "installed 3.0" ;; *) echo 3.0 ;; esac\n' > "$T/bin/dpkg-query"  # kurulu 3.0, kararlı 2.0
-IS="$T/k/var/lib/mranduvos/kararliya-donus"
+kurulu() {  # kurulu <karşılama sürümü> [tema sürümü]
+  printf '#!/bin/sh\nv=%s; case "$*" in *mranduvos-tema*) v=%s ;; esac\ncase "$*" in *Status*) echo "installed $v" ;; *) echo "$v" ;; esac\n' "$1" "${2:-$1}" > "$T/bin/dpkg-query"
+}
+IS="$T/k/var/lib/mranduvos/kararliya-donus"; ATLANAN="$T/k/var/lib/mranduvos/atlanan-surum"
+bak() { if eval "$1"; then tamam "$2"; else kotu "$2"; sed 's/^/       /' "$T/cikti.log"; fi; }
+kurulu 2.0; echo "geri 2.0" > "$IS"
+kanal k-yok kararli evet "dönüş: bırakılan sürüm kuruluyken eski kararlıya iniliyor"
+rm -f "$ATLANAN"; echo "geri 3.0" > "$IS"
+kanal k-yok kararli hayir "dönüş bitmiş, işaret kalmış, kararlı yayın geri çekilmiş: eski sürüme inilmiyor"
+bak '[ ! -e "$IS" ] && [ "$(cat "$ATLANAN")" = 3.0 ]' "biten dönüşün işareti kalktı, bırakılan sürüm yazıldı"
+rm -f "$ATLANAN"; echo deneme > "$T/k/etc/mranduvos/kanal"; echo "@@" > "$IS"
+kanal k-yok kararli hayir "bozuk işaret eski sürüme indirmiyor"
+bak '[ ! -e "$IS" ] && [ ! -e "$ATLANAN" ] && grep -qx deneme "$T/k/etc/mranduvos/kanal"' "bozuk işaret silindi, kanal ayarı değişmedi"
+printf '\0\0\n' > "$IS"; kanal k-yok kararli hayir "sıfırlarla dolmuş işaret eski sürüme indirmiyor"
+bak '[ ! -e "$IS" ] && grep -qx deneme "$T/k/etc/mranduvos/kanal"' "sıfırlarla dolmuş işaret silindi"
+kurulu 1.0; printf '#!/bin/sh\necho "$*" >> %s/apt.log\ncase "$*" in install*) echo "geri 1.0" > %s ;; esac\n' "$T" "$IS" > "$T/bin/apt-get"
+kanal k-yok dogru evet "günlük güncelleme sürerken dönüş isteniyor"
+bak '[ "$(cat "$IS")" = "geri 2.0" ]' "yeni dönüşün işareti silinmedi, bırakılacak sürüm yeni kurulan oldu"
+printf '#!/bin/sh\necho "$*" >> %s/apt.log\n' "$T" > "$T/bin/apt-get"
+rm -f "$IS"; kurulu 2.0 3.0; echo kararli > "$T/k/etc/mranduvos/kanal"
+ac() { : > "$T/apt.log"; MRANDUVOS_ADRES="$URL/$1" MRANDUVOS_YAYIN="$URL/k-yok" /usr/lib/mranduvos/kanal deneme > "$T/cikti.log" 2>&1; }
+ac yok; bak '[ -s "$IS" ] && grep -qx kararli "$T/k/etc/mranduvos/kanal"' "paketler ayrı sürümde, internet yok: deneme açılmadı, tamamlama sonraya kaldı"
+rm -f "$IS"; ac dogru; bak 'grep -q "install.*--allow-downgrades" "$T/apt.log" && [ ! -e "$IS" ] && grep -qx deneme "$T/k/etc/mranduvos/kanal"' "paketler ayrı sürümde, deneme yayını yok: önce kararlı tamamlandı, sonra deneme açıldı"
+rm -f "$ATLANAN"; echo deneme > "$T/k/etc/mranduvos/kanal"
+kurulu 3.0  # kurulu 3.0, kararlı 2.0
 donus() {  # donus <kararlı yayın> <beklenen ileti> <işaret kalsın mı> <açıklama>
   MRANDUVOS_ADRES="$URL/$1" MRANDUVOS_YAYIN="$URL/k3-dogru" /usr/lib/mranduvos/kanal kararli > "$T/cikti.log" 2>&1
   if grep -q "$2" "$T/cikti.log" && [ "$([ -e "$IS" ] && echo evet || echo hayir)" = "$3" ] && grep -q deneme "$T/k/etc/mranduvos/kanal"; then tamam "$4"

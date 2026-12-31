@@ -10,19 +10,22 @@
 # Çıkış 1: paketlere dokunulmadan duruldu. Çıkış 3: kurulum yarıda kaldı.
 set -e
 V="${MRANDUVOS_KOK:-}/var/lib/mranduvos"; DONUS="$V/kararliya-donus"
-KARARLIYA=; [ ! -s "$DONUS" ] || KARARLIYA=kararli
+ISARET="$(cat "$DONUS" 2>/dev/null)" || ISARET=   # "<geri|kararli> <bırakılan sürüm>"
+[ ! -s "$DONUS" ] || grep -q '[[:graph:]]' "$DONUS" || { rm -f "$DONUS"; ISARET=; }   # boş satır ya da sıfırlarla dolmuş dosya (elektrik kesintisi)
+ISLEM="${ISARET%% *}"; BIRAKILAN="${ISARET#"$ISLEM"}"; BIRAKILAN="${BIRAKILAN# }"
+KARARLIYA="${ISARET:+kararli}"
 # Son başarılı bakışın zamanı (bakim-sirasi --damga). İnternet yoksa ya da kurulum yarım kaldıysa yenilenmez.
 DAMGA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/son-kendini-guncelle"
 damgala() { { mkdir -p "${DAMGA%/*}" && touch "$DAMGA"; } 2>/dev/null || true; }
 donus_bitti() {  # ayar önce, işaret en son: arada kesilirse bir sonraki çalışma aynısını yazar
-  [ -s "$DONUS" ] || return 0
-  read -r islem birakilan < "$DONUS" || true
-  if [ "$islem" = geri ]; then
-    [ "$birakilan" = "$YENI" ] || echo "$birakilan" > "$V/atlanan-surum"
-  else
+  # Yalnız başlarken okunan işaret bitirilir; bu çalışma sürerken istenen yeni dönüşün işaretine dokunulmaz
+  [ -n "$ISARET" ] && [ "$(cat "$DONUS" 2>/dev/null)" = "$ISARET" ] || return 0
+  if [ "$ISLEM" = geri ]; then
+    [ -z "$BIRAKILAN" ] || [ "$BIRAKILAN" = "$YENI" ] || echo "$BIRAKILAN" > "$V/atlanan-surum"
+  elif [ "$ISLEM" = kararli ]; then
     A="${MRANDUVOS_KOK:-}/etc/mranduvos/kanal"; mkdir -p "${A%/*}"; echo kararli > "$A.yeni"; chmod 644 "$A.yeni"; mv "$A.yeni" "$A"
     rm -f "$V/atlanan-surum"
-  fi
+  fi   # başka bir şey yazıyorsa işaret bozuktur: ayara dokunulmaz, yalnız silinir
   sync; rm -f "$DONUS"
 }
 grep -qw 'boot=live' /proc/cmdline && exit 0
@@ -39,6 +42,9 @@ SIMDIKI="$(dpkg-query -W -f='${Version}' mranduvos-karsilama 2>/dev/null || echo
 for p in mranduvos-tema mranduvos-karsilama; do
   [ "$(dpkg-query -W -f='${db:Status-Status} ${Version}' "$p" 2>/dev/null)" = "installed $SIMDIKI" ] || { SIMDIKI=0; break; }
 done
+# İki paket de aynı sürümde ve bu, bırakılan sürüm değilse dönüş bitmiş, yalnız işareti silinmemiştir (ya da işaret bozuktur).
+# O işaretle yeniden sürüm indirilmez; yoksa kararlı yayın geri çekildiğinde bilgisayar kendiliğinden eskiye inerdi.
+if [ -n "$KARARLIYA" ] && [ "$SIMDIKI" != 0 ] && [ "$SIMDIKI" != "$BIRAKILAN" ]; then donus_bitti; KARARLIYA=; fi
 if ! dpkg --compare-versions "$YENI" "$([ -n "$KARARLIYA" ] && echo ne || echo gt)" "$SIMDIKI"; then
   echo "MrAnduvOS güncel ($SIMDIKI)"; donus_bitti; damgala; exit 0
 fi
@@ -68,5 +74,7 @@ fi
 [ -z "$KARARLIYA" ] || rm -f /var/lib/mranduvos/depo/*.deb /var/lib/mranduvos/depo/SURUM /var/lib/mranduvos/depo/InRelease
 MRANDUVOS_YEREL_DEPO_ATLA=1 apt-get update -qq || true
 apt-get install -y ${KARARLIYA:+--allow-downgrades} -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb || exit 3
+# Bu kurulum sürerken kararlıya dönüş istendiyse bırakılacak sürüm artık budur; dönüşü sonraki çalışma yapar
+if [ -z "$ISARET" ] && read -r ISLEM BIRAKILAN < "$DONUS"; then echo "$ISLEM $YENI" > "$DONUS"; fi 2>/dev/null
 donus_bitti; damgala
 echo "MrAnduvOS $YENI kuruldu."
