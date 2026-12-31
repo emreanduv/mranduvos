@@ -52,6 +52,8 @@ case "$ISLEM" in
     else
       [ "$SAAT" -ge 72 ] || dur "iso-$S yalnız $SAAT saattir yayında; 72 saat dolmadan hiçbir bilgisayarda denenmiş olamaz"
     fi
+    # Etiket silinir ya da adı değişirse aşağıdaki arama hep boş döner, denetim sessizce yok olurdu
+    gh api "repos/$GH_REPO/labels/yayini-durdurur" --jq .name >/dev/null || dur "Depoda 'yayini-durdurur' etiketi yok; açık hata denetlenemiyor"
     ACIK="$(gh issue list -R "$GH_REPO" --state open --label yayini-durdurur --json number --jq '[.[].number]|join(", ")')"
     [ -z "$ACIK" ] || dur "Yayını durduran açık hata var: $ACIK"
     [ -z "${KURU:-}" ] || { echo "Kuru deneme: geçirilebilir, hiçbir şey değişmedi"; exit 0; }

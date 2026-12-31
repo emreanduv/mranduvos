@@ -20,7 +20,10 @@ cat > "$T/bin/gh" <<'P'
 import fnmatch, json, os, shutil, sys
 T = os.environ["DENEME"]; a = sys.argv[1:]
 def yol(e): return f"{T}/y/{e}/r.json"
-if a[0] == "api":
+if a[0] == "api" and "/labels/" in a[1]:
+    if os.path.exists(T + "/etiketsiz"): sys.exit("404")
+    print("yayini-durdurur")
+elif a[0] == "api":
     e = open(T + "/latest").read() if a[1].endswith("/latest") else a[1].rsplit("/", 1)[1]
     if not os.path.exists(yol(e)): sys.exit("404")
     print(e if "--jq" in a else open(yol(e)).read())
@@ -82,6 +85,7 @@ kur; ORTAM=(DELL_SAGLAM=false); red "Dell'in kaydı onaylanmamış" "kaydı onay
 kur 5; ORTAM=(DELL_SAGLAM=true ACIL=true); red "acil ama nedeni yok" "neden yazılmalı" gecir 2027.01.05-2
 ORTAM=(DELL_SAGLAM=true)
 kur; echo 12 > "$T/acik"; red "yayını durduran açık hata" "açık hata var: 12" gecir 2027.01.05-2
+kur; touch "$T/etiketsiz"; red "durduran etiket depoda yok" "etiketi yok" gecir 2027.01.05-2; rm "$T/etiketsiz"
 kur 80 yabanci; red "yabancı imza" "imzası ya da özeti tutmuyor" gecir 2027.01.05-2
 kur; echo x >> "$Y2/mranduvos-tema.deb"; red "paket değişmiş" "imzası ya da özeti tutmuyor" gecir 2027.01.05-2
 kur; echo x >> "$Y2/ISO-SHA256SUMS"; red "ISO özeti değişmiş" "ISO özetlerinin imzası" gecir 2027.01.05-2
