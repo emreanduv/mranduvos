@@ -22,10 +22,24 @@ Hiçbir şey yapmaları gerekmez. Bugün baktıkları adres değişmez, yalnız 
 
 ## Yayın ritmi (30-31 Aralık 2026 kararı)
 - main'e birleştirmeler toplanır; main'e girmek tek başına sürüm çıkarmaz.
-- Deneme sürümü en çok haftada iki kez çıkar: **pazartesi ve perşembe akşamı** (`iso.yml`, İstanbul 18.17 ve 20.47).
-- Önceki deneme 72 saatini doldurup kararlı olmadan ya da geri çekilmeden yenisi çıkmaz. İş akışı bunu kendisi denetler ve bekleyen varsa uyarı yazar.
-- **İstisna acil güvenlik düzeltmesi:** `iso.yml` elle, "acil" seçilerek başlatılır.
+- Deneme sürümü en çok haftada iki kez çıkar: **pazartesi ve perşembe akşamı** (`iso.yml`, İstanbul 18.17 ve 22.47).
+- Önceki deneme 72 saatini doldurup kararlı olmadan ya da geri çekilmeden yenisi çıkmaz. İş akışı bunu kendisi denetler; bekleyen varsa yenisini çıkarmaz. Bekleyen 5 günü geçtiyse unutulmuştur: iş kırmızı biter. `esitleme.yml` bunu her gün sorar.
+- **İstisna acil güvenlik düzeltmesi, iki adım:** (1) `iso.yml` elle, "acil" seçilerek başlatılır; sürüm yalnız denemeye çıkar. (2) Dell'de bir açılıştan sonra `kararli.yml` → gecir → acil. İkinci adım 6 saat içinde yapılmazsa günlük denetim kırmızı biter.
+- Deneme kanalındaki bilgisayar yeni sürüme **iki saatte bir** bakar (`mranduvos-deneme.timer`); kararlı kanaldaki günde bir. Oyunu ve süren yedeği bekleme kuralı aynıdır. "Güncellemeleri bana sor" seçiliyse o da kapalıdır.
 - 72 saat dolunca Dell'in zil yoklaması "kararlıya hazır" diye haber verir; geçişi CEO oturumu başlatır.
+
+### Hesap: 72 saat sıradaki yayına yetişiyor mu?
+Derleme yaklaşık 50 dakika sürüyor. Bakış iki saatte bir, en çok 10 dakika oynamayla.
+
+| | Pazartesi denemesi | Perşembe denemesi |
+|---|---|---|
+| Yayın | Pzt 19.10 | Per 23.40 |
+| Dell en geç alır (bilgisayar açık, oyun yok) | Pzt 21.20 | Cum 01.50 |
+| 72 saat dolar | Per 21.20 | Pzt 01.50 |
+| Sıradaki yayın | Per 22.47 | Pzt 18.17 |
+| Kararlıya geçiş için kalan süre | **yaklaşık 1,5 saat** | yaklaşık 16 saat |
+
+İki günde de doluyor, ama perşembe payı dar. Geçiş perşembe 21.20 ile 22.47 arasında elle yapılmazsa o akşam yeni deneme çıkmaz, sıra pazartesiye kalır. Şunlar da payı yer: pazartesi akşamı Dell'in kapalı olması ya da oyun açık olması, GitHub'ın zamanlanmış işi geç başlatması, derlemenin uzaması. Hiçbirinde 72 saat kısaltılmaz.
 
 ## Denemeden kararlıya
 Elle başlatılan tek iş akışı (`kararli.yml`, sürüm adıyla). Şunlardan biri tutmazsa durur:
