@@ -37,6 +37,7 @@ b "onceki acilis (son hatalar)"; journalctl -k -b -1 --no-pager 2>/dev/null | gr
 b "oturum yoneticisi"; journalctl -b --no-pager -u lightdm 2>/dev/null | tail -40
 # Uygulamaların Flathub'dan gelen çizim sürücüsü sistemdekinden ayrı sürümde olabilir
 command -v flatpak >/dev/null && flatpak list --system --runtime --columns=application,version,branch 2>/dev/null | grep -E '\.GL(32)?\.'
+b "son 30 gun (cokme ozeti)"; /usr/lib/mranduvos/cokme-ozeti && cat /var/lib/mranduvos/cokme-ozeti
 b "cokme kayitlari"
 if command -v coredumpctl >/dev/null; then
   coredumpctl list --no-pager 2>/dev/null | tail -15
