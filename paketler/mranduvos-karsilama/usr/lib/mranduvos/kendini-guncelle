@@ -8,6 +8,9 @@
 # Kararlıya dönüş (kanal kararli|geri) kalıcı bir işaret bırakır. İşaret varken son kararlı sürüm, kurulu sürüm daha yeni olsa da
 # kurulur (denetimler aynı); yarıda kesilen dönüşü sonraki güncelleme sürdürür, bitince kanal ayarını yazıp işareti siler.
 # Çıkış 1: paketlere dokunulmadan duruldu. Çıkış 3: kurulum yarıda kaldı.
+# Günlük güncelleme ile kanal değişikliği üst üste binmez: ikisi aynı kilidi tutar (kanal, bu betiği kilit elindeyken çağırır).
+# Kilit yalnız flock'ta durur (-o), kurulumun başlattığı servislere geçmez; süreç ölürse kendiliğinden kalkar.
+[ -n "${MRANDUVOS_KILITLI:-}" ] || exec env MRANDUVOS_KILITLI=1 flock -o -w 1800 "${MRANDUVOS_KOK:-}/run/mranduvos-kendini.kilit" "$0" "$@"
 set -e
 V="${MRANDUVOS_KOK:-}/var/lib/mranduvos"; DONUS="$V/kararliya-donus"
 ISARET="$(cat "$DONUS" 2>/dev/null)" || ISARET=   # "<geri|kararli> <bırakılan sürüm>"
@@ -18,7 +21,7 @@ KARARLIYA="${ISARET:+kararli}"
 DAMGA="${MRANDUVOS_KOK:-}/var/lib/mranduvos/son-kendini-guncelle"
 damgala() { { mkdir -p "${DAMGA%/*}" && touch "$DAMGA"; } 2>/dev/null || true; }
 donus_bitti() {  # ayar önce, işaret en son: arada kesilirse bir sonraki çalışma aynısını yazar
-  # Yalnız başlarken okunan işaret bitirilir; bu çalışma sürerken istenen yeni dönüşün işaretine dokunulmaz
+  # Yalnız başlarken okunan işaret bitirilir
   [ -n "$ISARET" ] && [ "$(cat "$DONUS" 2>/dev/null)" = "$ISARET" ] || return 0
   if [ "$ISLEM" = geri ]; then
     [ -z "$BIRAKILAN" ] || [ "$BIRAKILAN" = "$YENI" ] || echo "$BIRAKILAN" > "$V/atlanan-surum"
@@ -74,7 +77,5 @@ fi
 [ -z "$KARARLIYA" ] || rm -f /var/lib/mranduvos/depo/*.deb /var/lib/mranduvos/depo/SURUM /var/lib/mranduvos/depo/InRelease
 MRANDUVOS_YEREL_DEPO_ATLA=1 apt-get update -qq || true
 apt-get install -y ${KARARLIYA:+--allow-downgrades} -o Dpkg::Options::=--force-confnew ./mranduvos-tema.deb ./mranduvos-karsilama.deb || exit 3
-# Bu kurulum sürerken kararlıya dönüş istendiyse bırakılacak sürüm artık budur; dönüşü sonraki çalışma yapar
-if [ -z "$ISARET" ] && read -r ISLEM BIRAKILAN < "$DONUS"; then echo "$ISLEM $YENI" > "$DONUS"; fi 2>/dev/null
 donus_bitti; damgala
 echo "MrAnduvOS $YENI kuruldu."

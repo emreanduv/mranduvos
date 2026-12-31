@@ -39,6 +39,12 @@ case "$1" in
   deneme|kararli|geri) [ "$(id -u)" = 0 ] || { echo "yönetici yetkisi gerekiyor: sudo mranduvos-kanal $1"; exit 1; } ;;
   *) echo "Kullanım: mranduvos-kanal durum|deneme|kararli|geri" >&2; exit 2 ;;
 esac
+# Süren günlük güncelleme bitmeden kanal değişmez (aynı kilit: kendini-guncelle). Yoksa o sırada kurulan sürüm bırakılan sürüm sayılmazdı.
+if [ -z "${MRANDUVOS_KILITLI:-}" ]; then
+  KILIT="${MRANDUVOS_KOK:-}/run/mranduvos-kendini.kilit"
+  flock -n "$KILIT" true || echo "Süren güncelleme bekleniyor; bitince devam edilecek."
+  exec env MRANDUVOS_KILITLI=1 flock -o -w 1800 "$KILIT" "$0" "$@"
+fi
 case "$1" in
   deneme)
     # Yarım kalmış dönüş ya da ayrı sürümde iki paket varken önce kararlı tamamlanır: deneme yayını yoksa bilgisayar
@@ -47,7 +53,7 @@ case "$1" in
       [ -s "$DONUS" ] || yaz "$DONUS" "geri $(kurulu)" || { echo "Diske yazılamadı, hiçbir şey değişmedi."; exit 1; }
       "${0%/*}/kendini-guncelle" || true
       if [ -s "$DONUS" ]; then
-        echo "Önce yarım kalan kurulum bitmeli; internet gelince kendiliğinden sürer. Sonra deneme sürümlerini yeniden aç."; exit 1
+        echo "Önce yarım kalan kurulum bitmeli; günlük güncellemede kendiliğinden sürer. Sonra deneme sürümlerini yeniden aç."; exit 1
       fi
     fi
     rm -f "$ATLA"; yaz "$AYAR" deneme

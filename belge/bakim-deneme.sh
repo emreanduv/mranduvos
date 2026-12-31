@@ -108,7 +108,7 @@ bak "duraklamış yedek durdurulabiliyor ($((SECONDS - t)) sn)" '[ $((SECONDS - 
 oyun_kapat; sleep 1.2; bak "durdurulan iş arkada sürmüyor" '[ "$n1" = "$(wc -l < "$T/k8.sayac")" ]'
 
 echo "8) Son çalışmanın zamanı yalnız başarıda yenileniyor"
-L="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos"; V="$T/kok8/var/lib/mranduvos"; mkdir -p "$V" "$T/kok8/etc/timeshift" "$T/sahte" "$T/yayin"; echo '{}' > "$T/kok8/etc/timeshift/timeshift.json"
+L="$KOK/paketler/mranduvos-karsilama/usr/lib/mranduvos"; V="$T/kok8/var/lib/mranduvos"; mkdir -p "$V" "$T/kok8/etc/timeshift" "$T/kok8/run" "$T/sahte" "$T/yayin"; echo '{}' > "$T/kok8/etc/timeshift/timeshift.json"
 sahte() { printf '#!/bin/sh\n%s\n' "$2" > "$T/sahte/$1"; chmod +x "$T/sahte/$1"; }
 yenilendi() { [ -n "$(find "$V/$1" -mmin -2 2>/dev/null)" ]; }
 kos8() { touch -d '4 days ago' "$V/$1"; shift; env MRANDUVOS_KOK="$T/kok8" PATH="$T/sahte:$PATH" "$@" >"$T/c8" 2>&1; }

@@ -112,6 +112,7 @@ dene() {  # dene <yayın> <kurmalı mı: evet|hayir> <açıklama>
   if [ "$kurdu" = "$2" ]; then tamam "$3"; else kotu "$3 (kurdu=$kurdu)"; sed 's/^/       /' "$T/cikti.log"; fi
 }
 dene dogru evet "doğru imza: kuruldu"
+if grep -q -- '--allow-downgrades' "$T/apt.log"; then kotu "dönüş istenmeden eski sürüme inmeye izin verildi"; else tamam "dönüş istenmeden eski sürüme inmeye izin yok"; fi
 dene bozuk hayir "bozuk paket: kurulmadı, eski sürüm kaldı"
 dene yanlis hayir "yanlış anahtarla imza: kurulmadı"
 dene eksik hayir "eksik imza: kurulmadı"
@@ -130,7 +131,7 @@ yayin kararli A "$T/p1"; echo 1.0 > "$Y/kararli/SURUM"
 for d in dogru yanlis eksik; do mkdir -p "$Y/k-$d/deneme"; echo 2.0 > "$Y/k-$d/deneme/SURUM"; ln -s "../$d" "$Y/k-$d/iso-2.0"; done
 for d in dogru yanlis eksik; do mkdir -p "$Y/k3-$d/deneme"; echo 3.0 > "$Y/k3-$d/deneme/SURUM"; ln -s "../$d" "$Y/k3-$d/iso-3.0"; done
 mkdir -p "$Y/k-kacak/deneme"; echo ../dogru > "$Y/k-kacak/deneme/SURUM"; ln -s ../dogru "$Y/k-kacak/iso-.."
-export MRANDUVOS_KOK="$T/k"; mkdir -p "$T/k/etc/mranduvos"
+export MRANDUVOS_KOK="$T/k"; mkdir -p "$T/k/etc/mranduvos" "$T/k/run"
 kanal() { export MRANDUVOS_YAYIN="$URL/$1"; dene "$2" "$3" "$4"; unset MRANDUVOS_YAYIN; }
 kanal k-dogru kararli hayir "ayar yok: deneme sürümü alınmıyor"
 echo deneme > "$T/k/etc/mranduvos/kanal"
@@ -162,10 +163,33 @@ kanal k-yok kararli hayir "bozuk işaret eski sürüme indirmiyor"
 bak '[ ! -e "$IS" ] && [ ! -e "$ATLANAN" ] && grep -qx deneme "$T/k/etc/mranduvos/kanal"' "bozuk işaret silindi, kanal ayarı değişmedi"
 printf '\0\0\n' > "$IS"; kanal k-yok kararli hayir "sıfırlarla dolmuş işaret eski sürüme indirmiyor"
 bak '[ ! -e "$IS" ] && grep -qx deneme "$T/k/etc/mranduvos/kanal"' "sıfırlarla dolmuş işaret silindi"
-kurulu 1.0; printf '#!/bin/sh\necho "$*" >> %s/apt.log\ncase "$*" in install*) echo "geri 1.0" > %s ;; esac\n' "$T" "$IS" > "$T/bin/apt-get"
-kanal k-yok dogru evet "günlük güncelleme sürerken dönüş isteniyor"
-bak '[ "$(cat "$IS")" = "geri 2.0" ]' "yeni dönüşün işareti silinmedi, bırakılacak sürüm yeni kurulan oldu"
+# İki gerçek süreç: kurulum birkaç saniye sürer ve kurulu sürümü gerçekten değiştirir. Kararlı 1.0, deneme 2.0.
+cat > "$T/bin/apt-get" <<S
+#!/bin/sh
+echo "\$*" >> $T/apt.log
+case "\$*" in install*) : > $T/kuruyor; sleep 3; dpkg-deb -f mranduvos-karsilama.deb Version > $T/kurulu.yeni; mv $T/kurulu.yeni $T/kurulu ;; esac
+S
+printf '#!/bin/sh\nv=$(cat %s/kurulu); case "$*" in *Status*) echo "installed $v" ;; *) echo "$v" ;; esac\n' "$T" > "$T/bin/dpkg-query"
+yaris() {  # yaris <kurulu sürüm> <önce başlayan> <kurulum sürerken başlayan>; komutlar: gunluk | kararli | geri
+  rm -f "$IS" "$ATLANAN" "$T/kuruyor"; echo "$1" > "$T/kurulu"; echo deneme > "$T/k/etc/mranduvos/kanal"; : > "$T/apt.log"
+  ( kos "$2" ) > "$T/ilk.log" 2>&1 & local p=$!
+  for _ in $(seq 100); do [ -e "$T/kuruyor" ] && break; sleep 0.1; done
+  ( kos "$3" ) > "$T/cikti.log" 2>&1; wait "$p"
+}
+kos() {
+  export MRANDUVOS_ADRES="$URL/kararli" MRANDUVOS_YAYIN="$URL/k-dogru"
+  if [ "$1" = gunluk ]; then /usr/lib/mranduvos/kendini-guncelle; else /usr/lib/mranduvos/kanal "$1"; fi
+}
+son() { [ "$(cat "$T/kurulu")" = 1.0 ] && [ ! -e "$IS" ] && [ "$(grep -c '^install' "$T/apt.log")" = "$1" ]; }  # kararlıda bitti, <n> kurulum yapıldı
+yaris 1.0 gunluk kararli
+bak 'son 2 && grep -qx kararli "$T/k/etc/mranduvos/kanal" && grep -q "Süren güncelleme bekleniyor" "$T/cikti.log"' "yarış: günlük güncelleme kurarken kararlı istendi, bitince kararlıya dönüldü"
+( kos gunluk ) > "$T/cikti.log" 2>&1; bak 'son 2' "yarıştan sonraki güncelleme denemeyi geri getirmiyor"
+yaris 1.0 gunluk geri
+bak 'son 2 && grep -qx deneme "$T/k/etc/mranduvos/kanal" && [ "$(cat "$ATLANAN")" = 2.0 ]' "yarış: günlük güncelleme kurarken geri istendi, yeni kurulan sürüm atlandı"
+yaris 2.0 kararli gunluk
+bak 'son 1 && grep -qx kararli "$T/k/etc/mranduvos/kanal"' "yarış: kararlıya dönerken günlük güncelleme başladı, bekledi ve denemeyi kurmadı"
 printf '#!/bin/sh\necho "$*" >> %s/apt.log\n' "$T" > "$T/bin/apt-get"
+rm -f "$ATLANAN"
 rm -f "$IS"; kurulu 2.0 3.0; echo kararli > "$T/k/etc/mranduvos/kanal"
 ac() { : > "$T/apt.log"; MRANDUVOS_ADRES="$URL/$1" MRANDUVOS_YAYIN="$URL/k-yok" /usr/lib/mranduvos/kanal deneme > "$T/cikti.log" 2>&1; }
 ac yok; bak '[ -s "$IS" ] && grep -qx kararli "$T/k/etc/mranduvos/kanal"' "paketler ayrı sürümde, internet yok: deneme açılmadı, tamamlama sonraya kaldı"
