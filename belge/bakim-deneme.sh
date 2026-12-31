@@ -6,7 +6,7 @@ KOK="$(cd "$(dirname "$0")/.." && pwd)"; B="$KOK/paketler/mranduvos-karsilama/us
 T="$(mktemp -d)"; BIRIM="mranduvos-deneme-$$"
 sd=(systemd-run --user); sc=(systemctl --user)
 systemctl --user is-system-running >/dev/null 2>&1 || [ -S "${XDG_RUNTIME_DIR:-/yok}/bus" ] || { sd=(sudo systemd-run); sc=(sudo systemctl); }
-oyun=; chrome=; trap 'kill $oyun $chrome 2>/dev/null; "${sc[@]}" stop $BIRIM.service 2>/dev/null; rm -rf "$T"' EXIT
+oyun=; chrome=; trap 'kill $oyun $chrome 2>/dev/null; pkill -f -- "^/bin/sh $KOK/[^ ]*/oyun-izle\$"; "${sc[@]}" stop $BIRIM.service 2>/dev/null; rm -rf "$T"' EXIT
 export MRANDUVOS_KILIT="$T/kilit" MRANDUVOS_ARA=1 MRANDUVOS_EN_COK=60 MRANDUVOS_CALISMA="$T/run"
 mkdir -p "$T/run/1000" "$T/steamapps/common/Deneme"
 hata=0; bak() { if eval "$2"; then echo "  ✔ $1"; else echo "  ✘ $1"; hata=1; fi; }
@@ -171,15 +171,25 @@ esac
 X
 chmod +x "$T/sahte/xprop"; sinif='"127.0.0.1", "Google-chrome"'; R="$T/run/1000"; bekleme=20
 "$T/chrome" -c 'import time; time.sleep(300)' & chrome=$!
-izli() { find "$R" -name 'mranduvos-oyun.*' | wc -l; }
-bekle() { for _ in $(seq 60); do eval "$1" && return; sleep 0.1; done; }
+izli() { pgrep -fc -- "^/bin/sh $KOK/[^ ]*/oyun-izle\$"; }
+bagli() { [ ! -e "$R/mranduvos-oyun" ]; }
+bekle() { for _ in $(seq 80); do eval "$1" && return; sleep 0.1; done; }
 oyunac "$R"; olc; bak "pencere henüz yok: oyun açık sayılıyor" '[ "$uyku" = 21600 ]'
-echo "$sinif" > "$T/pencere/0x2"; bekle '[ "$(izli)" = 1 ]'; bak "pencere açıldı: işaret pencereye bağlandı" '[ "$(izli)" = 1 ] && [ ! -e "$R/mranduvos-oyun" ]'
-touch -d '5 hours ago' "$R"/mranduvos-oyun.*; olc; bak "5 saattir açık oyun hâlâ bekleniyor" '[ "$uyku" = 21600 ]'
-oyunac "$R"; sleep 1.5; bak "ikinci oyun, birincinin penceresini kendisinin sanmıyor" '[ "$(izli)" = 1 ] && [ -e "$R/mranduvos-oyun" ]'
-echo "$sinif" > "$T/pencere/0x3"; bekle '[ "$(izli)" = 2 ]'; rm "$T/pencere/0x2"; bekle '[ "$(izli)" = 1 ]'; olc; bak "biri kapandı, öteki açık: bekleniyor" '[ "$(izli)" = 1 ] && [ "$uyku" = 21600 ]'
-rm "$T/pencere/0x3"; bekle '[ "$(izli)" = 0 ]'; olc; bak "oyun kapandı, Chrome açık: beklenmiyor" '[ -z "$(ls "$R")" ] && kill -0 $chrome && [ "$uyku" = 0 ]'
-: > "$R/mranduvos-oyun.999999999"; olc; bak "ölmüş izleyicinin işareti bekletmiyor" '[ "$uyku" = 0 ]'; rm "$R/mranduvos-oyun.999999999"
+echo '"google-chrome", "Google-chrome"' > "$T/pencere/0x5"; sleep 2.5; bak "sonradan açılan sıradan Chrome penceresi oyun sanılmadı" '[ "$(izli)" = 1 ] && ! bagli'
+echo "$sinif" > "$T/pencere/0x2"; bekle bagli; bak "oyun penceresi açıldı: izleyici ona bağlandı" '[ "$(izli)" = 1 ] && bagli'
+olc; bak "açılış işareti kalktığı hâlde açık oyun bekleniyor" '[ "$uyku" = 21600 ]'
+oyunac "$R"; sleep 1.5; bak "ikinci oyun, birincinin penceresini kendisinin sanmıyor" '[ "$(izli)" = 2 ] && ! bagli'
+echo "$sinif" > "$T/pencere/0x3"; bekle bagli; rm "$T/pencere/0x2"; sleep 2; olc; bak "biri kapandı, öteki açık: bekleniyor" '[ "$uyku" = 21600 ]'
+rm "$T/pencere/0x3"; bekle '[ "$(izli)" = 0 ]'; olc; bak "oyunlar kapandı, Chrome açık: beklenmiyor" '[ "$(izli)" = 0 ] && kill -0 $chrome && [ "$uyku" = 0 ]'
+# İki oyun tam aynı anda: ikisi de önce 0x6'ya bağlanır; 0x6 kapanınca 0x7 hâlâ açık
+oyunac "$R"; oyunac "$R"; bekle '[ "$(izli)" = 2 ]'; sleep 0.5; echo "$sinif" > "$T/pencere/.y"; cp "$T/pencere/.y" "$T/pencere/0x7"; mv "$T/pencere/.y" "$T/pencere/0x6"; bekle bagli; sleep 1.5
+rm "$T/pencere/0x6"; sleep 2; olc; bak "aynı anda açılan iki oyundan biri kapandı: bekleniyor" '[ "$(izli)" -ge 1 ] && [ "$uyku" = 21600 ]'
+rm "$T/pencere/0x7"; bekle '[ "$(izli)" = 0 ]'; olc; bak "ikisi de kapandı: beklenmiyor" '[ "$(izli)" = 0 ] && [ "$uyku" = 0 ]'
+# Boş dosyalar bakımı ne geciktirir ne de oyunu açık gösterir
+: > "$R/mranduvos-oyun.self"; : > "$R/mranduvos-oyun.999999999"; olc; bak "izleyicisi olmayan işaret dosyaları bekletmiyor" '[ "$uyku" = 0 ]'
+( cd "$R" && seq -f 'mranduvos-oyun.%g' 1 10000 | xargs touch ); : > "$R/mranduvos-oyun"
+t=$(date +%s%N); MRANDUVOS_EN_COK=3 "$B" "$T/is" cok "$T/k9" 0 >/dev/null; t=$(( ($(date +%s%N) - t) / 1000000 )); bak "10.000 boş işaret en çok beklemeyi uzatmıyor ($t ms)" 'grep -q "bitti cok" "$T/k9" && [ "$t" -lt 6000 ]'
+find "$R" -name 'mranduvos-oyun*' -delete; rm -f "$T"/pencere/0x5
 kill $chrome; wait $chrome 2>/dev/null; chrome=
 
 echo "10) Zamanlayıcı kapanırsa Timeshift'in cron işleri geri geliyor"

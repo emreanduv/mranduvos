@@ -1,10 +1,11 @@
 #!/bin/sh
-# Kendi oyunumuzun penceresi açık kaldıkça "oyun açık" işareti tutar, pencere kapanınca kaldırır; Chrome'un öteki pencereleri sayılmaz.
+# Kendi oyunumuzun penceresi açık kaldıkça yaşar, kapanınca biter; Chrome'un öteki pencereleri sayılmaz.
 #   oyun-izle   (mranduvos-oyun, pencereyi açmadan hemen önce arka planda başlatır)
-# İşaret: $XDG_RUNTIME_DIR/mranduvos-oyun.<bu sürecin numarası>. bakim-sirasi süreç yaşadıkça oyunu açık sayar.
+# bakim-sirasi bu süreç yaşadıkça oyunu açık sayar.
 # Pencere görülemezse (xprop yok, X11 değil) mranduvos-oyun'un 3 saatlik işareti kalır.
 command -v xprop >/dev/null 2>&1 && [ -d "$XDG_RUNTIME_DIR" ] || exit 0
 BEKLE="${MRANDUVOS_PENCERE_BEKLE:-180}"   # yavaş diskte ilk açılış bir dakikayı bulabiliyor
+bizim() { xprop -id "$1" WM_CLASS 2>/dev/null | grep -q '= "127\.0\.0\.1'; }
 pencereler() { xprop -root _NET_CLIENT_LIST 2>/dev/null | grep -o '0x[0-9a-f]*'; }
 bakildi=" $(pencereler | tr '\n' ' ')"   # önceden açık pencereler (başka bir oyun da olabilir) bu oyunun değildir
 w=
@@ -12,12 +13,14 @@ while [ -z "$w" ] && [ "$BEKLE" -gt 0 ]; do
   sleep 1; BEKLE=$((BEKLE - 1))
   for p in $(pencereler); do
     case "$bakildi" in *" $p "*) continue ;; esac
-    if xprop -id "$p" WM_CLASS 2>/dev/null | grep -q '= "127\.0\.0\.1'; then w="$p"; break; fi
+    if bizim "$p"; then w="$p"; break; fi
   done
 done
 [ -n "$w" ] || exit 0
-I="$XDG_RUNTIME_DIR/mranduvos-oyun.$$"
-trap 'rm -f "$I"' EXIT; trap 'exit 0' HUP INT TERM
-: > "$I" || exit 0
 rm -f "$XDG_RUNTIME_DIR/mranduvos-oyun"
-xprop -id "$w" -spy WM_CLASS >/dev/null 2>&1   # pencere kapanınca biter; arada işlemci kullanmaz
+while [ -n "$w" ]; do
+  xprop -id "$w" -spy WM_CLASS >/dev/null 2>&1   # pencere kapanınca biter; arada işlemci kullanmaz
+  sleep 1; w=
+  # İki oyun aynı anda açılınca iki izleyici aynı pencereye bağlanabilir: açık oyun penceresi kaldıkça beklenir
+  for p in $(pencereler); do if bizim "$p"; then w="$p"; break; fi; done
+done
