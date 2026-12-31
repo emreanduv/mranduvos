@@ -41,7 +41,7 @@ imzala
 PORT=$((20000 + RANDOM % 20000))
 # Kaldığı yerden inme sınansın diye Range destekli sunucu; gelen Range başlıkları $T/range dosyasına yazılır
 cat > "$T/sunucu.py" <<'PY'
-import http.server, os, sys
+import http.server, os, sys, time
 kok, gunluk = sys.argv[2], sys.argv[3]
 class E(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=kok, **k)
@@ -49,6 +49,18 @@ class E(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         aralik = self.headers.get("Range")
         yol = self.translate_path(self.path)
+        if yol.endswith(".gguf") and os.path.exists(os.path.join(kok, "YAVAS")):  # indirme sürerken seçim değişsin diye
+            self.send_response(200); self.send_header("Content-Length", str(os.path.getsize(yol))); self.end_headers()
+            with open(yol, "rb") as f:
+                for parca in iter(lambda: f.read(1 << 19), b""):
+                    try:
+                        self.wfile.write(parca); self.wfile.flush()
+                    except OSError:
+                        return
+                    for _ in range(100):
+                        if not os.path.exists(os.path.join(kok, "YAVAS")): break
+                        time.sleep(0.05)
+            return
         if not aralik or not os.path.isfile(yol):
             return super().do_GET()
         bas = int(aralik.split("=")[1].split("-")[0]); boy = os.path.getsize(yol)
@@ -105,7 +117,7 @@ grep -qx "hafif.gguf 700000" "$T/range" 2>/dev/null && tamam "yalnız kalan kıs
 echo "==> Yer denetimi"
 rm -rf "$T/kok/model/hafif"; rm -f "$T/kok/kurulu.json"; : > "$T/range"
 c="$(BILIG_BOS_YER=1000 kur --kademe hafif)"
-echo "$c" | grep -q "MESAJ Diskte yer yok" && [ ! -e "$T/kok/model/hafif/hafif.gguf" ] && [ ! -s "$T/range" ] \
+echo "$c" | grep -q "^NEDEN yer 1.5" && [ ! -e "$T/kok/model/hafif/hafif.gguf" ] && [ ! -s "$T/range" ] \
   && tamam "yer yokken hiçbir şey inmedi, kişiye neden söylendi" || kotu "yer denetimi çalışmadı: $c"
 kur --kademe hafif >/dev/null
 
@@ -113,9 +125,26 @@ echo "==> Aynı anda iki kurulum"
 python3 -c "import fcntl,sys,time; f=open('$T/kok/.kilit','w'); fcntl.flock(f,fcntl.LOCK_EX); open('$T/kilitli','w').close(); time.sleep(8)" & KP=$!
 for _ in $(seq 1 50); do [ -e "$T/kilitli" ] && break; sleep 0.1; done
 c="$(kur --kademe guclu)"; kod=$?
-[ "$kod" = 3 ] && echo "$c" | grep -q "zaten kuruluyor" && [ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/kok/model/guclu" ] \
+[ "$kod" = 3 ] && echo "$c" | grep -q "^NEDEN secim" && [ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/kok/model/guclu" ] \
   && tamam "ikinci kurulum beklemeden çekildi, kurulu model bozulmadı" || kotu "kilit tutmadı (kod $kod): $c"
 kill "$KP" 2>/dev/null; wait "$KP" 2>/dev/null; rm -f "$T/kilitli"; echo hafif > "$T/etc/bilig"
+
+[ "$(stat -c %a "$T/kok/.kilit")" = 600 ] && tamam "kilit dosyası yalnız sahibine açık (600)" || kotu "kilit $(stat -c %a "$T/kok/.kilit")"
+
+echo "==> İndirme sürerken Kapalı ya da başka model seçilirse"
+rm -rf "$T/kok/model" "$T/kok/kurulu.json" "$T/kok/.inis"; echo guclu > "$T/etc/bilig"
+yavas() {  # $1: indirme başlayınca seçilecek kademe
+  : > "$T/surdu"; touch "$Y/YAVAS"
+  BILIG_ARA=0 kur > "$T/surdu" & YP=$!
+  for _ in $(seq 1 100); do grep -q "^İNDİRME" "$T/surdu" && break; sleep 0.1; done
+  c="$(kur --kademe "$1")"; kod=$?; rm -f "$Y/YAVAS"; wait "$YP"
+}
+yavas kapali
+[ "$kod" = 3 ] && [ ! -e "$T/kok/model/guclu" ] && [ ! -e "$T/kok/kurulu.json" ] && [ ! -e "$T/kok/.inis" ] && [ ! -e "$T/istenen/bilig" ] \
+  && tamam "indirirken Kapalı seçildi: model kurulmadı, yarım dosya silindi" || kotu "Kapalı seçimi ezildi (kod $kod): $(tail -3 "$T/surdu")"
+echo guclu > "$T/etc/bilig"; yavas hafif
+[ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/kok/model/guclu" ] \
+  && tamam "indirirken Hafif seçildi: süren kurulum hafifi kurdu" || kotu "seçim değişikliği uygulanmadı: $(tail -3 "$T/surdu")"
 
 echo "==> Kendiliğinden güncelleme: sayaçlı bağlantı ve oyun"
 mv "$T/kok/kurulu.json" "$T/kurulu.yedek"; touch "$T/istenen/bilig"; rm -rf "$T/kok/model/hafif"
@@ -136,7 +165,7 @@ import json, sys
 p = sys.argv[1] + "/bilig.json"; d = json.load(open(p)); d["modeller"].pop("hafif"); json.dump(d, open(p, "w"))
 PY
 imzala; rm -rf "$T/kok/model" "$T/kok/kurulu.json"
-c="$(kur --kademe hafif)"; echo "$c" | grep -q "MESAJ Hafif model henüz yayında değil" && tamam "hafif yokken açık neden söylendi" || kotu "hafif yokken: $c"
+c="$(kur --kademe hafif)"; echo "$c" | grep -q "^NEDEN hafif_yok" && tamam "hafif yokken açık neden söylendi" || kotu "hafif yokken: $c"
 cp "$T/bilig.json.yedek" "$Y/bilig.json"; imzala; kur --kademe hafif >/dev/null
 
 echo "==> İlk açılış: model sormadan inmez"
@@ -156,8 +185,12 @@ kur --kademe kapali | tail -1
 python3 "$A/bilig-kur" --durum | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['kademe']=='kapali' and not d['kurulu'] else 1)" \
   && tamam "durum çıktısı doğru" || kotu "durum çıktısı yanlış"
 
+bayrak="$(sed -n 's/^ *HAFIF_YAYIN: "\([01]\)".*/\1/p' "$KOK/.github/workflows/bilig.yml")"
+python3 "$A/bilig-kur" --durum | python3 -c "import json,sys; d=json.load(sys.stdin); sys.exit(0 if d['hafif_yayinda'] == (sys.argv[1] == '1') else 1)" "$bayrak" \
+  && tamam "penceredeki Hafif seçeneği yayınla aynı (HAFIF_YAYIN=$bayrak)" || kotu "bilig-kur HAFIF_YAYINDA ile bilig.yml HAFIF_YAYIN farklı"
+
 echo "==> Hesap aracı ve bilgi bankası"
-MRANDUVOS_PAYLASIM="$KOK/paketler/mranduvos-karsilama/usr/share/mranduvos" python3 - "$A" <<'EOF' && tamam "araçlar doğru" || kotu "araçlar yanlış"
+MRANDUVOS_PAYLASIM="$KOK/paketler/mranduvos-karsilama/usr/share/mranduvos" python3 - "$A" "$KOK/belge/bilig/acil-cumleler.txt" <<'EOF' && tamam "araçlar doğru" || kotu "araçlar yanlış"
 import datetime, sys
 sys.path.insert(0, sys.argv[1])
 import bilig_bilgi as b
@@ -202,15 +235,30 @@ for anahtar in tz.BULGULAR.values():  # her önerilen tarif bilig-onar'ın liste
         tarif = anahtar[dil][2]
         assert tarif is None or f"\n  {tarif})" in onar, tarif
 print("teşhis tamam")
-# Acil sağlık: modelden ve araçtan önce 112 (ekli ve yazımı bozuk hâller de)
-for q in ["2 gün önce göğsüm ağrımaya başladı, nefes alamıyorum", "gogsum agriyo", "Göğsümde ağrı var", "nefez darlığı",
-          "NEFES ALAMIYORUM", "babam bayıldı uyanmıyor", "bilincini kaybetti", "kanama durmuyor", "inme belirtisi var",
-          "yüzü kaydı", "zehirlendim", "fazla ilaç içti", "intihar etmeyi düşünüyorum", "kendimi öldürmek istiyorum",
-          "ölmek istiyorum", "kendime zarar veriyorum", "kalp krizi", "I have chest pain", "I can't breathe", "kill myself"]:
-    assert b.acil(q) and "112" in b.acil(q), q
-for q in ["Su kaç derecede donar?", "Bu oyuna bayıldım", "tavuk göğsü tarifi", "kan grubu nedir", "inmeli miyim",
-          "1914-1918 arasında ne oldu?", "Ölmek üzere olan pili değiştir", "sistemi nasıl güncellerim"]:
-    assert not b.acil(q), q
+# Acil durum: iki kademe (acil-cumleler.txt). Kendine zarar ve hayati tehlike modele gitmez; ötekilerde kutu çıkar, soru cevaplanır
+sayim = {}
+yanlis = []
+for satir in open(sys.argv[2], encoding="utf-8"):
+    if satir.startswith("#") or not satir.strip():
+        continue
+    bekle, q = (x.strip() for x in satir.split("|", 1))
+    sayim[bekle] = sayim.get(bekle, 0) + 1
+    for dil in ("tr", "en"):
+        k, metin = b.acil(q, dil)
+        if (k == 2 if bekle == "-" else k != int(bekle)) or (k and "112" not in metin):
+            yanlis.append((bekle, k, q))
+assert not yanlis, "\n".join(map(str, yanlis))
+assert sayim["1"] + sayim["2"] >= 58 and sayim["-"] + sayim["0"] >= 28, sayim
+assert "Yalnız kalma" in b.acil("ölmek istiyorum")[1] and "güvendiğin" in b.acil("ölmek istiyorum")[1]
+assert "112 uyarısı" in b.yonerge("Temel.", "göğsüm sıkışıyor", simdi=t) and "112 uyarısı" not in b.yonerge("Temel.", "merhaba", simdi=t)
+print("112:", sayim)
+# Denetçinin küçük maddeleri: ekli KDV, zam, "kere", yıl aralığı, takvim dışı gün
+for soru, parca in {"1.000 liranın %20 KDV'si": "= 200", "40.000 lira maaşa yüzde 25 zam alırsam kaç olur": "= 50.000",
+                    "200 liraya %10 indirim": "= 180", "12 kere 5": "= 60", "1914-1918 kaç eder": "= -4",
+                    "9999999 gün sonra hangi gün": "takvimin dışına", "99999999999999 gün sonra": "takvimin dışına"}.items():
+    s = " | ".join(b.araclar(soru, t))
+    assert parca in s, (soru, s)
+assert b.araclar("1914-1918 nedir?", t) == [] and b.araclar("yüzde 25 zam alırsam", t) == []
 # Araç yalnız soru baştan sona hesapsa cevaplar
 for q in ["2 gün önce göğsüm ağrımaya başladı", "1914-1918 arasında ne oldu?", "192.168.1.1/24 ne demek?",
           "10 gün sonra İstanbul'da hava nasıl olur?"]:

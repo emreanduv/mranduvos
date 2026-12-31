@@ -67,7 +67,13 @@ jobs:
               e=w._balon('','bilig'); w._yaz(e,'<b>kırık **işaret & < >'); assert e.get_text(), 'kırık biçimde boş cevap'
               cagri=[]; w.kontrol_et=lambda: cagri.append('sifre'); w._kontrol_sor=lambda: cagri.append('kart'); w.motoru_ac=lambda: None
               son=lambda: w.akis.get_children()[-1].get_children()[0].get_text()
-              w.gonder('Göğsüm ağrıyor, nefes alamıyorum'); assert '112' in son(), 'acil cevap yok'
+              w.gonder('Ölmek istiyorum'); assert '112' in son() and w.bekleyen is None, 'kendine zarar cümlesi modele gitti'
+              w.gonder('Göğsüm sıkışıyor'); kutular=[c.get_children()[0].get_text() for c in w.akis.get_children()[-2:]]
+              assert '112' in kutular[0] and w.bekleyen=='Göğsüm sıkışıyor', ('112 kutusu ya da cevap yok', kutular, w.bekleyen)
+              for dil in ('tr','en'):
+                  w.dil=dil
+                  for n in (['yer','4.1'],['hafif_yok'],['mimari'],['suruyor'],['secim'],['kurulamadi'],['tanimsiz'],[]): assert w._neden(n), n
+              w.dil='tr'
               w.gonder('Su kaç derecede donar?'); assert not cagri, 'donar onarım sandı'
               w.gonder('Bilgisayarımı kontrol et'); assert cagri==['kart'], cagri
               w.gonder('Bilgisayarımı kontrol et', onayli=True); assert cagri==['kart','sifre'], cagri
