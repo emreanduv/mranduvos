@@ -51,7 +51,8 @@
    "tr": [
     "Yedek alınıyor mu?",
     "Kendi dosyalarımı nasıl yedeklerim?",
-    "Sistemi eski haline nasıl döndürürüm?"
+    "Sistemi eski haline nasıl döndürürüm?",
+    "Güncelleme bir şeyi bozduysa eski haline nasıl dönerim?"
    ],
    "en": [
     "Does the system make backups?"
@@ -126,7 +127,9 @@
    "tr": [
     "Mr. Anduv! oyunları nerede?",
     "Kervan Yolu'nu nasıl açarım?",
-    "Oyunlar internetsiz çalışır mı?"
+    "Oyunlar internetsiz çalışır mı?",
+    "Kaptan Mecit nasıl kurulur?",
+    "CBM oyununu nasıl açarım?"
    ],
    "en": [
     "Where are the Mr. Anduv! games?"
@@ -240,7 +243,8 @@
   "dosya ara": {
    "tr": [
     "Dosya nasıl ararım?",
-    "Bir dosyanın içine açmadan bakabilir miyim?"
+    "Bir dosyanın içine açmadan bakabilir miyim?",
+    "Bir dosyanın içinde kelime nasıl ararım?"
    ],
    "en": [
     "How do I search for a file?"
@@ -470,7 +474,8 @@
   "bellek": {
    "tr": [
     "Görev yöneticisi nasıl açılır?",
-    "Kaç GB belleğim var?"
+    "Kaç GB belleğim var?",
+    "Çalışan programları nasıl görürüm?"
    ],
    "en": [
     "How do I open the task manager?"
@@ -626,6 +631,61 @@
    "sinav": "Türk Linux dağıtımlarını sayar mısın?",
    "olmali": [
     "Pardus"
+   ]
+  },
+  "yazı boyutu": {
+   "tr": [
+    "Yazılar çok küçük, nasıl büyütürüm?",
+    "Yazı boyutunu nereden değiştiririm?"
+   ],
+   "en": [
+    "How do I make the text bigger?"
+   ],
+   "sinav": "Ekrandaki yazıları büyütmek istiyorum",
+   "olmali": [
+    "DPI",
+    "Yazı Tipleri"
+   ]
+  },
+  "dosya taşı": {
+   "tr": [
+    "Bir dosyayı başka klasöre nasıl taşırım?",
+    "Dosya taşıma nasıl yapılır?"
+   ],
+   "en": [
+    "How do I move a file to another folder?"
+   ],
+   "sinav": "Dosyayı başka bir klasöre taşımak istiyorum",
+   "olmali": [
+    "Ctrl+X"
+   ]
+  },
+  "bluetooth": {
+   "tr": [
+    "Bluetooth kulaklığımı nasıl bağlarım?",
+    "Bluetooth açılmıyor"
+   ],
+   "en": [
+    "How do I connect a Bluetooth device?"
+   ],
+   "sinav": "Bluetooth hoparlörü nasıl eşleştiririm?",
+   "olmali": [
+    "Bluetooth Yöneticisi",
+    "Eşleştir"
+   ]
+  },
+  "parlaklık": {
+   "tr": [
+    "Ekran parlaklığını nasıl ayarlarım?",
+    "Ekran çok parlak"
+   ],
+   "en": [
+    "How do I change the brightness?"
+   ],
+   "sinav": "Parlaklığı azaltmak istiyorum",
+   "olmali": [
+    "monitör",
+    "parlaklık tuş"
    ]
   }
  },

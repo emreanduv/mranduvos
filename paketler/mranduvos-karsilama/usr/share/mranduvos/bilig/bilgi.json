@@ -64,10 +64,15 @@
     "geri döndür",
     "geri al",
     "snapshot",
-    "anlık görüntü"
+    "anlık görüntü",
+    "eski hale",
+    "güncelleme boz",
+    "güncellemeden sonra",
+    "önceki sürüm",
+    "güncelleme sonrası"
    ],
-   "tr": "Timeshift sistem dosyalarının yedeğini kendiliğinden alır (günlük 5, haftalık 2, açılış 3; kişisel dosyalar hariç). Karşılama → Başla → Yedekleme.",
-   "en": "Timeshift backs up system files automatically (5 daily, 2 weekly, 3 boot; personal files excluded). Welcome → Start → Backup.",
+   "tr": "Timeshift sistem dosyalarının yedeğini kendiliğinden alır (günlük 5, haftalık 2, açılış 3; kişisel dosyalar hariç). Güncelleme bir şeyi bozduysa: Karşılama → Başla → Yedekleme, bozulmadan önceki tarihi seç, Geri yükle'ye bas; bilgisayar yeniden başlar, belgelerin değişmez. Son yedeğin tarihi aynı pencerede yazar.",
+   "en": "Timeshift backs up system files on its own (5 daily, 2 weekly, 3 boot; personal files are not included). If an update broke something: Welcome → Start → Backup, pick a date before the problem, press Restore; the computer restarts and your documents stay as they are. The date of the last backup is shown in the same window.",
    "kaynak": "Karşılama → Başla → Yedekleme"
   },
   {
@@ -142,10 +147,29 @@
     "bizim oyun",
     "oyunlar",
     "oyun",
-    "internetsiz oyna"
+    "internetsiz oyna",
+    "kervan yolu",
+    "champion battle",
+    "champion battle manager",
+    "cbm",
+    "menajerlik oyunu",
+    "nutuk salonu",
+    "yaşam rehberi",
+    "legend heads",
+    "dönen sofra",
+    "kurt yolu",
+    "yokuş yolu",
+    "yel kanadı",
+    "karagöz hacivat",
+    "demir kağnı",
+    "gökalp",
+    "kervansaray",
+    "gezi pasaportu",
+    "saat vitrini",
+    "mevzuat rehberi"
    ],
-   "tr": "Mr. Anduv! oyun ve uygulamaları MrAnduvOS'ta tam ve ücretsiz, internetsiz çalışır: Karşılama → Oyunlar → Mr. Anduv! oyunları.",
-   "en": "Mr. Anduv! games and apps are complete and free on MrAnduvOS and work offline: Welcome → Games → Mr. Anduv! games.",
+   "tr": "Mr. Anduv! oyun ve uygulamaları MrAnduvOS'ta hazır gelir; tam, ücretsiz ve internetsiz çalışır. Açmak için: Karşılama → Oyunlar → Mr. Anduv! oyunları, sonra oyunun adına tıkla. İçinde Kaptan Mecit, Champion Battle Manager (CBM, futbol menajerliği), Kervan Yolu, Malazgirt Akıncıları, Tamga Yolu, Nutuk Salonu, Yaşam Rehberi ve diğerleri var. Yeni sürümleri kendiliğinden gelir.",
+   "en": "Mr. Anduv! games and apps come with MrAnduvOS; they are complete, free and work offline. To open one: Welcome → Games → Mr. Anduv! games, then click its name. They include Kaptan Mecit, Champion Battle Manager (CBM, football management), Kervan Yolu, Malazgirt Akıncıları, Tamga Yolu, Nutuk Salonu and Yaşam Rehberi. New versions arrive on their own.",
    "kaynak": "Karşılama → Oyunlar"
   },
   {
@@ -227,9 +251,10 @@
     "yardımcı",
     "konuşmalar",
     "internete bağlı",
-    "verilerim"
+    "verilerim",
+    "bilig ne demek"
    ],
-   "tr": "Ben Bilig: MrAnduvOS'un yerleşik Türkçe yardımcısıyım, bilgisayarında internetsiz çalışırım, konuşmalar hiçbir yere gitmez. Windows+A ile açılırım. Modeli sen \"Bilig'i kur\" deyince indiririm (≈2,6 GB, bir kez); sormadan indirmem. Model ayarı (Otomatik / Hafif / Güçlü / Kapalı) pencerenin sağ üstündeki ayarlarda.",
+   "tr": "Ben Bilig (Eski Türkçede \"bilgi\" demektir; Kutadgu Bilig'deki gibi): MrAnduvOS'un yerleşik Türkçe yardımcısıyım, bilgisayarında internetsiz çalışırım, konuşmalar hiçbir yere gitmez. Windows+A ile açılırım. Modeli sen \"Bilig'i kur\" deyince indiririm (≈2,6 GB, bir kez); sormadan indirmem. Model ayarı (Otomatik / Hafif / Güçlü / Kapalı) pencerenin sağ üstündeki ayarlarda.",
    "en": "I am Bilig, MrAnduvOS's built-in assistant. I run offline on your computer; conversations never leave it. Open me with Windows+A. I download the model only when you press \"Install Bilig\" (≈2.6 GB, once). Model setting (Automatic / Light / Strong / Off) is in the settings at the top right of the window.",
    "kaynak": "Bilig → Ayarlar"
   },
@@ -277,10 +302,14 @@
     "dosya",
     "preview",
     "ararım",
-    "aramak"
+    "aramak",
+    "kelime ara",
+    "dosyanın içinde",
+    "içinde kelime",
+    "içinde geçen"
    ],
-   "tr": "Windows+Boşluk uygulama arar, Windows+F dosya arar (Catfish). Dosya seçiliyken Boşluk tuşu dosyaya hızlı bakar.",
-   "en": "Windows+Space searches apps, Windows+F searches files (Catfish). With a file selected, Space gives a quick look.",
+   "tr": "Dosya aramak için Windows+F (Catfish): adını yaz. Dosyanın içinde geçen kelimeyi aramak için aynı pencerede \"Dosya içeriğini ara\" seçeneğini aç. Windows+Boşluk uygulama arar. Dosya seçiliyken Boşluk tuşu dosyaya hızlı bakar.",
+   "en": "To find a file press Windows+F (Catfish) and type its name. To find a word inside files, turn on \"Search file contents\" in the same window. Windows+Space searches apps. With a file selected, the Space key previews it.",
    "kaynak": ""
   },
   {
@@ -544,10 +573,15 @@
     "görev yönetici",
     "yavaşlatan",
     "yavaş program",
-    "program bul"
+    "program bul",
+    "çalışan program",
+    "açık program",
+    "programı kapat",
+    "program kapanmıyor",
+    "yanıt vermiyor"
    ],
-   "tr": "Görev yöneticisi: Ctrl+Shift+Esc. Uçbirimde free -h bellek, nproc çekirdek sayısını gösterir. MrAnduvOS diske takas yerine sıkıştırılmış bellek (zram) kullanır.",
-   "en": "Task manager: Ctrl+Shift+Esc. In a terminal, free -h shows memory and nproc shows cores. MrAnduvOS uses compressed memory (zram) instead of disk swap.",
+   "tr": "Çalışan programları görmek ve takılanı kapatmak için Görev Yöneticisi: Ctrl+Shift+Esc; programı seç, sağ tıkla, sonlandır. Uçbirimde free -h bellek, nproc çekirdek sayısını gösterir. MrAnduvOS diske takas yerine sıkıştırılmış bellek (zram) kullanır.",
+   "en": "To see running programs and close a stuck one, open Task Manager: Ctrl+Shift+Esc; select the program, right-click, terminate. In a terminal free -h shows memory and nproc the number of cores. MrAnduvOS uses compressed memory (zram) instead of swapping to disk.",
    "kaynak": ""
   },
   {
@@ -717,6 +751,67 @@
    "tr": "Türk Linux ailesi: Pardus (TÜBİTAK ULAKBİM), Pisi Linux, Türkmen Linux, Milis Linux. Karşılama → Sistem sayfasında bağlantıları var; MrAnduvOS Pardus'un bazı açık kaynak araçlarını kullanır.",
    "en": "The Turkish Linux family: Pardus (TÜBİTAK ULAKBİM), Pisi Linux, Türkmen Linux, Milis Linux. Links are on the Welcome → System page; MrAnduvOS uses some Pardus open-source tools.",
    "kaynak": "Karşılama → Sistem"
+  },
+  {
+   "anahtar": [
+    "yazı boyutu",
+    "yazılar küçük",
+    "yazı küçük",
+    "yazıları büyüt",
+    "yazıyı büyüt",
+    "büyüt",
+    "yazı tipi",
+    "ölçek",
+    "okuyamıyorum",
+    "font size",
+    "text size",
+    "bigger text",
+    "dpi"
+   ],
+   "tr": "Yazıları büyütmek için Ayarlar → Görünüm → Yazı Tipleri: \"Özel DPI ayarları\"nı işaretle, 96 yerine 120 yaz (daha büyüğü için 144). Açık programlar yeniden açılınca değişir. Tarayıcıda yalnız sayfayı büyütmek için Ctrl ve +.",
+   "en": "To make text bigger: Settings → Appearance → Fonts, tick \"Custom DPI setting\" and enter 120 instead of 96 (144 for even bigger). Open programs change when reopened. In the browser, Ctrl and + enlarges only the page.",
+   "kaynak": "Ayarlar → Görünüm → Yazı Tipleri"
+  },
+  {
+   "anahtar": [
+    "dosya taşı",
+    "dosya kopyala",
+    "taşırım",
+    "taşıma",
+    "kopyalarım",
+    "dosyayı başka",
+    "move a file",
+    "copy a file",
+    "yeni klasör",
+    "dosya sil",
+    "çöp kutusu"
+   ],
+   "tr": "Dosya taşımak için Windows+E ile dosyaları aç, dosyaya tıkla, Ctrl+X (kes), gideceği klasöre gir, Ctrl+V (yapıştır). Kopyalamak için Ctrl+X yerine Ctrl+C. Silinen dosya çöp kutusuna gider, oradan geri alınır.",
+   "en": "To move a file, open Files with Windows+E, click the file, press Ctrl+X (cut), open the target folder and press Ctrl+V (paste). To copy, use Ctrl+C instead of Ctrl+X. Deleted files go to the trash and can be restored from there.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "bluetooth",
+    "kablosuz kulaklık",
+    "eşleştir",
+    "pair"
+   ],
+   "tr": "Bluetooth için sağ alttaki Bluetooth simgesine tıkla ya da menüden Bluetooth Yöneticisi'ni aç. Aygıtı eşleştirme durumuna al, Ara'ya bas, çıkan aygıtı seçip Eşleştir de. Simge yoksa bilgisayarda Bluetooth alıcısı olmayabilir.",
+   "en": "For Bluetooth click the Bluetooth icon at the bottom right or open Bluetooth Manager from the menu. Put the device in pairing mode, press Search, select it and choose Pair. If there is no icon, the computer may not have a Bluetooth adapter.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "parlaklık",
+    "parlak",
+    "brightness",
+    "ekranı kıs",
+    "ekran çok aydınlık"
+   ],
+   "tr": "Dizüstünde parlaklık, klavyedeki parlaklık tuşlarıyla ya da sağ alttaki güç simgesinden ayarlanır. Masaüstü bilgisayarda parlaklık monitörün kendi düğmelerinden ayarlanır. Akşam gözünü yormasın diye gece ışığı açık gelir.",
+   "en": "On a laptop, change brightness with the brightness keys or from the power icon at the bottom right. On a desktop computer, use the monitor's own buttons. Night light is on by default to ease your eyes in the evening.",
+   "kaynak": ""
   }
  ]
 }

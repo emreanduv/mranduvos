@@ -637,6 +637,11 @@ class Pencere(Gtk.ApplicationWindow):
             self._balon(cevap, "bilig")
             self.gecmis.append((soru, cevap))
             return
+        sabit = bilig_bilgi.alinti_istegi(soru, self.dil)
+        if sabit:  # ayet, meal, hadis, Nutuk metni: ezberden yazılmaz
+            self._balon(sabit, "bilig")
+            self.gecmis.append((soru, sabit))
+            return
         if not self.motor:
             self.motoru_ac()
         if not getattr(self, "hazir", False):
@@ -675,7 +680,7 @@ class Pencere(Gtk.ApplicationWindow):
     def _uretim_bitti(self, soru, etiket, biriken, hata):
         self.uretiyor = False
         self.dugme.set_label(self.m("gonder"))
-        cevap = "".join(biriken).strip()
+        cevap = bilig_bilgi.kaynak_temizle("".join(biriken).strip(), soru, self.dil)
         if self.iptal.is_set():
             cevap = (cevap + " " + self.m("kesildi")).strip()
         if hata and not cevap:
