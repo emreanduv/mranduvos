@@ -17,6 +17,10 @@ if [ "$1" = configure ]; then
     systemctl enable mranduvos-guncelle.timer >/dev/null 2>&1 || \
       ln -sf /lib/systemd/system/mranduvos-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-guncelle.timer
     zamanla mranduvos-guncelle.timer
+    # Yalnız deneme kanalında iş yapar (belge/KANAL.md)
+    systemctl enable mranduvos-deneme.timer >/dev/null 2>&1 || \
+      ln -sf /lib/systemd/system/mranduvos-deneme.timer /etc/systemd/system/timers.target.wants/mranduvos-deneme.timer
+    zamanla mranduvos-deneme.timer
     # Mr. Anduv! oyunları saatte bir: yalnız değişen oyun indirilir (Emre, 25 Ara 2026)
     systemctl enable mranduvos-oyun-guncelle.timer >/dev/null 2>&1 || \
       ln -sf /lib/systemd/system/mranduvos-oyun-guncelle.timer /etc/systemd/system/timers.target.wants/mranduvos-oyun-guncelle.timer
@@ -25,6 +29,9 @@ if [ "$1" = configure ]; then
   systemctl enable mranduvos-yedek.timer >/dev/null 2>&1 || \
     ln -sf /lib/systemd/system/mranduvos-yedek.timer /etc/systemd/system/timers.target.wants/mranduvos-yedek.timer
   zamanla mranduvos-yedek.timer
+  systemctl enable mranduvos-cokme-ozeti.timer >/dev/null 2>&1 || \
+    ln -sf /lib/systemd/system/mranduvos-cokme-ozeti.timer /etc/systemd/system/timers.target.wants/mranduvos-cokme-ozeti.timer
+  zamanla mranduvos-cokme-ozeti.timer
   # zaten açık olan zamanlayıcı yeni eklenen yardımcısını kendisi başlatmaz
   systemctl start mranduvos-yedek-cron.service >/dev/null 2>&1 || true
   # yardımcı zaten açıksa start bir şey yapmaz; arada Timeshift elle çalışıp cron işlerini geri yazmış olabilir

@@ -59,19 +59,26 @@ METIN = {
         "kuruluyor": "İndiriliyor…",
         "kuruldu": "Bilig hazır.",
         "kurulamadi": "Bilig kurulamadı: internet bağlantısını ve boş yeri denetle, sonra yeniden dene.",
-        "bellek_az": "Bu bilgisayarın belleği Bilig için az ({gb} GB; en az 3,5 GB). İstersen Ayarlar'dan Hafif modeli seçebilirsin.",
+        "bellek_az": "Bu bilgisayarın belleği Bilig için az ({gb} GB; en az 3,5 GB).",
         "kapali": "Bilig kapalı. Açmak için sağ üstteki ayarlardan bir model seç.",
         "canli": "Bilig kurulu sistemde çalışır. MrAnduvOS'u kurduktan sonra Windows+A ile açılır.",
         "ayarlar": "Ayarlar",
         "model": "Model",
         "otomatik": "Otomatik (önerilen)",
         "hafif": "Hafif · Kumru-2B (4 GB bellek)",
+        "henuz_yok": "henüz yayında değil",
+        "hafif_yok": "Bu bilgisayarın belleği {gb} GB. Buna uygun Hafif model henüz yayında değil. Güçlü modeli sağ üstteki ayarlardan seçebilirsin; bellek dolarsa bilgisayar yavaşlar.",
+        "h_mimari": "Bilig bu işlemcide henüz çalışmıyor.",
+        "h_yer": "Diskte yer yok: Bilig için {gb} GB boş yer gerekiyor.",
+        "h_suruyor": "Bilig zaten kuruluyor; bitince yeniden dene.",
+        "h_secim": "Bir kurulum sürüyordu; seçimin kaydedildi, süren kurulum buna uyacak.",
         "guclu": "Güçlü · cisimcik-4b (8 GB bellek)",
         "kapali_s": "Kapalı (modeli sil, yer aç)",
         "gpu": "Ekran kartını kullan",
         "hafif_ad": "Hafif",
         "guclu_ad": "Güçlü",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_satir": "Acil durumda 112'yi ara. Bilig acil yardım çağıramaz.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
         "kontrol_soru": "Bilgisayarını kontrol etmemi ister misin? Sorun raporunu alırım (yönetici şifresi istenir; rapor yalnız okur, hiçbir şeyi değiştirmez), bildiğim sorunları açıklarım.",
         "kontrol_dugme": "Bilgisayarımı kontrol et",
@@ -105,19 +112,26 @@ METIN = {
         "kuruluyor": "Downloading…",
         "kuruldu": "Bilig is ready.",
         "kurulamadi": "Bilig could not be installed: check the internet connection and free disk space, then try again.",
-        "bellek_az": "This computer has too little memory for Bilig ({gb} GB; at least 3.5 GB). You can pick the Light model in Settings.",
+        "bellek_az": "This computer has too little memory for Bilig ({gb} GB; at least 3.5 GB).",
         "kapali": "Bilig is off. To turn it on, pick a model in the settings at the top right.",
         "canli": "Bilig runs on the installed system. After installing MrAnduvOS, open it with Windows+A.",
         "ayarlar": "Settings",
         "model": "Model",
         "otomatik": "Automatic (recommended)",
         "hafif": "Light · Kumru-2B (4 GB memory)",
+        "henuz_yok": "not published yet",
+        "hafif_yok": "This computer has {gb} GB of memory. The Light model that fits it is not published yet. You can pick the Strong model in the settings at the top right; the computer slows down if memory runs out.",
+        "h_mimari": "Bilig does not run on this processor yet.",
+        "h_yer": "Not enough disk space: Bilig needs {gb} GB free.",
+        "h_suruyor": "Bilig is already being installed; try again when it finishes.",
+        "h_secim": "An installation was running; your choice is saved and it will follow it.",
         "guclu": "Strong · cisimcik-4b (8 GB memory)",
         "kapali_s": "Off (delete the model, free space)",
         "gpu": "Use the graphics card",
         "hafif_ad": "Light",
         "guclu_ad": "Strong",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_satir": "In an emergency call 112, or your local emergency number. Bilig cannot call for help.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
         "kontrol_soru": "Shall I check your computer? I'll take a problem report (an admin password is asked; the report only reads, it changes nothing) and explain the problems I know.",
         "kontrol_dugme": "Check my computer",
@@ -144,6 +158,7 @@ headerbar button:hover { background: #22305A; }
 .oneri:hover { border-color: #E30A17; box-shadow: 0 0 14px rgba(227,10,23,0.25); }
 .balon-ben { background-color: #3A1420; color: #FFFFFF; border: 1px solid #6B1E2C; border-radius: 14px; padding: 10px 14px; }
 .balon-bilig { background-color: #182241; color: #E8ECF6; border: 1px solid #2E3F72; border-radius: 14px; padding: 10px 14px; }
+.balon-acil { background-color: #5A0B14; color: #FFFFFF; border: 2px solid #E30A17; border-radius: 14px; padding: 10px 14px; }
 .balon-not { color: #AEB8D4; font-size: 12px; font-style: italic; }
 .giris { background: #182241; color: #FFFFFF; border: 1px solid #2E3F72; border-radius: 12px; padding: 10px 12px; caret-color: #FFCC00; }
 .giris:focus { border-color: #E30A17; }
@@ -154,6 +169,7 @@ headerbar button:hover { background: #22305A; }
 .imza { color: #8A96B8; font-size: 11px; }
 .imza-yil { color: #FFCC00; font-weight: 800; font-size: 11px; letter-spacing: 2px; }
 .uyari { color: #8A96B8; font-size: 11px; }
+.acil-satir { color: #FFB3B8; font-size: 0.95em; font-weight: 700; }
 .sayacli { color: #F5C26B; }
 progressbar trough { background: #182241; min-height: 8px; border-radius: 4px; }
 progressbar progress { background: #E30A17; min-height: 8px; border-radius: 4px; }
@@ -229,7 +245,10 @@ class Pencere(Gtk.ApplicationWindow):
         self.kur_notu = None
         self.hazirlaniyor_balonu = None
         self.karsilama_kutusu = None
-        self.set_default_size(720, 760)
+        # 112 satırı en altta: pencere en kısa ekranın çalışma alanına (panel hariç) sığmalı
+        ekran = Gdk.Display.get_default()
+        alan = min((ekran.get_monitor(i).get_workarea().height for i in range(ekran.get_n_monitors())), default=820)
+        self.set_default_size(720, min(760, alan - 60))
         self.set_icon_name("mranduvos-bilig")
         saglayici = Gtk.CssProvider()
         saglayici.load_from_data(CSS)
@@ -258,6 +277,11 @@ class Pencere(Gtk.ApplicationWindow):
             self.kok.remove(c)
 
     def _alt_bant(self):
+        dis = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # Her sayfada, modelden ve desenlerden bağımsız: ikisi de kaçırsa bile kişi numarayı görür
+        acil = Gtk.Label(label=self.m("acil_satir"), wrap=True, justify=Gtk.Justification.CENTER, margin_top=4)
+        acil.get_style_context().add_class("acil-satir")
+        dis.pack_start(acil, False, False, 0)
         bant = Gtk.Box(spacing=6, margin_start=16, margin_end=16, margin_top=6, margin_bottom=6)
         bant.get_style_context().add_class("alt-bant")
         uyari = Gtk.Label(label=self.m("uyari"), xalign=0)
@@ -269,7 +293,8 @@ class Pencere(Gtk.ApplicationWindow):
         yil.get_style_context().add_class("imza-yil")
         bant.pack_end(yil, False, False, 0)
         bant.pack_end(imza, False, False, 0)
-        return bant
+        dis.pack_start(bant, False, False, 0)
+        return dis
 
     def yukle(self):
         """Duruma göre sayfa: canlı USB, kurulum, kapalı ya da sohbet."""
@@ -304,6 +329,8 @@ class Pencere(Gtk.ApplicationWindow):
             return self._bilgi_sayfasi(self.m("kapali"))
         if d and not d.get("secim"):
             return self._bilgi_sayfasi(self.m("bellek_az", gb=d.get("bellek_gb", "?")))
+        if d and not d.get("yayinda", True):  # kurulamayacak model için düğme ve şifre penceresi gösterilmez
+            return self._bilgi_sayfasi(self.m("hafif_yok", gb=d.get("bellek_gb", "?")))
         boyut = "≈2,6 GB" if d.get("secim") == "guclu" else "≈1,4 GB"
         kutu = self._bilgi_sayfasi(self.m("kur_alt", boyut=boyut))
         kutu.get_children()[0].set_text(self.m("kur_baslik"))
@@ -378,8 +405,7 @@ class Pencere(Gtk.ApplicationWindow):
         satir = Gtk.Box()
         etiket = Gtk.Label(xalign=0, wrap=True, selectable=True, max_width_chars=64)
         etiket.set_line_wrap_mode(2)  # Pango.WrapMode.WORD_CHAR
-        etiket.get_style_context().add_class("balon-ben" if kim == "ben" else
-                                             "balon-not" if kim == "not" else "balon-bilig")
+        etiket.get_style_context().add_class({"ben": "balon-ben", "not": "balon-not", "acil": "balon-acil"}.get(kim, "balon-bilig"))
         self._yaz(etiket, metin)
         if kim == "ben":
             satir.pack_end(etiket, False, False, 0)
@@ -418,11 +444,15 @@ class Pencere(Gtk.ApplicationWindow):
         b = Gtk.Label(label=self.m("model"), xalign=0)
         b.get_style_context().add_class("kart-baslik")
         kutu.pack_start(b, False, False, 0)
-        su_an = durum().get("kademe", "otomatik")
+        d = durum()
+        su_an = d.get("kademe", "otomatik")
         ilk, radyolar = None, []
         for k in ("otomatik", "hafif", "guclu", "kapali"):
             r = Gtk.RadioButton.new_with_label_from_widget(ilk, self.m("kapali_s" if k == "kapali" else k))
             ilk = ilk or r
+            if k == "hafif" and d and not d.get("hafif_yayinda", True):
+                r.set_label(f"{self.m('hafif')} · {self.m('henuz_yok')}")
+                r.set_sensitive(False)
             r.set_active(k == su_an)
             radyolar.append((r, k))
             kutu.pack_start(r, False, False, 0)
@@ -483,8 +513,8 @@ class Pencere(Gtk.ApplicationWindow):
         if not metin:
             return False
         for satir in metin.splitlines():
-            if satir.startswith("MESAJ "):
-                self.kur_mesaji = satir[6:].strip()
+            if satir.startswith("NEDEN "):  # "NEDEN <kod> [GB]": kişiye kendi dilinde yazılır, ham hata gösterilmez
+                self.kur_mesaji = self._neden(satir.split()[1:])
                 continue
             if not satir.startswith("İNDİRME "):
                 continue
@@ -499,6 +529,14 @@ class Pencere(Gtk.ApplicationWindow):
                 self.ilerleme.set_fraction(y / 100)
                 self.ilerleme_yazi.set_text(yazi)
         return True
+
+    def _neden(self, p):
+        kod = p[0] if p else ""
+        if kod == "hafif_yok":
+            return self.m("hafif_yok", gb=durum().get("bellek_gb", "?"))
+        if kod == "yer":
+            return self.m("h_yer", gb=(p[1:] or ["?"])[0].replace(".", "," if self.dil == "tr" else "."))
+        return self.m("h_" + kod) if "h_" + kod in METIN[self.dil] else self.m("kurulamadi")
 
     def _kur_bitti(self, pid, durum_kodu):
         GLib.spawn_close_pid(pid)
@@ -581,9 +619,10 @@ class Pencere(Gtk.ApplicationWindow):
             self.karsilama_kutusu.destroy()
             self.karsilama_kutusu = None
         self._balon(soru, "ben")
-        acil = bilig_bilgi.acil(soru, self.dil)
-        if acil:  # acil sağlık: modelden ve araçtan önce, sabit 112 cevabı
-            self._balon(acil, "bilig")
+        kademe, acil = bilig_bilgi.acil(soru, self.dil)
+        if kademe:  # 112 her şeyden önce
+            self._balon(acil, "acil")
+        if kademe == 2:  # kendine zarar, süren hayati tehlike: yalnız sabit cevap, modele gitmez
             self.gecmis.append((soru, acil))
             return
         if onayli:

@@ -530,6 +530,13 @@
       "en": "Office and documents",
       "uygulamalar": [
         {
+          "ad": "NormCap",
+          "tur": "flatpak",
+          "kimlik": "com.github.dynobo.normcap",
+          "tr": "Canlı Metin gibi: ekrandaki resimden yazıyı seç ve kopyala (internetsiz)",
+          "en": "Like Live Text: select text from anything on screen and copy it (offline)"
+        },
+        {
           "ad": "ONLYOFFICE",
           "tur": "flatpak",
           "kimlik": "org.onlyoffice.desktopeditors",
@@ -701,6 +708,13 @@
       "tr": "İletişim ve internet",
       "en": "Communication and web",
       "uygulamalar": [
+        {
+          "ad": "LocalSend",
+          "tur": "flatpak",
+          "kimlik": "org.localsend.localsend_app",
+          "tr": "AirDrop gibi: aynı ağdaki telefona, Mac'e, Windows'a internetsiz dosya gönder (iPhone ve Android'de de var)",
+          "en": "Like AirDrop: send files to phones, Macs and PCs on the same network, no internet (also on iPhone and Android)"
+        },
         {
           "ad": "WhatsApp",
           "tur": "web",

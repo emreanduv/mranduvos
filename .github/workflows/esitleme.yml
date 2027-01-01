@@ -2,8 +2,8 @@ name: Gece Ufku ile eşitleme
 
 # MrAnduvOS'un ana teması ve Gece Ufku tek tema gibi gelişir (Kaptan Mecit ↔ Champion Battle Manager gibi).
 # Bu bekçi her gün emreanduv/turkiye-yuzyil'e bakar:
-#  - Gece Ufku çizimleri değişmişse ISO'yu ve kendini güncelleme paketlerini yeniden derletir
-#    (derleme tasarim/gece-ufku-esitle.sh ile çizimleri birebir alır; kurulu sistemler ertesi gün güncellenir).
+#  - Gece Ufku çizimleri değişmişse bir şey başlatmaz: pazartesi ve perşembe derlemesi çizimleri birebir alır
+#    (tasarim/gece-ufku-esitle.sh). Günlük derleme başlatsaydı deneme sürümünün 72 saati hiç dolmazdı (belge/KANAL.md).
 #  - Mühür değişmişse açılış, GRUB ve simge görsellerinin yeniden üretilmesi için iş kaydı açar
 #    (bu görseller yazı tipine bağlı; tasarim/uret.py Barlow Condensed kurulu makinede çalıştırılır).
 # Öbür yön turkiye-yuzyil'de: .github/workflows/esitleme.yml (MrAnduvOS manzaraları → Gece Ufku paketleri).
@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: read
-  actions: write
   issues: write
 
 concurrency:
@@ -27,32 +26,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Gece Ufku çizimleri değişti mi?
+      - name: Unutulmuş deneme var mı? (belge/KANAL.md)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p tasarim/duvar
-          bash tasarim/gece-ufku-esitle.sh yeni.txt
-          yeni="$(cat yeni.txt)"
-          etkin() {
-            local sayi
-            sayi="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/$1/runs?branch=main&per_page=100" --jq '.workflow_runs[] | select(.status != "completed") | .id')" || exit 1
-            [ -n "$sayi" ]
-          }
-          son="$(gh release list --exclude-pre-releases -L 40 --json tagName -q '[.[]|select(.tagName|startswith("iso-"))][0].tagName')"
-          eski=""
-          if [ -n "$son" ]; then
-            varlik="$(gh release view "$son" --json assets -q '.assets[] | select(.name=="gece-ufku-kaynak.txt") | .name')"
-            if [ -n "$varlik" ]; then eski="$(gh release download "$son" -p "$varlik" -O -)"; fi
-          fi
-          echo "Gece Ufku: $yeni · son ISO ($son): ${eski:-yok}"
-          if [ "$yeni" != "$eski" ]; then
-            if etkin iso.yml; then
-              echo "ISO derlemesi zaten sürüyor"
-            else
-              gh workflow run iso.yml --ref main
-            fi
-          fi
+          GH_REPO: ${{ github.repository }}
+        run: s=0; ./yayin/kararli.sh sirada || s=$?; [ $s = 4 ] || exit $s
       - name: Mühür değişti mi?
         if: ${{ !cancelled() }}
         env:

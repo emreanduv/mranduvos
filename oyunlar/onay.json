@@ -18,7 +18,7 @@
   "yasam-rehberi": {"commit": "6c499abdd6bbdf4cb206d11bdd4c3c36be46c2d6", "surum": "1.8.4", "derleme": "78", "tarih": "2026-12-27"},
   "nutuk-salonu": {"commit": "43a14ff998a3e179225d72668b76ace37052d7ad", "surum": "1.2.13", "derleme": "25", "tarih": "2026-12-27"},
   "denge": {"commit": "5fc7cea12be28520d6d369f63f7b9f5fddea2598", "surum": "1.1.3", "derleme": "12", "tarih": "2026-12-27"},
-  "champion-battle": {"commit": "8b17bbe24e202f1730d43cc9763173ee9414287d", "surum": "4.32.0", "derleme": "206", "tarih": "2026-12-30"},
+  "champion-battle": {"commit": "737eef503178b49bd89e427646e3d091ebb800d2", "surum": "4.36.1", "derleme": "212", "tarih": "2027-01-01"},
   "gezi-pasaportu": {"commit": "95dcda807b67070409c26669625e11c11c925da2", "surum": "1.0.2", "derleme": "7", "tarih": "2026-12-27"},
   "saat-vitrini": {"commit": "bc29c94ba543b54d81114924338cab542e7bfe35", "surum": "1.0.2", "derleme": "4", "tarih": "2026-12-27"},
   "firsat-vitrini": {"commit": "bc29c94ba543b54d81114924338cab542e7bfe35", "surum": "1.0.2", "derleme": "3", "tarih": "2026-12-27"}

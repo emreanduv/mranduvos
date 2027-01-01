@@ -18,7 +18,8 @@ Kullanım: bilig-kur [--kademe K] [--ilk | --guncelle | --iste | --durum]
   --durum     JSON durum (Sorun raporu ve Bilig penceresi için)
 Kendiliğinden işlerde (--ilk, --guncelle) sayaçlı (kotalı) bağlantıda indirilmez; indirme sürerken oyun açılırsa
 durur (yarım dosya kalır, bakım sırası ve yedek beklemez), bir sonraki günlük güncellemede kaldığı yerden sürer.
-Aynı anda iki kurulum çalışmaz (kilit); "MESAJ ..." satırları Bilig penceresinde kişiye gösterilir.
+Aynı anda iki kurulum çalışmaz (kilit). İndirme sürerken seçim değişirse (örneğin Kapalı) süren kurulum ona uyar.
+"NEDEN <kod>" satırlarını Bilig penceresi kişiye kendi dilinde yazar.
 """
 import fcntl
 import hashlib
@@ -40,7 +41,9 @@ ISTENEN = os.environ.get("BILIG_ISTENEN", "/var/lib/mranduvos/istenen/bilig")
 OYUN_ACIK = os.environ.get("BILIG_OYUN_ACIK", "/usr/lib/mranduvos/bakim-sirasi --oyun-acik").split()
 SAYACLI = os.environ.get("BILIG_SAYACLI")  # denemede "1" / "0"
 DOGRULA = os.environ.get("BILIG_DOGRULA", "/usr/lib/mranduvos/imza-dogrula")
+SECIM_ARA = float(os.environ.get("BILIG_ARA", "10"))  # indirme sürerken oyuna ve seçime kaç saniyede bir bakılır
 KURULU = os.path.join(KOK, "kurulu.json")
+HAFIF_YAYINDA = os.environ.get("BILIG_HAFIF_YAYINDA", "0") == "1"  # bilig.yml'deki HAFIF_YAYIN ile aynı olmalı (deneme bakar)
 KADEMELER = ("otomatik", "hafif", "guclu", "kapali")
 MIMARI = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine, os.uname().machine)
 
@@ -49,14 +52,18 @@ def yaz(metin):
     print(metin, flush=True)
 
 
-def mesaj(metin):
-    """Kişiye gösterilecek neden (Bilig penceresi MESAJ satırını okur)."""
+def neden(kod, metin):
+    """Kurulmama nedeni: metin günlüğe, "NEDEN <kod>" satırı Bilig penceresine (kişiye kendi dilinde yazar)."""
     yaz(metin)
-    yaz("MESAJ " + metin)
+    yaz("NEDEN " + kod)
 
 
 class OyunAcildi(Exception):
     pass
+
+
+class SecimDegisti(Exception):
+    """İndirme sürerken kişi başka bir model ya da Kapalı seçti."""
 
 
 def sayacli():
@@ -150,7 +157,12 @@ def sha(yol):
     return h.hexdigest()
 
 
-def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen, oyunda_dur=False):
+def secim_ayni(hedef):
+    if secim(kademe_oku()) != hedef:
+        raise SecimDegisti()
+
+
+def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen, hedef_kademe, oyunda_dur=False):
     """Kaldığı yerden devam eder; yüzdeyi yazar. Döner: inen bayt (toplam ilerleme için).
     oyunda_dur: kendiliğinden işte oyun açılınca durur (OyunAcildi), yarım dosya kalır."""
     bas = os.path.getsize(hedef) if os.path.exists(hedef) else 0
@@ -175,9 +187,10 @@ def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen, oyunda_dur=False):
         for parca in iter(lambda: r.read(1 << 20), b""):
             f.write(parca)
             indi += len(parca)
-            if oyunda_dur and time.monotonic() - bakildi > 10:
+            if time.monotonic() - bakildi > SECIM_ARA:
                 bakildi = time.monotonic()
-                if oyun_acik():
+                secim_ayni(hedef_kademe)
+                if oyunda_dur and oyun_acik():
                     raise OyunAcildi()
             yuzde = int(100 * (inen + indi) / max(toplam_bayt, 1))
             if yuzde != son:
@@ -230,12 +243,11 @@ def kaldir_model(haric=None):
 def kur(hedef_kademe, oz, tanim, oyunda_dur=False):
     motor = tanim["motor"].get(MIMARI)
     if not motor:
-        mesaj(f"Bilig bu işlemci mimarisinde ({MIMARI}) henüz yok")
+        neden("mimari", f"Bilig bu işlemci mimarisinde ({MIMARI}) henüz yok")
         return False
     model = tanim["modeller"].get(hedef_kademe)
     if not model:
-        mesaj("Hafif model henüz yayında değil. Bu bilgisayarın belleği Güçlü model için az olabilir; "
-              "Ayarlar'dan Güçlü seçilebilir." if hedef_kademe == "hafif" else f"Bilig: {hedef_kademe} modeli yayında yok")
+        neden(hedef_kademe + "_yok", f"Bilig: {hedef_kademe} modeli yayında yok")
         return False
     dosyalar = [motor] + model["dosyalar"]
     for d in dosyalar:
@@ -249,7 +261,7 @@ def kur(hedef_kademe, oz, tanim, oyunda_dur=False):
         return True
     toplam = sum(tanim.get("boyut", {}).get(d, 0) for d in gerek)
     if bos_yer(KOK) < toplam + 1.5 * 2**30:
-        mesaj(f"Diskte yer yok: Bilig için {toplam / 2**30:.1f} GB ve 1,5 GB pay gerekli.")
+        neden(f"yer {toplam / 2**30 + 1.5:.1f}", f"Diskte yer yok: Bilig için {toplam / 2**30:.1f} GB ve 1,5 GB pay gerekli.")
         return False
     yaz(f"Bilig: {model['ad']} kuruluyor ({toplam / 2**30:.1f} GB)")
     inis = os.path.join(KOK, ".inis")  # yarım inenler burada bekler, kaldığı yerden devam
@@ -257,11 +269,12 @@ def kur(hedef_kademe, oz, tanim, oyunda_dur=False):
     inen = 0
     for d in gerek:
         yol = os.path.join(inis, d)
-        inen = buyuk_indir(d, yol, oz[d], toplam, inen, oyunda_dur)
+        inen = buyuk_indir(d, yol, oz[d], toplam, inen, hedef_kademe, oyunda_dur)
         if sha(yol) != oz[d]:
             os.remove(yol)
             yaz(f"Bilig: {d} denetimi tutmadı, kurulmadı (bir sonraki denemede yeniden iner)")
             return False
+    secim_ayni(hedef_kademe)  # buradan sonrası birkaç saniye; değişirse main() bitince yeniden bakar
     yeni = dict(var.get("dosyalar", {}))
     if motor in gerek:
         hedef = os.path.join(KOK, "motor-" + oz[motor][:12])
@@ -314,7 +327,7 @@ def kur(hedef_kademe, oz, tanim, oyunda_dur=False):
 def durum():
     var = kurulu()
     k = kademe_oku()
-    return {"kademe": k, "secim": secim(k), "bellek_gb": round(bellek_gb(), 1), "mimari": MIMARI,
+    return {"kademe": k, "secim": secim(k), "yayinda": secim(k) != "hafif" or HAFIF_YAYINDA, "hafif_yayinda": HAFIF_YAYINDA, "bellek_gb": round(bellek_gb(), 1), "mimari": MIMARI,
             "kurulu": bool(var.get("model_yolu")) and os.path.exists(var.get("model_yolu", "")),
             "model": var.get("model"), "surum": var.get("surum"), "yarim": os.path.exists(ISTENEN),
             "bos_yer_gb": round(shutil.disk_usage("/var/lib").free / 2**30, 1), "sayacli": sayacli()}
@@ -336,14 +349,29 @@ def main(argv):
         yaz("Bilig kurulu sistemde çalışır (canlı USB'de kurulmaz)")
         return 0
     os.makedirs(KOK, exist_ok=True)
-    kilit = open(os.path.join(KOK, ".kilit"), "w")
+    # Yalnız sahibine açık: okuyabilen her kullanıcı kilidi tutup kurulumu engelleyebilirdi
+    kilit = os.open(os.path.join(KOK, ".kilit"), os.O_RDWR | os.O_CREAT, 0o600)
+    os.fchmod(kilit, 0o600)
     try:
         fcntl.flock(kilit, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        mesaj("Bilig zaten kuruluyor; bitince yeniden dene.")
+        neden("secim" if "--kademe" in argv else "suruyor", "Bilig zaten kuruluyor" +
+              ("; seçim kaydedildi, süren kurulum buna uyacak." if "--kademe" in argv else "; bitince yeniden dene."))
         return 3
+    for _ in range(5):  # kurulum sürerken seçim değiştiyse yeni seçime göre baştan
+        kod = uygula(argv)
+        if kod is not None and secim(kademe_oku()) == HEDEF[0]:
+            return kod
+    return 1
+
+
+HEDEF = [None]
+
+
+def uygula(argv):
+    """Seçili kademeyi kurar ya da kaldırır. None: indirme sürerken seçim değişti."""
     k = kademe_oku()
-    hedef = secim(k)
+    hedef = HEDEF[0] = secim(k)
     var = kurulu()
     if hedef is None:
         kaldir_model()
@@ -377,8 +405,11 @@ def main(argv):
     except OyunAcildi:
         yaz("Bilig: oyun açıldı, indirme durdu; kaldığı yerden bir sonraki güncellemede sürer")
         return 0
+    except SecimDegisti:
+        yaz("Bilig: seçim değişti, süren indirme bırakıldı")
+        return None
     except (OSError, urllib.error.URLError, RuntimeError, KeyError, ValueError, tarfile.TarError) as e:
-        mesaj(f"Bilig kurulamadı: {e}")
+        neden("kurulamadi", f"Bilig kurulamadı: {e}")
         return 1
     if ok:
         os.remove(ISTENEN)

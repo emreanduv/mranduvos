@@ -19,6 +19,8 @@ if [ "$1" = configure ]; then
   dpkg-divert --package mranduvos-tema --rename --divert "$XFCEV.debian" --add "$XFCEV" >/dev/null
   mkdir -p /usr/share/backgrounds/xfce
   ln -sfn /usr/share/backgrounds/mranduvos/gece-ufku.png "$XFCEV"
+  # os-release ve giriş yazısı kurulan sürümü göstersin, dpkg satıcısı MrAnduvOS olsun (yalnız MrAnduvOS'ta)
+  /usr/lib/mranduvos/kimlik yenile || true
   glib-compile-schemas /usr/share/glib-2.0/schemas || true
   /usr/lib/mranduvos/ikon-temasi-kur kur || true
   if command -v plymouth-set-default-theme >/dev/null; then

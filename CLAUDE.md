@@ -28,6 +28,12 @@ Motto bir rehberdir; arayüz metinlerine yazılmaz (kural 3: hissettirilir, yaz�
 6. ✅ Yazıcı ve telefon: cups-browsed + ipp-usb + gutenprint + HP sürücüleri ISO'da; telefon (KDE Connect) karşılamadan tek tıkla.
 7. 🔄 ARM sürümü (Emre, 25 Aralık 2026: "mutlaka ekleyelim"; Emre'nin M2 MacBook'u var, sınama cihazı UTM): `MRANDUVOS_MIMARI=arm64` ile XFCE arm64 ISO, GitHub'ın ARM derleyicisinde (`ubuntu-24.04-arm`) derlenir, `belge/arm-deneme.sh` UEFI arm64 sanal makinede (UTM'deki gibi qemu `virt`) açar, son ekran boş kalırsa derleme kırmızıdır. ARM'da yalnız UEFI (GRUB), mikrokod yok; Chrome, Steam, Wine, i386 ve ChatGPT atlanır; Mint'in mimariden bağımsız paketleri Mint'in imzalı dizininden özet denetimiyle indirilir (Mint deposu arm64 yayınlamaz). Yeni kodda mimariye bağlı satırlar `dpkg --print-architecture` ile ayrılır. Sonraki adım: M çipli Mac'e doğrudan kurulum (Asahi). iPhone/iPad'e kurulum Apple'ın kilidi yüzünden yok; onlar uzaktan erişimle (RustDesk) bağlanır.
 
+## macOS ile denklik (Emre, 30 Aralık 2026: "nasıl ki Kaptan Mecit'le CBM'yi eşitliyoruz, macOS'la MrAnduvOS'u da denk götürelim")
+MrAnduvOS Emre'nin en önemli, başat projesidir; her zaman en iyisi için çalışılır. Teknik ve fikrî temel Debian, Linux Mint ve Pardus'tur, bundan kopulmaz; ama kullanım kolaylığı, konforu ve kullanıcı dostu olmakta macOS'la denk tutulur.
+- **Defter:** `belge/MACOS-DENKLIK.md` her macOS özelliğinin MrAnduvOS karşılığını ve durumunu (`✓ ~ ⏳ —`) tutar. Her büyük işte ve her yeni macOS sürümünde bakılır; `⏳` satırlar yol haritasına girer, tahminle `✓` yazılmaz.
+- Denklik rahatlıktadır, görüntü kopyasında değil: Apple'ın adı, logosu, simgesi ve arayüz tasarımı alınmaz. Hesap ve sunucu isteyen özellikler (iCloud, Bul) bağımsızlık ilkesi gereği yerli ya da yerel karşılıkla verilir.
+- Yeni bir denklik satırı tamamlanınca Bilig'in bilgi bankasına da karşılığı eklenir.
+
 ## Yerli ve milli (Emre, 18 Aralık 2026: "her zaman her yerde tam destek")
 Kural 3 gereği bu kelimeler hiçbir ekrana, pakete, ada yazılmaz; sistemin her köşesinde hissettirilir:
 - Önce Türkçe: kurulum, karşılama, menüler, Türkçe yazım denetimi (hunspell-tr), Türkçe Q klavye, İstanbul saati, Türk tarih biçimi.
@@ -72,7 +78,7 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 
 ## Gece Ufku ile eşitleme (Emre, 20 Aralık 2026: "işletim sistemimizin ana teması ile gece ufku temamız senkronize olsun, tıpkı Kaptan Mecit ve CBM gibi")
 MrAnduvOS'un ana teması ile Gece Ufku (emreanduv/turkiye-yuzyil) tek tema gibi gelişir; birinde yapılan görsel iyileştirme Emre sormadan öbürüne geçer.
-- **Gece Ufku → MrAnduvOS:** Gece Ufku çizimleri (gece-ufku.png ve şafak/gün/akşam/gece) her ISO ve güncelleme derlemesinde `tasarim/gece-ufku-esitle.sh` ile turkiye-yuzyil'den birebir alınır. `esitleme.yml` her gün bakar; değişmişse ISO'yu derletir, kurulu sistemler ertesi gün güncellenir. Mühür değişirse açılış/GRUB/simge görselleri yazı tipine bağlı olduğu için iş kaydı açılır (`tasarim/uret.py`, `tasarim/muhur-kaynak.txt`).
+- **Gece Ufku → MrAnduvOS:** Gece Ufku çizimleri (gece-ufku.png ve şafak/gün/akşam/gece) her ISO ve güncelleme derlemesinde `tasarim/gece-ufku-esitle.sh` ile turkiye-yuzyil'den birebir alınır. `esitleme.yml` her gün bakar; değişen çizimler sıradaki deneme sürümüyle gelir. Mühür değişirse açılış/GRUB/simge görselleri yazı tipine bağlı olduğu için iş kaydı açılır (`tasarim/uret.py`, `tasarim/muhur-kaynak.txt`).
 - **MrAnduvOS → Gece Ufku:** manzaralar (`tasarim/duvar/foto`, `gercekci`) tek kaynak burasıdır; turkiye-yuzyil'in Mac, Windows, Linux paketleri ve duvar kâğıdı arşivi onları derlemede çeker, oradaki bekçi her gün yeni manzara var mı bakar.
 - Varsayılan iki yanda aynı: Gece Ufku'yla başlar, duvar kâğıdı her dakika değişir, kullanıcı kapatabilir.
 - Yeni bir manzara, simge ya da renk önce kendi tek kaynağına girer (manzara burada, Gece Ufku çizimi ve mühür turkiye-yuzyil'de); kopya elle güncellenmez.
@@ -154,7 +160,8 @@ Oyunlar sekmesinde "Türk yapımı oyunlar" bölümü: Türk stüdyolarının St
 
 ## Derleme
 - `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo MRANDUVOS_MASAUSTU=xfce ./derle.sh` (ya da `cinnamon`).
-- `.github/workflows/iso.yml`: `main`'e gönderimde, etiketle ve haftada bir (güvenlik güncellemeleri ISO'ya girsin diye) iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine koyar.
+- **Yayın ritmi (Emre onayladı, 31 Aralık 2026):** `main`'e girmek sürüm çıkarmaz. Deneme sürümü pazartesi ve perşembe akşamı çıkar; önceki deneme kararlı olmadan ya da geri çekilmeden yenisi çıkmaz, acil güvenlik düzeltmesi istisna (`belge/KANAL.md`).
+- `.github/workflows/iso.yml`: bu iki akşam, etiketle ve elle başlatılınca iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine koyar.
 - `.github/workflows/denetim.yml`: her PR'da sırsız denetim (shellcheck, Python derleme, .desktop doğrulama, paket derleme, kural taraması).
 
 ## Ortak çalışma: ChatGPT + Claude

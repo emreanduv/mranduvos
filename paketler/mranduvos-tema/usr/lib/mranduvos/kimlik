@@ -1,0 +1,41 @@
+#!/bin/sh
+# Sistemin kimliği: os-release, giriş yazısı ve dpkg satıcısı. Kurulu paketin sürümünü yazar.
+#   kimlik yaz   : ISO derlenirken (config/hooks/live/0400-kimlik) koşulsuz
+#   kimlik yenile: her güncellemede (mranduvos-tema postinst); yalnız kimliği zaten MrAnduvOS olan sistemde.
+#                  Paketleri düz Debian'a kuran birinin sistemi Debian kalır.
+# Satıcı dosyasında "Parent: Debian" var: dpkg'nin araçları bizde kural bulamayınca Debian'ınkini kullanır.
+set -e
+K="${MRANDUVOS_KOK:-}"   # yalnız denemede
+OS="$K/usr/lib/os-release"
+SATICI="$K/etc/dpkg/origins"
+SURUM="$(cat "$K/usr/share/mranduvos/surum" 2>/dev/null || echo 1)"
+
+yaz() {  # yaz <dosya>: girdiyi yanına yazıp yerine koyar; yarıda kesilirse eski dosya durur
+  cat > "$1.mranduvos-yeni"; chmod 644 "$1.mranduvos-yeni"; mv -f "$1.mranduvos-yeni" "$1"
+}
+kimlik() {
+  yaz "$OS" <<OSR
+PRETTY_NAME="MrAnduvOS $SURUM"
+NAME="MrAnduvOS"
+VERSION_ID="$SURUM"
+VERSION="$SURUM (Gece Ufku)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_CODENAME=trixie
+ID=mranduvos
+ID_LIKE=debian
+LOGO=mranduvos
+HOME_URL="https://github.com/emreanduv/mranduvos"
+SUPPORT_URL="https://github.com/emreanduv/mranduvos/issues"
+BUG_REPORT_URL="https://github.com/emreanduv/mranduvos/issues"
+OSR
+  printf '%s\n' "MrAnduvOS $SURUM \n \l" | yaz "$K/etc/issue"
+  # Kişi başka bir satıcı seçtiyse dokunulmaz
+  if [ -f "$SATICI/mranduvos" ]; then
+    case "$(readlink "$SATICI/default" 2>/dev/null)" in ""|debian|/etc/dpkg/origins/debian|mranduvos) ln -sfn mranduvos "$SATICI/default" ;; esac
+  fi
+}
+case "${1:-}" in
+  yaz) kimlik ;;
+  yenile) if grep -qx 'ID=mranduvos' "$OS" 2>/dev/null; then kimlik; fi ;;
+  *) echo "kullanım: kimlik yaz|yenile" >&2; exit 2 ;;
+esac
