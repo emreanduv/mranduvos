@@ -812,6 +812,22 @@
    "tr": "Dizüstünde parlaklık, klavyedeki parlaklık tuşlarıyla ya da sağ alttaki güç simgesinden ayarlanır. Masaüstü bilgisayarda parlaklık monitörün kendi düğmelerinden ayarlanır. Akşam gözünü yormasın diye gece ışığı açık gelir.",
    "en": "On a laptop, change brightness with the brightness keys or from the power icon at the bottom right. On a desktop computer, use the monitor's own buttons. Night light is on by default to ease your eyes in the evening.",
    "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "ısınıyor",
+    "ısınma",
+    "bilgisayar sıcak",
+    "fan sesi",
+    "fan çok",
+    "gürültülü",
+    "overheat",
+    "too hot",
+    "fan noise"
+   ],
+   "tr": "Bilgisayar ısınıyorsa: hava deliklerinin önünü aç, tozunu al, dizüstünü yatak ya da yastık üstünde kullanma. Çok çalışan programı Görev Yöneticisi'nden (Ctrl+Shift+Esc) kapat. Sürerse Karşılama → Başla → Sorun raporu al. Yanık kokusu ya da duman varsa fişini çek.",
+   "en": "If the computer gets hot: clear the air vents, remove dust, don't use a laptop on a bed or pillow. Close the busiest program in Task Manager (Ctrl+Shift+Esc). If it continues, take a problem report: Welcome → Start → Problem report. If you smell burning or see smoke, unplug it.",
+   "kaynak": "Karşılama → Başla → Sorun raporu"
   }
  ]
 }

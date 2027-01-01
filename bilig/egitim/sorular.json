@@ -687,6 +687,21 @@
     "monitör",
     "parlaklık tuş"
    ]
+  },
+  "ısınıyor": {
+   "tr": [
+    "Bilgisayarım çok ısınıyor",
+    "Fan sesi çok yüksek"
+   ],
+   "en": [
+    "My computer is overheating"
+   ],
+   "sinav": "Laptop ısınıyor, ne yapayım?",
+   "olmali": [
+    "hava",
+    "toz",
+    "Görev Yöneticisi"
+   ]
   }
  },
  "bilmiyorum": {
