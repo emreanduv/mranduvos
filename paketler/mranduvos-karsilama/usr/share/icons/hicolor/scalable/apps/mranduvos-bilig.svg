@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="zemin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2649"/><stop offset="1" stop-color="#0A0F1F"/>
+    </linearGradient>
+    <radialGradient id="isik" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#E30A17" stop-opacity="0.55"/><stop offset="1" stop-color="#E30A17" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="altin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE27A"/><stop offset="1" stop-color="#E0A800"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#zemin)"/>
+  <rect x="12" y="12" width="232" height="232" rx="54" fill="url(#isik)"/>
+  <rect x="13.5" y="13.5" width="229" height="229" rx="52.5" fill="none" stroke="#2E3F72" stroke-width="3"/>
+  <!-- konuşma balonu -->
+  <path d="M64 72h128a22 22 0 0 1 22 22v62a22 22 0 0 1-22 22h-70l-34 28v-28h-24a22 22 0 0 1-22-22V94a22 22 0 0 1 22-22z"
+        fill="#FFFFFF" fill-opacity="0.96"/>
+  <!-- üç nokta: düşünen yardımcı -->
+  <circle cx="94" cy="125" r="11" fill="#0E1428"/>
+  <circle cx="128" cy="125" r="11" fill="#0E1428"/>
+  <circle cx="162" cy="125" r="11" fill="#E30A17"/>
+  <!-- altın kıvılcım -->
+  <path d="M200 40l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="url(#altin)"/>
+</svg>

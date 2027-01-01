@@ -31,7 +31,9 @@ bak "Oyun paketinde eski oyunlar (RetroArch, DOSBox, ScummVM)" "grep -q RetroArc
 bak "Yerli uygulamalar (Pardus araçları) var" "grep -q pardus-image-writer config/hooks/live/0150-pardus-yerli.hook.chroot"
 bak "Pardus görünüm paketleri engelli" "grep -q 'pardus-backgrounds' config/hooks/live/0150-pardus-yerli.hook.chroot"
 bak "Chrome ISO'ya gömülmüyor, anahtarı denetleniyor" "! grep -rqx 'google-chrome-stable' config/package-lists masaustu && grep -q EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796 derle.sh"
-bak "Arka plan bakımı sırayla koşuyor, oyunu bekliyor" "! grep -h '^ExecStart=' paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-{yedek,guncelle,oyun-guncelle}.service | grep -qv bakim-sirasi"
+bak "Arka plan bakımı sırayla koşuyor, oyunu bekliyor" "! grep -h '^ExecStart=' paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-{yedek,guncelle,deneme,oyun-guncelle}.service | grep -qv bakim-sirasi"
 bak "Bütün zamanlayıcılar takvimli" "[ -z \"\$(grep -L '^OnCalendar=' paketler/*/lib/systemd/system/*.timer)\" ]"
 bak "Yedek zamanlayıcısı kapanırsa Timeshift'in cron'u geri geliyor" "grep -q 'yedek-cron geri' paketler/mranduvos-karsilama/lib/systemd/system/mranduvos-yedek-cron.service && grep -q 'yedek-cron geri' paketler/mranduvos-karsilama/DEBIAN/prerm"
+bak "main'den yeni deneme yalnız sırası gelince çıkıyor" "tr -s ' ' < .github/workflows/iso.yml | grep -A3 '^ surum:' | grep -q 'needs: sira' && tr -s ' ' < .github/workflows/iso.yml | grep -A3 '^ surum:' | grep -qF \"if: needs.sira.outputs.acik == 'true'\" && grep -q 'kararli.sh sirada' .github/workflows/iso.yml && ! grep -qE '^  push:' .github/workflows/iso.yml"
+bak "ISO derlemesi kararlı sürümü değiştirmiyor" "! grep -vE '^ *#' .github/workflows/iso.yml | grep -qE -- '--latest|--prerelease=false' && [ \"\$(grep -c 'gh release create' .github/workflows/iso.yml)\" = \"\$(grep -A1 'gh release create' .github/workflows/iso.yml | grep -c -- '--prerelease')\" ]"
 exit $hata

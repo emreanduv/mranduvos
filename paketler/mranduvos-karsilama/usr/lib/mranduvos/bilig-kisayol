@@ -1,0 +1,29 @@
+#!/bin/sh
+# Windows+A Bilig'i açar (XFCE ve Cinnamon). Her kullanıcıya bir kez uygulanır; kullanıcı kısayolu
+# değiştirir ya da silerse geri getirilmez. Windows+A başka bir işe bağlıysa dokunulmaz.
+DIZIN="${XDG_CONFIG_HOME:-$HOME/.config}/mranduvos"
+IZ="$DIZIN/bilig-kisayol"
+[ -e "$IZ" ] && exit 0
+mkdir -p "$DIZIN"
+sleep 3
+if command -v xfconf-query >/dev/null 2>&1 && xfconf-query -c xfce4-keyboard-shortcuts -l >/dev/null 2>&1; then
+  P="/commands/custom/<Super>a"
+  if ! xfconf-query -c xfce4-keyboard-shortcuts -p "$P" >/dev/null 2>&1; then
+    xfconf-query -c xfce4-keyboard-shortcuts -p "$P" -n -t string -s mranduvos-bilig || exit 0
+  fi
+elif command -v gsettings >/dev/null 2>&1 && gsettings list-schemas 2>/dev/null | grep -qx org.cinnamon.desktop.keybindings; then
+  S=org.cinnamon.desktop.keybindings.custom-keybinding
+  Y=/org/cinnamon/desktop/keybindings/custom-keybindings/mranduvos-bilig/
+  liste="$(gsettings get org.cinnamon.desktop.keybindings custom-list)"
+  case "$liste" in
+    *mranduvos-bilig*) ;;
+    "@as []"|"[]") gsettings set org.cinnamon.desktop.keybindings custom-list "['mranduvos-bilig']" ;;
+    *) gsettings set org.cinnamon.desktop.keybindings custom-list "${liste%]}, 'mranduvos-bilig']" ;;
+  esac
+  gsettings set "$S:$Y" name 'Bilig'
+  gsettings set "$S:$Y" command 'mranduvos-bilig'
+  gsettings set "$S:$Y" binding "['<Super>a']"
+else
+  exit 0
+fi
+touch "$IZ"

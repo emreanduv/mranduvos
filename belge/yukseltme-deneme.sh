@@ -16,6 +16,11 @@ echo "==> Debian 13 görüntüsü ve yayındaki paket"
 D=https://cloud.debian.org/images/cloud/trixie/latest; I=debian-13-genericcloud-amd64.qcow2
 curl -fsSL --retry 3 -o "$T/$I" "$D/$I" && curl -fsSL --retry 3 "$D/SHA512SUMS" | grep " $I\$" > "$T/ozet" && ( cd "$T" && sha512sum -c --quiet ozet ) || dur "Debian görüntüsü inmedi"
 Y=https://github.com/emreanduv/mranduvos/releases/latest/download; mkdir "$T/yayin"
+if [ "${BASLANGIC:-kararli}" = deneme ]; then  # deneme kanalındaki bilgisayar da bu dala geçebilmeli
+  D="$(curl -fsSL --retry 3 "${Y%/latest/download}/download/deneme/SURUM" | tr -d '[:space:]')" || D=
+  if [ -z "$D" ] || ! dpkg --compare-versions "$D" gt "$(curl -fsSL --retry 3 "$Y/SURUM" | tr -d '[:space:]')"; then echo "Kararlıdan yeni deneme sürümü yok, atlandı"; exit 0; fi
+  Y="${Y%/latest/download}/download/iso-$D"
+fi
 for f in SURUM SHA256SUMS SHA256SUMS.sig mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSL --retry 3 -o "$T/yayin/$f" "$Y/$f" || dur "$f inmedi"; done
 ESKI="$(tr -d '[:space:]' < "$T/yayin/SURUM")"
 "$KOK/imza/anahtarlik-yap.sh" "$T/gercek.gpg" 2>/dev/null
@@ -62,6 +67,7 @@ yeni_saglam() {
   saglam "$1"
   bak "$1: os-release ve giriş yazısı kurulu sürümü gösteriyor" 'v "s=\$(dpkg-query -W -f=\"\\\${Version}\" mranduvos-tema); . /etc/os-release; [ \"\$ID \$VERSION_ID \$VERSION_CODENAME\" = \"mranduvos \$s trixie\" ] && grep -q \"\$s\" /etc/issue"'
   bak "$1: dpkg satıcısı MrAnduvOS, üstü Debian" 'v "[ \"\$(dpkg-vendor --query vendor)\" = MrAnduvOS ] && dpkg-vendor --derives-from debian"'
+  bak "$1: deneme kanalının zamanlayıcısı bekliyor" '[ "$(v "systemctl show -p SubState --value mranduvos-deneme.timer")" = waiting ]'
   bak "$1: Timeshift'in cron işleri kalkmış, yerine zamanlayıcı var" 'v "! ls /etc/cron.d/timeshift-* >/dev/null 2>&1 && systemctl -q is-active mranduvos-yedek-cron.service"'
   bak "$1: birimler yeni hâliyle yüklü" 'v "systemctl cat mranduvos-yedek.service mranduvos-guncelle.service apt-daily.service | grep -c \"^ExecStart=.*bakim-sirasi\"" | grep -qx 4 && [ "$(v "systemctl show -p NeedDaemonReload --value mranduvos-yedek.service mranduvos-guncelle.service mranduvos-yedek.timer" | grep -c yes)" = 0 ]'
 }
@@ -75,7 +81,7 @@ for f in mranduvos-tema.deb mranduvos-karsilama.deb; do curl -fsSO http://10.0.2
 apt-get update -qq; apt-get install -y -qq --no-install-recommends timeshift cron gpgv ./*.deb >/root/kur.log 2>&1 || { tail -n 20 /root/kur.log; exit 1; }" || dur "yayındaki paket kurulmadı"
 bak "kurulu sürüm $ESKI" '[ "$(surum)" = "$ESKI" ]'
 v "set -e; curl -fsSo /usr/share/mranduvos/imza/anahtarlik.gpg http://10.0.2.2:18080/anahtarlik.gpg
-mkdir -p /etc/systemd/system/mranduvos-guncelle.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080\n' > /etc/systemd/system/mranduvos-guncelle.service.d/deneme.conf; systemctl daemon-reload" || dur "deneme ayarı"
+for b in guncelle deneme; do mkdir -p /etc/systemd/system/mranduvos-\$b.service.d; printf '[Service]\nEnvironment=MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080\n' > /etc/systemd/system/mranduvos-\$b.service.d/deneme.conf; done; systemctl daemon-reload" || dur "deneme ayarı"
 # ISO'dan kurulmuş bilgisayarın kimliği: eski sürümde os-release kurulum gününde kalıyor, dpkg satıcısı Debian (Dell'de görüldü)
 bak "düz Debian'ın kimliğine dokunulmadı" 'v "grep -qx ID=debian /etc/os-release && [ \"\$(readlink /etc/dpkg/origins/default)\" = debian ]"'
 v "set -e; for f in /usr/lib/os-release /etc/issue; do dpkg-divert --quiet --local --rename --add \$f; done
@@ -86,7 +92,10 @@ yedek_say() { v "timeshift --list --scripted 2>/dev/null | grep -cE '[0-9]{4}-[0
 bak "eski sürüm yedek aldı, Timeshift'in cron işleri var" '[ "$(yedek_say)" -ge 1 ] && v "ls /etc/cron.d/timeshift-hourly >/dev/null"'
 
 echo "2) Eski sürüm kendini bu dala ($A) yükseltiyor"
+# Yeni bir bağımlılık (x11-utils, #80) günlük güncellemede Debian deposundan kendiliğinden gelmeli
+v "dpkg-query -W -f='\${db:Status-Status}' x11-utils 2>/dev/null | grep -qx installed" && echo "  (x11-utils eski sürümde de var)" || echo "  (x11-utils kurulu değil)"
 guncelle $A
+bak "yeni bağımlılık (x11-utils) günlük güncellemeyle geldi" 'v "dpkg-query -W -f=\"\\\${db:Status-Status}\" x11-utils | grep -qx installed"'
 bak "sürüm $A oldu" '[ "$(surum)" = "$A" ]'
 yeni_saglam "yükseltmeden sonra"
 
@@ -168,14 +177,16 @@ echo "7) Kararlı ve deneme kanalı (belge/KANAL.md): kararlı $Y2, deneme $D1S"
 kanal() { v "export MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080; mranduvos-kanal $1"; }
 v "systemctl start mranduvos-yedek.timer mranduvos-yedek-cron.service"
 echo $D1S > "$T/www/deneme/SURUM"; guncelle $Y2
+v "systemctl start mranduvos-deneme.service"
+bak "iki saatlik bakış kararlıda hiçbir şey yapmıyor, hatalı da görünmüyor" '[ "$(v "systemctl show -p Result --value mranduvos-deneme.service")" = exec-condition ] && [ "$(v "systemctl is-failed mranduvos-deneme.service")" != failed ]'
 bak "ayarı olmayan bilgisayar kararlıda kaldı" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = kararli ]'
 kanal deneme; bak "deneme açılınca $D1S kuruldu" '[ "$(surum)" = "$D1S" ] && [ "$(kanal durum)" = deneme ]'; yeni_saglam "deneme sürümünde"
 v "export MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080; apt-get update -qq" >/dev/null 2>&1
 kanal geri; bak "geri: kararlı $Y2 kuruldu, kanal deneme kaldı" '[ "$(surum)" = "$Y2" ] && [ "$(kanal durum)" = deneme ]'; yeni_saglam "geri dönüşten sonra"
 v "systemctl start mranduvos-guncelle.service; export MRANDUVOS_ADRES=http://10.0.2.2:18080/son MRANDUVOS_YAYIN=http://10.0.2.2:18080 DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq --only-upgrade mranduvos-karsilama mranduvos-tema" >/dev/null 2>&1
 bak "bırakılan sürüm ne günlük güncellemeyle ne apt ile geri geldi" '[ "$(surum)" = "$Y2" ]'
-echo $D2S > "$T/www/deneme/SURUM"; v "systemctl start mranduvos-guncelle.service"
-bak "sonraki deneme ($D2S) günlük güncellemeyle geldi" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "sonraki denemede"
+echo $D2S > "$T/www/deneme/SURUM"; v "systemctl start mranduvos-deneme.service"
+bak "sonraki deneme ($D2S) günlük güncelleme beklenmeden, iki saatlik bakışla geldi" '[ "$(surum)" = "$D2S" ]'; yeni_saglam "sonraki denemede"
 
 # Dönüş, paketler kurulurken öldürülüyor (elektrik kesilmesi gibi); günlük güncelleme onu tamamlamalı, deneme sürümünü geri kurmamalı
 donus_kes() {  # donus_kes <geri|kararli> <paket>
