@@ -3,14 +3,18 @@ name: ISO derle
 # İki sürüm yan yana: XFCE (eski bilgisayar dostu) ve Cinnamon. İkisi de Ventoy'lu
 # sanal bir USB'den açılarak denenir, sonra aynı Release'e konur.
 
+# Yayın ritmi (belge/KANAL.md): main'e girenler toplanır, deneme sürümü pazartesi ve perşembe akşamı çıkar.
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md', 'belge/*.md']
   workflow_dispatch:
+    inputs:
+      acil:
+        description: Acil güvenlik düzeltmesi, bekleyen deneme beklenmesin
+        type: boolean
+        default: false
   schedule:
-    # Her pazar: güvenlik güncellemeleri ISO'ya girsin
-    - cron: '17 2 * * 0'
+    # İstanbul saatiyle pazartesi 18.17, perşembe 22.47. Hesabı belge/KANAL.md'de: 72 saat ve kararlıya geçiş sığmalı
+    - cron: '17 15 * * 1'
+    - cron: '47 19 * * 4'
 
 permissions:
   contents: write
@@ -20,7 +24,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Bekleyen deneme varken main'den yenisi çıkmaz: denemedeki bilgisayar yeniyi alır, eskisinin 72 saati hiç dolmazdı
+  sira:
+    runs-on: ubuntu-latest
+    outputs:
+      acik: ${{ steps.b.outputs.acik }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: b
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ACIL: ${{ inputs.acil }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != main ] || [ "$ACIL" = true ]; then echo "acik=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          s=0; ./yayin/kararli.sh sirada || s=$?
+          case $s in
+            0) echo "acik=true" >> "$GITHUB_OUTPUT" ;;
+            # Çıkış 5: bekleyen unutulmuş, iş kırmızı biter
+            4) echo "acik=false" >> "$GITHUB_OUTPUT"
+               echo "::warning::Yeni deneme çıkmadı: önceki deneme kararlı olmadı ya da geri çekilmedi. İşler main'de bekliyor." ;;
+            *) exit $s ;;
+          esac
+
   surum:
+    needs: sira
+    if: needs.sira.outputs.acik == 'true'
     runs-on: ubuntu-latest
     outputs:
       surum: ${{ steps.s.outputs.surum }}
@@ -158,8 +187,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SURUM: ${{ needs.surum.outputs.surum }}
           GH_REPO: ${{ github.repository }}
+          ACIL: ${{ inputs.acil }}
         run: |
           ls -lh _cikti
+          ad="deneme"; [ "$ACIL" != true ] || ad="deneme, acil"
           cat > notlar.md <<NOT
           **MrAnduvOS $SURUM** — Debian 13 tabanlı, LMDE çizgisi. İki sürüm:
 
@@ -179,7 +210,16 @@ jobs:
           NOT
           if [ "$GITHUB_REF_NAME" = main ]; then
             gh release create "iso-$SURUM" _cikti/* --target "$GITHUB_SHA" \
-              --title "MrAnduvOS $SURUM" --notes-file notlar.md --latest
+              --title "MrAnduvOS $SURUM ($ad)" --notes-file notlar.md --prerelease
+            # Önce deneme (belge/KANAL.md): "deneme" etiketi yalnız sürümün adını taşır, dosyalar iso-$SURUM'dadır.
+            # Herkese kararli.yml açar; releases/latest burada değişmez.
+            gh release view deneme >/dev/null 2>&1 || gh release create deneme --prerelease --target "$GITHUB_SHA" \
+              --title "Deneme kanalı" --notes "Deneme sürümlerini alan bilgisayarların baktığı yer (belge/KANAL.md). İndirilecek dosya burada değil: kararlı sürüm Latest etiketli olandır."
+            gh release upload deneme _cikti/SURUM --clobber
+            if [ "$ACIL" = true ]; then
+              echo "::warning::Acil düzeltme şimdi yalnız deneme kanalında. İkinci adım: Dell'de bir açılıştan sonra kararli.yml (gecir, $SURUM, acil)."
+              echo "**İkinci adım bekliyor:** kararli.yml → gecir → \`$SURUM\` → acil. Yapılmazsa düzeltme kullanıcılara gitmez." >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             gh release create "iso-$SURUM" _cikti/* --target "$GITHUB_SHA" \
               --title "MrAnduvOS $SURUM (deneme: $GITHUB_REF_NAME)" --notes-file notlar.md --prerelease
