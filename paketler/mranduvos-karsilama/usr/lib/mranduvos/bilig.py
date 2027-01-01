@@ -57,6 +57,8 @@ METIN = {
         "simdi_degil": "Şimdi değil",
         "sayacli": "Sayaçlı (kotalı) bir bağlantıdasın: indirme kotandan düşer. İstersen Wi-Fi'a ya da kablolu ağa geçince kur.",
         "kuruluyor": "İndiriliyor…",
+        "kalan": "yaklaşık {dk} dakika kaldı",
+        "kapatilabilir": "Pencereyi kapatabilirsin, indirme arkada sürer.",
         "kuruldu": "Bilig hazır.",
         "kurulamadi": "Bilig kurulamadı: internet bağlantısını ve boş yeri denetle, sonra yeniden dene.",
         "bellek_az": "Bu bilgisayarın belleği Bilig için az ({gb} GB; en az 3,5 GB).",
@@ -110,6 +112,8 @@ METIN = {
         "simdi_degil": "Not now",
         "sayacli": "You are on a metered connection: the download counts against your data plan. You can install it later on Wi-Fi or a cable.",
         "kuruluyor": "Downloading…",
+        "kalan": "about {dk} minutes left",
+        "kapatilabilir": "You can close this window; the download continues.",
         "kuruldu": "Bilig is ready.",
         "kurulamadi": "Bilig could not be installed: check the internet connection and free disk space, then try again.",
         "bellek_az": "This computer has too little memory for Bilig ({gb} GB; at least 3.5 GB).",
@@ -335,7 +339,7 @@ class Pencere(Gtk.ApplicationWindow):
         kutu = self._bilgi_sayfasi(self.m("kur_alt", boyut=boyut))
         kutu.get_children()[0].set_text(self.m("kur_baslik"))
         self.ilerleme = Gtk.ProgressBar(show_text=False, no_show_all=True, margin_top=8)
-        self.ilerleme_yazi = Gtk.Label(no_show_all=True)
+        self.ilerleme_yazi = Gtk.Label(no_show_all=True, justify=Gtk.Justification.CENTER)
         self.ilerleme_yazi.get_style_context().add_class("merhaba-alt")
         self.kur_dugme = Gtk.Button(label=self.m("kur_dugme"))
         self.kur_dugme.get_style_context().add_class("birincil")
@@ -489,6 +493,7 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self.kur_notu = None
         self.kur_mesaji = None
+        self.kur_bas = None
         if getattr(self, "kur_dugme", None) and self.kur_dugme.get_parent():
             self.kur_dugme.set_sensitive(False)
             self.ilerleme.show()
@@ -522,13 +527,29 @@ class Pencere(Gtk.ApplicationWindow):
                 y = int(satir.split()[1])
             except (ValueError, IndexError):
                 continue
-            yazi = f"{self.m('kuruluyor')} %{y}"
+            yazi = f"{self.m('kuruluyor')} %{y}" + self._kalan(satir.split()[2:])
             if self.kur_notu:
                 self.kur_notu.set_text(yazi)
             elif getattr(self, "ilerleme", None):
                 self.ilerleme.set_fraction(y / 100)
                 self.ilerleme_yazi.set_text(yazi)
         return True
+
+    def _kalan(self, p):
+        """"İNDİRME <yüzde> <inen MB> <toplam MB>" → " · 0,3 / 2,6 GB · yaklaşık 50 dakika kaldı". Süre, bu penceredeki hızdan."""
+        try:
+            inen, toplam = int(p[0]), int(p[1])
+        except (ValueError, IndexError):
+            return ""
+        simdi = time.monotonic()
+        if not self.kur_bas:
+            self.kur_bas = (simdi, inen)
+        gb = f"{inen / 1024:.1f} / {toplam / 1024:.1f} GB"
+        ek = " · " + (gb.replace(".", ",") if self.dil == "tr" else gb)
+        gecen, indi = simdi - self.kur_bas[0], inen - self.kur_bas[1]
+        if gecen >= 15 and indi > 0 and toplam > inen:  # ilk saniyelerin hızı yanıltır
+            ek += " · " + self.m("kalan", dk=max(1, round((toplam - inen) * gecen / indi / 60)))
+        return ek + "\n" + self.m("kapatilabilir")
 
     def _neden(self, p):
         kod = p[0] if p else ""
@@ -637,6 +658,11 @@ class Pencere(Gtk.ApplicationWindow):
             self._balon(cevap, "bilig")
             self.gecmis.append((soru, cevap))
             return
+        sabit = bilig_bilgi.alinti_istegi(soru, self.dil)
+        if sabit:  # ayet, meal, hadis, Nutuk, marş, şiir metni: ezberden yazılmaz
+            self._balon(sabit, "bilig")
+            self.gecmis.append((soru, sabit))
+            return
         if not self.motor:
             self.motoru_ac()
         if not getattr(self, "hazir", False):
@@ -660,7 +686,9 @@ class Pencere(Gtk.ApplicationWindow):
 
         def parca(p):
             biriken.append(p)
-            GLib.idle_add(lambda: (self._yaz(etiket, "".join(biriken)), self._asagi()) and False)
+            metin = "".join(biriken)
+            metin = bilig_bilgi.ezber_sizdi(metin, self.dil) or metin
+            GLib.idle_add(lambda: (self._yaz(etiket, metin), self._asagi()) and False)
 
         def calis():
             hata = None
@@ -675,7 +703,8 @@ class Pencere(Gtk.ApplicationWindow):
     def _uretim_bitti(self, soru, etiket, biriken, hata):
         self.uretiyor = False
         self.dugme.set_label(self.m("gonder"))
-        cevap = "".join(biriken).strip()
+        cevap = bilig_bilgi.kaynak_temizle("".join(biriken).strip(), soru, self.dil)
+        cevap = bilig_bilgi.ezber_sizdi(cevap, self.dil) or cevap
         if self.iptal.is_set():
             cevap = (cevap + " " + self.m("kesildi")).strip()
         if hata and not cevap:

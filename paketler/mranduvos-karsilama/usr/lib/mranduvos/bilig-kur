@@ -49,7 +49,11 @@ MIMARI = {"x86_64": "amd64", "aarch64": "arm64"}.get(os.uname().machine, os.unam
 
 
 def yaz(metin):
-    print(metin, flush=True)
+    """Pencere indirme sürerken kapatılırsa boru kopar: kurulum durmaz, yazı boşa gider."""
+    try:
+        print(metin, flush=True)
+    except BrokenPipeError:
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
 
 
 def neden(kod, metin):
@@ -195,7 +199,7 @@ def buyuk_indir(ad, hedef, beklenen, toplam_bayt, inen, hedef_kademe, oyunda_dur
             yuzde = int(100 * (inen + indi) / max(toplam_bayt, 1))
             if yuzde != son:
                 son = yuzde
-                yaz(f"İNDİRME {yuzde}")
+                yaz(f"İNDİRME {yuzde} {(inen + indi) >> 20} {toplam_bayt >> 20}")
     return inen + indi
 
 

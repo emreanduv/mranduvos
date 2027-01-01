@@ -104,6 +104,7 @@ ISO'ya gömülmez (2 GB sınırı); ilk internet bağlantısında kendi "bilig" 
 | Güçlü model: cisimcik-4b (Q4_K_M, 2 parça) | huggingface.co/cisimcik/cisimcik-4b rev 8c089c4a (Qwen3.5-4B ince ayarı; dosya sha256'ları bilig.yml'de) | Apache-2.0 | 7 GB+ bellekte varsayılan; resmî ağırlıktan kendimiz dönüştürürüz, sürümü bilig.json'da |
 | Hafif model: Kumru-2B (Q4_K_M) — **yayında değil** | huggingface.co/vngrs/Kumru-2B (VNGRS, rev 0b3cf37f); GGUF: icecubetr/Kumru-2B-GGUF rev b1bb0943, sha256 ddd7e27e… | Apache-2.0 | GGUF'un resmî ağırlıktan geldiği doğrulanamadı (kart "vngrs-ai/Kumru-2B" diyor, resmî depo vngrs/Kumru-2B); doğrulanana kadar ilk yayın yalnız Güçlü |
 | Apache 2.0 lisans metni | apache.org | Apache-2.0 | yayına LICENSE-Apache-2.0.txt olarak eklenir |
+| Bilig ince ayar araçları (yalnız eğitimde, sisteme girmez) | Hugging Face transformers, datasets, peft, trl | Apache-2.0 | `bilig/egitim/egit.py`; ağırlık depoya konmaz |
 | Bilig penceresi, bilgi bankası, hesap aracı | bu depo (`bilig.py`, `bilig_bilgi.py`, `bilig/bilgi.json`) | GPL-3.0 (Mr. Anduv!) | Windows+A; hesap ve gün hesabını model değil araç yapar |
 
 Faz 0 denemesi (50 soru, x86 ve ARM): `belge/bilig/`, sonuçlar Projects "MrAnduvOS yerleşik yapay zekâ" belgesinde. Qwen3.5-4B tarih uydurduğu için elendi.

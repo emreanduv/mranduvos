@@ -146,6 +146,15 @@ echo guclu > "$T/etc/bilig"; yavas hafif
 [ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/kok/model/guclu" ] \
   && tamam "indirirken Hafif seçildi: süren kurulum hafifi kurdu" || kotu "seçim değişikliği uygulanmadı: $(tail -3 "$T/surdu")"
 
+echo "==> İndirme sürerken pencere kapatılırsa"
+rm -rf "$T/kok/model" "$T/kok/kurulu.json" "$T/kok/.inis"; echo guclu > "$T/etc/bilig"; touch "$Y/YAVAS"
+kur | sed -u '/^İNDİRME/q' > "$T/ilk-satir"  # okuyan ilk yüzdede kapanır, boru kopar (Bilig penceresi gibi)
+grep -qE "^İNDİRME [0-9]+ [0-9]+ [0-9]+$" "$T/ilk-satir" && tamam "ilerleme satırında inen ve toplam MB var" || kotu "ilerleme satırı: $(cat "$T/ilk-satir")"
+rm -f "$Y/YAVAS"
+[ -f "$T/kok/model/guclu/guclu-00002-of-00002.gguf" ] && [ ! -e "$T/istenen/bilig" ] \
+  && tamam "pencere kapandı, kurulum arkada bitti" || kotu "pencere kapanınca kurulum kesildi"
+kur --kademe hafif >/dev/null
+
 echo "==> Kendiliğinden güncelleme: sayaçlı bağlantı ve oyun"
 mv "$T/kok/kurulu.json" "$T/kurulu.yedek"; touch "$T/istenen/bilig"; rm -rf "$T/kok/model/hafif"
 c="$(BILIG_SAYACLI=1 kur --guncelle)"; [ ! -e "$T/kok/model/hafif/hafif.gguf" ] && echo "$c" | grep -q "sayaçlı" \
