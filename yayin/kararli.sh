@@ -71,13 +71,13 @@ dogrula SHA256SUMS mranduvos-tema.deb mranduvos-karsilama.deb || dur "Paketlerin
 dogrula ISO-SHA256SUMS || dur "ISO özetlerinin imzası tutmuyor"
 [ "$(tr -d '[:space:]' < "$T/d/SURUM")" = "$S" ] || dur "SURUM dosyası başka sürüm söylüyor"
 for p in mranduvos-tema mranduvos-karsilama; do [ "$(dpkg-deb -f "$T/d/$p.deb" Version)" = "$S" ] || dur "$p.deb başka sürüm"; done
-# ISO'lar birkaç GB: indirilmez, GitHub'ın yüklenen dosya için tuttuğu SHA-256 imzalı özetle karşılaştırılır
+# ISO'lar birkaç GB: paket listeleriyle birlikte indirilmez, GitHub'ın yüklenen dosya için tuttuğu SHA-256 imzalı özetle karşılaştırılır
 python3 - "$T/r.json" "$T/d/ISO-SHA256SUMS" <<'P' || dur "ISO'lar imzalı özetle aynı değil"
 import json, sys
-yayin = {a["name"]: (a.get("digest") or "").removeprefix("sha256:") for a in json.load(open(sys.argv[1]))["assets"] if a["name"].endswith(".iso")}
+yayin = {a["name"]: (a.get("digest") or "").removeprefix("sha256:") for a in json.load(open(sys.argv[1]))["assets"] if a["name"].endswith((".iso", ".paketler.tsv"))}
 ozet = {ad.lstrip("*"): o for o, ad in (s.split() for s in open(sys.argv[2]) if s.strip())}
-print("  ISO:", ", ".join(sorted(yayin)) or "yok")
-sys.exit(0 if yayin and yayin == ozet else 1)
+print("  ISO ve paket listeleri:", ", ".join(sorted(yayin)) or "yok")
+sys.exit(0 if any(a.endswith(".iso") for a in yayin) and yayin == ozet else 1)
 P
 C="$(git -C "$KOK" rev-list -n1 "refs/tags/iso-$S" 2>/dev/null)" || dur "iso-$S etiketi yok"
 git -C "$KOK" merge-base --is-ancestor "$C" refs/remotes/origin/main || dur "iso-$S main'den derlenmemiş"

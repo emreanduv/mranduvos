@@ -59,14 +59,16 @@ yayin() {  # yayin <sürüm> <ön sürüm mü> <kaç saat önce> [anahtar] [comm
     rm -rf "$T/p"; mkdir -p "$T/p/DEBIAN"; printf 'Package: %s\nVersion: %s\nArchitecture: all\nMaintainer: d <d@d>\nDescription: d\n' $p "${DEBSURUM:-$1}" > "$T/p/DEBIAN/control"
     dpkg-deb --root-owner-group -b "$T/p" "$d/$p.deb" >/dev/null
   done
-  (cd "$d" && sha256sum ./*.deb | sed 's| \./| |' > SHA256SUMS; printf '%064d  M-%s.iso\n' 7 "$1" > ISO-SHA256SUMS)
+  (cd "$d" && sha256sum ./*.deb | sed 's| \./| |' > SHA256SUMS; printf '%064d  M-%s.iso\n' 7 "$1" > ISO-SHA256SUMS
+    [ -n "${TSVSIZ:-}" ] || printf '%064d  M-%s.paketler.tsv\n' 8 "$1" >> ISO-SHA256SUMS)
   for p in SHA256SUMS ISO-SHA256SUMS; do GNUPGHOME="$T/g" gpg --batch --yes --quiet -u "${4:-dogru}" --detach-sign -o "$d/$p.sig" "$d/$p"; done
   python3 - "$d/r.json" "$1" "$2" "$3" <<'P'
-import datetime, json, sys
+import datetime, json, os, sys
 _, yol, s, on, saat = sys.argv
 z = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=int(saat))
 json.dump({"name": s, "prerelease": on == "evet", "published_at": z.strftime("%Y-%m-%dT%H:%M:%SZ"),
-           "assets": [{"name": f"M-{s}.iso", "digest": "sha256:" + "7".zfill(64)}]}, open(yol, "w"))
+           "assets": [{"name": f"M-{s}.iso", "digest": "sha256:" + "7".zfill(64)}] +
+           ([] if os.environ.get("TSVSIZ") else [{"name": f"M-{s}.paketler.tsv", "digest": "sha256:" + "8".zfill(64)}])}, open(yol, "w"))
 P
   g tag -f "iso-$1" "${5:-refs/remotes/origin/main}" >/dev/null
 }
@@ -98,6 +100,7 @@ kur 80 yabanci; red "yabancı imza" "imzası ya da özeti tutmuyor" gecir 2027.0
 kur; echo x >> "$Y2/mranduvos-tema.deb"; red "paket değişmiş" "imzası ya da özeti tutmuyor" gecir 2027.01.05-2
 kur; echo x >> "$Y2/ISO-SHA256SUMS"; red "ISO özeti değişmiş" "ISO özetlerinin imzası" gecir 2027.01.05-2
 kur; sed -i 's/sha256:0/sha256:1/' "$Y2/r.json"; red "yüklenen ISO değişmiş" "imzalı özetle aynı değil" gecir 2027.01.05-2
+kur; sed -i 's/0008"/0009"/' "$Y2/r.json"; red "yüklenen paket listesi değişmiş" "imzalı özetle aynı değil" gecir 2027.01.05-2
 kur; echo 2027.01.06-3 > "$Y2/SURUM"; red "SURUM başka sürüm" "başka sürüm söylüyor" gecir 2027.01.05-2
 kur 80 dogru "$YAN"; red "main'den derlenmemiş" "main'den derlenmemiş" gecir 2027.01.05-2
 kur; echo x >> "$Y2/kur.sh"; red "kur.sh değişmiş" "kur.sh depodakiyle" gecir 2027.01.05-2
@@ -116,6 +119,7 @@ kur; ORTAM=(DELL_SAGLAM=true KURU=1); calis gecir 2027.01.05-2; bak "kuru deneme
 ORTAM=(DELL_SAGLAM=true); calis gecir 2027.01.05-2; bak "denenen sürüm kararlı oldu" '[ $? = 0 ] && [ "$(cat "$T/latest")" = iso-2027.01.05-2 ] && grep -q "\"prerelease\": false" "$Y2/r.json"'
 kur 5; ORTAM=(DELL_SAGLAM=true ACIL=true NEDEN=acil); calis gecir 2027.01.05-2; bak "acil düzeltme 72 saat beklemedi" '[ "$(cat "$T/latest")" = iso-2027.01.05-2 ]'
 
+export TSVSIZ=1; kur; calis gecir 2027.01.05-2; bak "paket listesi olmayan eski sürüm de geçiyor" '[ "$(cat "$T/latest")" = iso-2027.01.05-2 ]'; unset TSVSIZ
 echo "3) Geri alma"
 D="$T/y/deneme/SURUM"
 bozuk() { kur; ORTAM=(DELL_SAGLAM=true); calis gecir 2027.01.05-2; : > "$T/degisti"; ORTAM=(NEDEN=bozuk); }

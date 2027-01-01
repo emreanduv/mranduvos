@@ -19,10 +19,12 @@ jobs:
           sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb xfwm4 x11-utils dbus fonts-inter >/dev/null
       - name: Kabuk betikleri
         run: |
-          shellcheck -S warning derle.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh yayin/kararli.sh belge/kararli-deneme.sh belge/imza-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
+          shellcheck -S warning derle.sh betikler/paket-listesi.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh yayin/kararli.sh belge/kararli-deneme.sh belge/imza-deneme.sh belge/kimlik-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
             paketler/mranduvos-karsilama/usr/lib/mranduvos/{kanal,claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,bilig-kisayol,bilig-onar,yayin-paketi,canli-kaynak-temizle,bakim-sirasi,oyun-izle,yedek-cron,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi,baglanti-denetimi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/bilig-kur-deneme.sh bilig/motor-derle.sh belge/bakim-deneme.sh belge/yukseltme-deneme.sh belge/yedek-duraklat-deneme.sh belge/arm-deneme.sh \
-            paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
+            paketler/mranduvos-tema/usr/lib/mranduvos/{kimlik,oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
+      - name: Sistem kimliği (düz sistem korunur, seçilen satıcı ezilmez, eski sürüme dönüş)
+        run: bash belge/kimlik-deneme.sh
       - name: Python
         run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_bilgi.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_motor.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_teshis.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig-kur bilig/duman.py belge/bilig/deneme.py paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
       - name: Oyunların onay kaydı
@@ -98,7 +100,7 @@ jobs:
   gunluk-guncelleme:
     # Hiç kapanmayan bilgisayar, araya paket kurulumu girse de ertesi günün güncellemesini alıyor mu?
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20   # olağanı 5-10 dakika (paket sunucusunun hızına göre); 10'da sağlam koşu iptal oluyordu
     steps:
       - uses: actions/checkout@v4
       - name: Günlük güncelleme denemesi
