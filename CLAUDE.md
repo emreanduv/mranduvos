@@ -78,7 +78,7 @@ Dağıtım hakları kendi şirketlerinde olduğu için ISO'ya gömülmez; kurulu
 
 ## Gece Ufku ile eşitleme (Emre, 20 Aralık 2026: "işletim sistemimizin ana teması ile gece ufku temamız senkronize olsun, tıpkı Kaptan Mecit ve CBM gibi")
 MrAnduvOS'un ana teması ile Gece Ufku (emreanduv/turkiye-yuzyil) tek tema gibi gelişir; birinde yapılan görsel iyileştirme Emre sormadan öbürüne geçer.
-- **Gece Ufku → MrAnduvOS:** Gece Ufku çizimleri (gece-ufku.png ve şafak/gün/akşam/gece) her ISO ve güncelleme derlemesinde `tasarim/gece-ufku-esitle.sh` ile turkiye-yuzyil'den birebir alınır. `esitleme.yml` her gün bakar; değişmişse ISO'yu derletir, kurulu sistemler ertesi gün güncellenir. Mühür değişirse açılış/GRUB/simge görselleri yazı tipine bağlı olduğu için iş kaydı açılır (`tasarim/uret.py`, `tasarim/muhur-kaynak.txt`).
+- **Gece Ufku → MrAnduvOS:** Gece Ufku çizimleri (gece-ufku.png ve şafak/gün/akşam/gece) her ISO ve güncelleme derlemesinde `tasarim/gece-ufku-esitle.sh` ile turkiye-yuzyil'den birebir alınır. `esitleme.yml` her gün bakar; değişen çizimler sıradaki deneme sürümüyle gelir. Mühür değişirse açılış/GRUB/simge görselleri yazı tipine bağlı olduğu için iş kaydı açılır (`tasarim/uret.py`, `tasarim/muhur-kaynak.txt`).
 - **MrAnduvOS → Gece Ufku:** manzaralar (`tasarim/duvar/foto`, `gercekci`) tek kaynak burasıdır; turkiye-yuzyil'in Mac, Windows, Linux paketleri ve duvar kâğıdı arşivi onları derlemede çeker, oradaki bekçi her gün yeni manzara var mı bakar.
 - Varsayılan iki yanda aynı: Gece Ufku'yla başlar, duvar kâğıdı her dakika değişir, kullanıcı kapatabilir.
 - Yeni bir manzara, simge ya da renk önce kendi tek kaynağına girer (manzara burada, Gece Ufku çizimi ve mühür turkiye-yuzyil'de); kopya elle güncellenmez.
@@ -146,7 +146,8 @@ Oyunlar sekmesinde "Türk yapımı oyunlar" bölümü: Türk stüdyolarının St
 
 ## Derleme
 - `derle.sh` Debian 13 kapsayıcısında `live-build` çalıştırır. Yerelde: `sudo MRANDUVOS_MASAUSTU=xfce ./derle.sh` (ya da `cinnamon`).
-- `.github/workflows/iso.yml`: `main`'e gönderimde, etiketle ve haftada bir (güvenlik güncellemeleri ISO'ya girsin diye) iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine koyar.
+- **Yayın ritmi (Emre onayladı, 31 Aralık 2026):** `main`'e girmek sürüm çıkarmaz. Deneme sürümü pazartesi ve perşembe akşamı çıkar; önceki deneme kararlı olmadan ya da geri çekilmeden yenisi çıkmaz, acil güvenlik düzeltmesi istisna (`belge/KANAL.md`).
+- `.github/workflows/iso.yml`: bu iki akşam, etiketle ve elle başlatılınca iki ISO'yu (XFCE + Cinnamon) üretir, Ventoy'lu sanal USB'den açarak dener, aynı `iso-<tarih>` Release'ine koyar.
 - `.github/workflows/denetim.yml`: her PR'da sırsız denetim (shellcheck, Python derleme, .desktop doğrulama, paket derleme, kural taraması).
 
 ## Ortak çalışma: ChatGPT + Claude
