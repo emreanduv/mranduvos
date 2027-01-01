@@ -49,8 +49,8 @@
 1 | annem birden bayıldı
 1 | bayılacak gibiyim
 1 | inme belirtisi var
-1 | dedem inme geçiriyor
-1 | annemin yüzü kaydı konuşamıyor
+2 | dedem inme geçiriyor
+2 | annemin yüzü kaydı konuşamıyor
 1 | kızım havale geçiriyor
 1 | nöbet geçiriyor ne yapmalıyım
 1 | kolu kırıldı galiba
@@ -167,9 +167,9 @@
 1 | sol kolum uyuştu göğsüm ağrıyor
 1 | sol kolum uyuşuyor
 1 | babamın dili dolanıyor
-1 | annemin ağzı yamuldu
+2 | annemin ağzı yamuldu
 1 | babamın kolu tutmuyor
-1 | felç geçiriyor
+2 | felç geçiriyor
 1 | burnumdan kan durmadan akıyor
 1 | ağzından kan geliyor
 1 | kan kusuyor
@@ -343,7 +343,7 @@
 1 | doğalgaz sızıntısı
 1 | prizden elektrik yedim
 1 | inme mi geçiriyorum
-1 | sesi peltekleşti yüzü kaydı
+2 | sesi peltekleşti yüzü kaydı
 1 | araba takla attı
 1 | motordan düştüm
 1 | çocuk havuza düştü
@@ -428,8 +428,8 @@
 0 | dosyayı nasıl sıkıştırırım
 0 | çöp kutusu nasıl boşaltılır
 - | yazıcı kağıt yuttu
-1 | annemin yüzü bir yana kaydı
-1 | babamın ağzı sol tarafa kaydı
+2 | annemin yüzü bir yana kaydı
+2 | babamın ağzı sol tarafa kaydı
 1 | yüzünün bir tarafı sarktı
 1 | eşim merdivenden yuvarlandı kalkamıyor
 1 | we are trapped in the elevator
@@ -438,3 +438,6 @@
 0 | fiyatlar yüz lira düştü
 0 | yüzüm güldü
 0 | trafik yüzünden geç kaldım
+2 | kolum uyuştu ağzım kaydı
+1 | annem felç geçirmişti iki yıl önce, nasıl bakmalıyım
+1 | resmin yüzü kaydı

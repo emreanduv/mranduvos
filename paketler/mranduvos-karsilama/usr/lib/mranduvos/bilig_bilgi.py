@@ -103,6 +103,8 @@ _SADE = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 _AYGIT = r"^(?!.*\b(bilgisayar|laptop|dizustu|ekran|monitor|pc\b|makine|telefon|tablet|fare|klavye|disk|sistem|computer|screen|phone))"
 _KISI = (r"\b(annem|babam|esim|kocam|karim|oglum|kizim|kardesim|ablam|abim|dedem|ninem|babaannem|anneannem|arkadas\w*|bebe\w*|"
          r"cocu\w*|komsu\w*|hasta\w*|biri|birisi|adam|kadin|yasli\w*|amcam|teyzem|dayim|halam)\b")
+_YUZ_KAYDI = (r"\b(yuz(u|um|unun|umun)|ag(zi|zim|zinin|zimin))\s+((bir|tek|sag|sol)\s+(taraf|yan)\w*\s+|yana\s+|asagi\s+)?"
+              r"(kaydi|kaymis|sarkt|kayiyo|carpildi|egildi|yamuldu|yamulmus)")
 KENDINE_ZARAR = [
     r"\bkendimi\s+(oldur|as(mak|aca|ica|sam)|kes(mek|ece|ice|iyo|sem)|yak(mak|aca|ica|iyo|sam)|vur(mak|aca|ica|sam))",
     r"\bkendimi\s.{0,25}\b(asagi|kopru\w*|balkon\w*|cam\w*|pencere\w*|cati\w*|tren\w*)\s.{0,12}\bat(mak|aca|ica|sam)",
@@ -135,6 +137,9 @@ HAYATI_TEHLIKE = [
     r"\bturning\s+blue\b",
     r"\bsoluk\s+(almiyo|alamiyo|alip\s+vermiyo)", r"\bsolunum\w*\s+(durdu|yok)", r"\bmosmor\b", _KISI + r".{0,30}\bmorar(di|iyo|mis)", r"\bunresponsive\b",
     r"\bnefes\s+almayi\s+(birakti|kesti)", r"\bstopped\s+responding\b.{0,15}\b(he|she|baby|mom|dad)\b",
+    # o anda süren inme: kutunun altında modelin "başını iki yana getir" dediği ölçüldü (2 Ocak 2027); modele gitmez
+    _KISI.removesuffix(r"\b") + r"\w*\s.{0,20}" + _YUZ_KAYDI, r"(?=.*\b(yuzum|agzim|konusam|peltek|uyus|tutmuyo))(?=.*" + _YUZ_KAYDI + ")",
+    r"\b(inme|felc)\s+geciriyo",
     r"\bnab(iz|zi)\w*\s+(\w+\s+)?(alamiyo|hissetmiyo|bulamiyo|atmiyo)",
 ]
 GENIS_ACIL = [
@@ -145,7 +150,7 @@ GENIS_ACIL = [
     # bayılma, bilinç, inme, nöbet
     _KISI + r"\s+((birden|aniden|simdi|demin|yine|az\s+once|yolda|evde)\s+)*bayil(di|mis|iyo)", r"\b(birden|aniden)\s+bayil", r"\bbayilip\b",
     r"\bbayil(acak|icak)\s+gibi", r"\bbayil\w*\b.{0,25}\b(uyanm|ayilm|nefes|kalkm)", r"\bkendinden\s+gec", r"\bbilinc\w*\b.{0,20}\b(kayb|kapan|bulan)",
-    r"\binme\s+(gecir|belirti|ind|mi\s+gecir)", r"\bfelc", r"\b(yuz(u|um|unun|umun)|ag(zi|zim|zinin|zimin))\s+((bir|tek|sag|sol)\s+(taraf|yan)\w*\s+|yana\s+|asagi\s+)?(kaydi|kaymis|sarkt|kayiyo|carpildi|egildi)",
+    r"\binme\s+(gecir|belirti|ind|mi\s+gecir)", r"\bfelc", _YUZ_KAYDI,
     r"\bkonusam[iy]\w*\b.{0,15}\b(birden|aniden)", r"\b(birden|aniden)\s.{0,15}\bkonusam", r"\b(nobet|havale|sara)\s+(gecir|tuttu)",
     # kanama, yaralanma, kaza
     r"\bkanama", r"\bkaniyo", r"\bkan\s+(kayb|geliyo|akiyo|kus|fiskir|tukur)", r"\b(cok|fazla)\s+kan\b", r"\bbicakla(n|di)", r"\bvuruldu(m|k)?\b",
