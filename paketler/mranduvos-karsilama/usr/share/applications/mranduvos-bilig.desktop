@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Bilig
+GenericName=Assistant
+GenericName[tr]=Yardımcı
+Comment=Built-in assistant that works offline (Windows+A)
+Comment[tr]=İnternetsiz çalışan yerleşik yardımcı (Windows+A)
+Exec=mranduvos-bilig
+Icon=mranduvos-bilig
+Terminal=false
+Categories=Utility;
+Keywords=assistant;ai;chat;help;yardım;asistan;yapay zeka;soru;
+StartupNotify=true
+StartupWMClass=mranduvos-bilig

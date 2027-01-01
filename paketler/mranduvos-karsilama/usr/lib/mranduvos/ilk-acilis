@@ -11,6 +11,8 @@ oyunlar_kur() {
   [ -e "$OI" ] && return 0
   /usr/lib/mranduvos/oyun-kur --hepsi && touch "$OI"
 }
+# Bilig'in modeli (≈2,6 GB) burada indirilmez: kişi Bilig penceresindeki "Bilig'i kur" düğmesine basınca iner
+# (CEO kararı, 30 Aralık 2026: model indirme sormadan başlamaz).
 mkdir -p /var/lib/mranduvos
 /usr/lib/mranduvos/cowork-hazirla
 if [ -e "$IZ" ] || command -v claude-desktop >/dev/null 2>&1; then

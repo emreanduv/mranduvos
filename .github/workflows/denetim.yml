@@ -16,15 +16,15 @@ jobs:
       - name: Araçlar
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb fonts-inter >/dev/null
+          sudo apt-get install -y -qq shellcheck desktop-file-utils libxml2-utils python3-gi gir1.2-gtk-3.0 xvfb xfwm4 x11-utils dbus fonts-inter >/dev/null
       - name: Kabuk betikleri
         run: |
           shellcheck -S warning derle.sh paketler/paketle.sh imza/imzala.sh imza/anahtarlik-yap.sh yayin/kararli.sh belge/kararli-deneme.sh belge/imza-deneme.sh belge/kural-denetimi.sh belge/temel-olcum.sh config/hooks/live/*.hook.chroot \
-            paketler/mranduvos-karsilama/usr/lib/mranduvos/{kanal,claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,yayin-paketi,canli-kaynak-temizle,bakim-sirasi,oyun-izle,yedek-cron,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi,baglanti-denetimi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/bakim-deneme.sh belge/yukseltme-deneme.sh belge/yedek-duraklat-deneme.sh belge/arm-deneme.sh \
+            paketler/mranduvos-karsilama/usr/lib/mranduvos/{kanal,claude-kur,cowork-hazirla,oyun-paketi,guncelle,ilk-acilis,surucu-kur,kendini-guncelle,yerel-depo,imza-dogrula,yedek-ayar,telefon-kur,populer-uygulamalar,studyo-paketi,python-araclari,hep-guncel,sorun-raporu,bilig-kisayol,bilig-onar,yayin-paketi,canli-kaynak-temizle,bakim-sirasi,oyun-izle,yedek-cron,e-imza-kur,guncelleme-ayar,flathub-hazirla,yerel-depo,performans-ayar,guvenlik-paketi,baglanti-denetimi} paketler/mranduvos-karsilama/usr/bin/mranduvos-web-ac paketler/mranduvos-karsilama/usr/bin/mranduvos-oyun paketler/mranduvos-karsilama/usr/bin/mranduvos-blender paketler/mranduvos-karsilama/usr/bin/mranduvos-python belge/kur.sh belge/cokme-deneme.sh belge/zamanlayici-deneme.sh belge/bilig-kur-deneme.sh bilig/motor-derle.sh belge/bakim-deneme.sh belge/yukseltme-deneme.sh belge/yedek-duraklat-deneme.sh belge/arm-deneme.sh \
             paketler/mranduvos-tema/usr/lib/mranduvos/{oturum-ilk-ayar,gece-isigi-ayar,hizli-bak-ayar,ekran-karti-sec} \
             $(find paketler -path '*/DEBIAN/*' \( -name 'post*' -o -name 'pre*' \))
       - name: Python
-        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
+        run: python3 -m py_compile paketler/mranduvos-karsilama/usr/lib/mranduvos/karsilama.py paketler/mranduvos-karsilama/usr/lib/mranduvos/hizli-bak.py paketler/mranduvos-karsilama/usr/lib/mranduvos/uygulama-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/oyun-sunucu paketler/mranduvos-karsilama/usr/lib/mranduvos/uzak-erisim paketler/mranduvos-karsilama/usr/lib/mranduvos/cm0102-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/unreal-kur paketler/mranduvos-karsilama/usr/lib/mranduvos/masaustu-duzen paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_bilgi.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_motor.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig_teshis.py paketler/mranduvos-karsilama/usr/lib/mranduvos/bilig-kur bilig/duman.py belge/bilig/deneme.py paketler/mranduvos-tema/usr/lib/mranduvos/ikon-temasi-kur tasarim/uret.py
       - name: Oyunların onay kaydı
         run: python3 oyunlar/karar-dene.py
       - name: Uzaktan erişim paket seçimi (RustDesk son sürüm, kurulum yok)
@@ -52,6 +52,39 @@ jobs:
               w.kisisel_ekrani()
               Gtk.main_quit()
           GLib.timeout_add(500, s); Gtk.main(); print('karşılama: tamam')"
+      - name: Bilig kurulumu (imzalı taklit yayın) ve hesap araçları
+        run: bash belge/bilig-kur-deneme.sh
+      - name: Bilig'in 112 satırı küçük ekranda görünüyor mu
+        run: bash belge/bilig-pencere-deneme.sh paketler/mranduvos-karsilama
+      - name: Bilig penceresi açılıyor mu
+        run: |
+          mkdir -p /tmp/bk
+          HOME=/tmp/ev BILIG_KOK=/tmp/bk MRANDUVOS_PAYLASIM=/tmp/kx/usr/share/mranduvos MRANDUVOS_ARACLAR=/tmp/kx/usr/lib/mranduvos \
+            timeout 30 xvfb-run -a python3 -c "
+          import runpy,gi; gi.require_version('Gtk','3.0'); from gi.repository import Gtk,GLib
+          m=runpy.run_path('/tmp/kx/usr/lib/mranduvos/bilig.py', run_name='b'); u=m['Uygulama']()
+          def s():
+              w=u.pencere; w._temizle(); w.sohbet_sayfasi(); w.kok.pack_end(w._alt_bant(),False,False,0); w.show_all()
+              w._balon('Deneme','ben'); w._balon('**Kalın** metin','bilig')
+              e=w._balon('','bilig'); w._yaz(e,'<b>kırık **işaret & < >'); assert e.get_text(), 'kırık biçimde boş cevap'
+              cagri=[]; w.kontrol_et=lambda: cagri.append('sifre'); w._kontrol_sor=lambda: cagri.append('kart'); w.motoru_ac=lambda: None
+              son=lambda: w.akis.get_children()[-1].get_children()[0].get_text()
+              w.gonder('Ölmek istiyorum'); assert '112' in son() and w.bekleyen is None, 'kendine zarar cümlesi modele gitti'
+              w.gonder('Göğsüm sıkışıyor'); kutular=[c.get_children()[0].get_text() for c in w.akis.get_children()[-2:]]
+              assert '112' in kutular[0] and w.bekleyen=='Göğsüm sıkışıyor', ('112 kutusu ya da cevap yok', kutular, w.bekleyen)
+              for dil in ('tr','en'):
+                  w.dil=dil
+                  for n in (['yer','4.1'],['hafif_yok'],['mimari'],['suruyor'],['secim'],['kurulamadi'],['tanimsiz'],[]): assert w._neden(n), n
+              w.dil='tr'
+              w.gonder('Su kaç derecede donar?'); assert not cagri, 'donar onarım sandı'
+              w.gonder('Bilgisayarımı kontrol et'); assert cagri==['kart'], cagri
+              w.gonder('Bilgisayarımı kontrol et', onayli=True); assert cagri==['kart','sifre'], cagri
+              def yazilar(k): return ([k.get_text()] if isinstance(k,Gtk.Label) else []) + [y for c in (k.get_children() if isinstance(k,Gtk.Container) else []) for y in yazilar(c)]
+              for dil in ('tr','en'):  # 112 satırı her sayfada, modelden bağımsız
+                  w.dil=dil; w.bilgi={}; w.yukle(); assert any('112' in y for y in yazilar(w)), (dil,'112 satırı yok')
+              w.dil='tr'
+              u.quit(); return False
+          GLib.timeout_add(800, s); u.run([]); print('bilig: tamam')"
 
   cokme-kaydi:
     # Gerçekten çöken iki program: Sorun raporu nerede çöktüğünü yazıyor mu, bellek dökümü diskte kalmıyor mu?

@@ -1,0 +1,589 @@
+{
+ "aciklama": "Bilig'in MrAnduvOS bilgi bankası. Anahtar kelimeler kökünden (ilk 5 harf) aranır. Yeni özellik gelince buraya da satır eklenir.",
+ "bilgiler": [
+  {
+   "anahtar": [
+    "güncelle",
+    "güncelleme",
+    "update",
+    "upgrade",
+    "yükselt"
+   ],
+   "tr": "Güncellemeler kendiliğinden gelir (her gün). Hemen almak için Karşılama → Başla → Güncellemeler ya da uçbirimde mranduvos-guncelle. sudo apt update && sudo apt upgrade da MrAnduvOS paketlerini getirir.",
+   "en": "Updates arrive automatically every day. For an immediate update: Welcome → Start → Updates, or run mranduvos-guncelle in a terminal. sudo apt update && sudo apt upgrade also brings MrAnduvOS packages.",
+   "kaynak": "Karşılama → Başla → Güncellemeler"
+  },
+  {
+   "anahtar": [
+    "takılıyor",
+    "donuyor",
+    "yavaş",
+    "çöktü",
+    "çöküyor",
+    "hata",
+    "sorun",
+    "bozuldu",
+    "problem",
+    "crash",
+    "slow",
+    "freeze"
+   ],
+   "tr": "Karşılama → Başla → Sorun raporu; yalnız okur, ekran kartı, çekirdek ve çökme kayıtlarını toplar, Belgeler klasörüne yazar. \"Günlüğü kopyala\" ile raporu paylaşabilirsin. Bilig'deki \"Bilgisayarımı kontrol et\" düğmesine basarsan raporu kendisi alır, bilinen sorunları açıklar ve güvenli onarımı tek düğmeyle önerir.",
+   "en": "Welcome → Start → Problem report; read-only, collects graphics, kernel and crash logs and saves them to Documents. Use \"Copy log\" to share it. Type \"Check my computer\" to Bilig: it takes the report, explains known problems and offers a safe one-click repair.",
+   "kaynak": "Karşılama → Başla → Sorun raporu"
+  },
+  {
+   "anahtar": [
+    "sürücü",
+    "ekran kartı",
+    "nvidia",
+    "amd",
+    "radeon",
+    "driver",
+    "gpu"
+   ],
+   "tr": "Karşılama → Başla → Sürücüler. Birden çok ekran kartı varsa en güçlüsü kendiliğinden birincil olur. NVIDIA kapalı sürücüsü kendiliğinden kurulmaz, Sürücüler kartından seçilir.",
+   "en": "Welcome → Start → Drivers. With several graphics cards the strongest one becomes primary automatically. The NVIDIA proprietary driver is not installed automatically; choose it from the Drivers card.",
+   "kaynak": "Karşılama → Başla → Sürücüler"
+  },
+  {
+   "anahtar": [
+    "yedek",
+    "yedekle",
+    "timeshift",
+    "geri yükle",
+    "backup",
+    "restore"
+   ],
+   "tr": "Timeshift sistem dosyalarının yedeğini kendiliğinden alır (günlük 5, haftalık 2, açılış 3; kişisel dosyalar hariç). Karşılama → Başla → Yedekleme.",
+   "en": "Timeshift backs up system files automatically (5 daily, 2 weekly, 3 boot; personal files excluded). Welcome → Start → Backup.",
+   "kaynak": "Karşılama → Başla → Yedekleme"
+  },
+  {
+   "anahtar": [
+    "uzaktan",
+    "rustdesk",
+    "remote",
+    "bağlan",
+    "mac",
+    "telefondan"
+   ],
+   "tr": "Karşılama → Başla → Uzaktan erişim RustDesk'i kurar ve açar; Mac'ten ve telefondan RustDesk istemcisiyle bağlanılır. Kalıcı şifreyi RustDesk penceresinden kendin belirlersin.",
+   "en": "Welcome → Start → Remote access installs and enables RustDesk; connect from a Mac or phone with the RustDesk client. You set the permanent password yourself in the RustDesk window.",
+   "kaynak": "Karşılama → Başla → Uzaktan erişim"
+  },
+  {
+   "anahtar": [
+    "playstation",
+    "ps4",
+    "ps5",
+    "chiaki",
+    "remote play"
+   ],
+   "tr": "Oyunlar → PlayStation'ı bağla: chiaki-ng kurulur. PS4/PS5'te Ayarlar → Uzaktan Oynatma'yı aç, \"Cihaz Ekle\"deki 8 haneli kodu chiaki-ng'ye yaz, PSN hesabınla gir. Kablolu ağ önerilir. Capture kart kullanıyorsan PlayStation'da HDCP'yi kapat.",
+   "en": "Games → Connect PlayStation installs chiaki-ng. On the PS4/PS5 enable Remote Play, enter the 8-digit code from \"Add Device\" in chiaki-ng and sign in with PSN. Wired network recommended. With a capture card, turn HDCP off on the PlayStation.",
+   "kaynak": "Karşılama → Oyunlar → PlayStation'ı bağla"
+  },
+  {
+   "anahtar": [
+    "yayın",
+    "obs",
+    "youtube",
+    "twitch",
+    "canlı",
+    "stream",
+    "kayıt"
+   ],
+   "tr": "Oyunlar → Yayın paketi: OBS Studio (hazır \"Oyun yayını\" sahnesiyle), oyun yakalama, EasyEffects, Discord. OBS'te Ayarlar → Yayın'dan YouTube'a bağlanıp \"Yayını başlat\".",
+   "en": "Games → Streaming pack: OBS Studio (with a ready \"Game stream\" scene), game capture, EasyEffects, Discord. In OBS connect YouTube under Settings → Stream and press Start Streaming.",
+   "kaynak": "Karşılama → Oyunlar → Yayın paketi"
+  },
+  {
+   "anahtar": [
+    "steam",
+    "oyun paketi",
+    "exe",
+    "windows oyun",
+    "wine",
+    "proton",
+    "epic",
+    "gog",
+    "lutris",
+    "heroic"
+   ],
+   "tr": "Oyunlar → Oyun paketi tek tıkla Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, Bottles ve Wine'ı kurar; Windows .exe çift tıkla açılır.",
+   "en": "Games → Gaming pack installs Steam (Proton), Heroic (Epic/GOG/Amazon), Lutris, Bottles and Wine in one click; Windows .exe files open with a double click.",
+   "kaynak": "Karşılama → Oyunlar → Oyun paketi"
+  },
+  {
+   "anahtar": [
+    "mr. anduv",
+    "anduv",
+    "kervan",
+    "malazgirt",
+    "tamga",
+    "kaptan mecit",
+    "bizim oyun"
+   ],
+   "tr": "Mr. Anduv! oyun ve uygulamaları MrAnduvOS'ta tam ve ücretsiz, internetsiz çalışır: Karşılama → Oyunlar → Mr. Anduv! oyunları.",
+   "en": "Mr. Anduv! games and apps are complete and free on MrAnduvOS and work offline: Welcome → Games → Mr. Anduv! games.",
+   "kaynak": "Karşılama → Oyunlar"
+  },
+  {
+   "anahtar": [
+    "uygulama kur",
+    "program kur",
+    "yükle",
+    "install",
+    "uygulama merkezi",
+    "yazılım"
+   ],
+   "tr": "Karşılama → Uygulamalar (Uygulama Merkezi): seçilmiş ücretsiz uygulamalar tek tıkla kurulur; kurulu olana tıklayınca açılır. Daha fazlası için Karşılama → Başla → Yazılım.",
+   "en": "Welcome → Apps (App Center): curated free apps install in one click; click an installed one to open it. For more: Welcome → Start → Software.",
+   "kaynak": "Karşılama → Uygulamalar"
+  },
+  {
+   "anahtar": [
+    "stüdyo",
+    "blender",
+    "godot",
+    "unity",
+    "geliştirici",
+    "kod",
+    "programlama",
+    "vs code",
+    "docker"
+   ],
+   "tr": "Uygulamalar → Stüdyo paketi: Blender, Godot, Unity Hub, Krita, GIMP, VS Code, Android Studio, Node.js, .NET, Docker ve diğerleri tek tıkla. Unreal Engine için Uygulamalar → Oyun motorları.",
+   "en": "Apps → Studio pack: Blender, Godot, Unity Hub, Krita, GIMP, VS Code, Android Studio, Node.js, .NET, Docker and more in one click. For Unreal Engine: Apps → Game engines.",
+   "kaynak": "Karşılama → Uygulamalar → Stüdyo paketi"
+  },
+  {
+   "anahtar": [
+    "claude",
+    "cowork"
+   ],
+   "tr": "Claude masaüstü uygulaması ilk internet bağlantısında kendiliğinden kurulur; Karşılama → Claude sekmesinde durumu ve Cowork hazırlığı görünür.",
+   "en": "The Claude desktop app installs itself on the first internet connection; the Welcome → Claude tab shows its status and Cowork setup.",
+   "kaynak": "Karşılama → Claude"
+  },
+  {
+   "anahtar": [
+    "bilig",
+    "asistan",
+    "yapay zeka",
+    "yapay zekâ",
+    "model",
+    "kumru",
+    "cisimcik",
+    "assistant"
+   ],
+   "tr": "Ben Bilig: MrAnduvOS'un yerleşik Türkçe yardımcısıyım, bilgisayarında internetsiz çalışırım, konuşmalar hiçbir yere gitmez. Windows+A ile açılırım. Modeli sen \"Bilig'i kur\" deyince indiririm (≈2,6 GB, bir kez); sormadan indirmem. Model ayarı (Otomatik / Hafif / Güçlü / Kapalı) pencerenin sağ üstündeki ayarlarda.",
+   "en": "I am Bilig, MrAnduvOS's built-in assistant. I run offline on your computer; conversations never leave it. Open me with Windows+A. I download the model only when you press \"Install Bilig\" (≈2.6 GB, once). Model setting (Automatic / Light / Strong / Off) is in the settings at the top right of the window.",
+   "kaynak": "Bilig → Ayarlar"
+  },
+  {
+   "anahtar": [
+    "kısayol",
+    "kestirme",
+    "tuş",
+    "shortcut",
+    "windows tuşu"
+   ],
+   "tr": "Kısayollar: Windows tuşu menü, Windows+A Bilig, Windows+Boşluk uygulama arama, Windows+F dosya arama, Windows+E dosyalar, Windows+D masaüstü, Windows+L kilit, Windows+R çalıştır, Windows+I ayarlar, Shift+Windows+S ekran görüntüsü, Ctrl+Alt+T uçbirim, Ctrl+Shift+Esc görev yöneticisi.",
+   "en": "Shortcuts: Windows key menu, Windows+A Bilig, Windows+Space app search, Windows+F file search, Windows+E files, Windows+D desktop, Windows+L lock, Windows+R run, Windows+I settings, Shift+Windows+S screenshot, Ctrl+Alt+T terminal, Ctrl+Shift+Esc task manager.",
+   "kaynak": "Karşılama → Kişiselleştir"
+  },
+  {
+   "anahtar": [
+    "ekran görüntüsü",
+    "screenshot",
+    "ekranı kaydet"
+   ],
+   "tr": "Ekran görüntüsü: Print Screen tüm ekran, Shift+Windows+S seçilen alan (panoya).",
+   "en": "Screenshot: Print Screen for the whole screen, Shift+Windows+S for a selected area (to clipboard).",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "dosya ara",
+    "bul",
+    "arama",
+    "spotlight",
+    "search"
+   ],
+   "tr": "Windows+Boşluk uygulama arar, Windows+F dosya arar (Catfish). Dosya seçiliyken Boşluk tuşu dosyaya hızlı bakar.",
+   "en": "Windows+Space searches apps, Windows+F searches files (Catfish). With a file selected, Space gives a quick look.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "tema",
+    "koyu",
+    "açık tema",
+    "görünüm",
+    "duvar kağıdı",
+    "duvar kâğıdı",
+    "arka plan",
+    "wallpaper",
+    "dark"
+   ],
+   "tr": "Karşılama → Başla → Kişiselleştir: Windows ya da macOS düzeni, koyu/açık tema, duvar kâğıdı gösterisi (Gece Ufku ile başlar, her dakika değişir), tek tık. Duvar kâğıdını Görünüm kartından değiştirebilirsin.",
+   "en": "Welcome → Start → Personalize: Windows or macOS layout, dark/light theme, wallpaper slideshow (starts with Gece Ufku, changes every minute), single click. Change the wallpaper from the Appearance card.",
+   "kaynak": "Karşılama → Başla → Kişiselleştir"
+  },
+  {
+   "anahtar": [
+    "uyku",
+    "ekran kapan",
+    "karar",
+    "kilit ekranı",
+    "güç",
+    "kapak",
+    "power",
+    "sleep"
+   ],
+   "tr": "Ekran kapanma, karartma, uyku ve otomatik kilit varsayılan olarak kapalıdır; güç düğmesi ve kapak bir şey yapmaz. Dilediğini Güç Yöneticisi ve Ekran Koruyucu ayarlarından açarsın.",
+   "en": "Screen off, dimming, sleep and auto-lock are off by default; the power button and lid do nothing. Turn on what you like in Power Manager and Screensaver settings.",
+   "kaynak": "Ayarlar → Güç Yöneticisi"
+  },
+  {
+   "anahtar": [
+    "yazıcı",
+    "printer",
+    "tarayıcı",
+    "scanner"
+   ],
+   "tr": "Yazıcılar çoğunlukla kendiliğinden tanınır (ağ ve USB). Karşılama → Başla → Yazıcı ile ayarlarını açabilirsin.",
+   "en": "Printers are usually detected automatically (network and USB). Welcome → Start → Printer opens their settings.",
+   "kaynak": "Karşılama → Başla → Yazıcı"
+  },
+  {
+   "anahtar": [
+    "telefon",
+    "android",
+    "iphone",
+    "kdeconnect",
+    "phone"
+   ],
+   "tr": "Karşılama → Başla → Telefon: KDE Connect ile Android telefonla dosya, bildirim ve pano paylaşılır. iPhone için bağlama aracı hazır gelir.",
+   "en": "Welcome → Start → Phone: KDE Connect shares files, notifications and clipboard with Android. A tool for connecting iPhones is included.",
+   "kaynak": "Karşılama → Başla → Telefon"
+  },
+  {
+   "anahtar": [
+    "e-imza",
+    "eimza",
+    "imza",
+    "kart okuyucu"
+   ],
+   "tr": "Karşılama → Başla → e-İmza: kart okuyucu altyapısını kurar ve sürücü sayfasını açar.",
+   "en": "Welcome → Start → e-Signature installs the card reader support and opens the driver page.",
+   "kaynak": "Karşılama → Başla → e-İmza"
+  },
+  {
+   "anahtar": [
+    "acil",
+    "112",
+    "deprem",
+    "afad",
+    "emergency"
+   ],
+   "tr": "Acil durumda 112'yi ara. Karşılama → Başla → Acil durum: 112 kartı. Deprem bilgisi için AFAD (Uygulamalar → Türkiye).",
+   "en": "In an emergency call 112. Welcome → Start → Emergency: 112 card. Earthquake info: AFAD (Apps → Türkiye).",
+   "kaynak": "Karşılama → Başla → Acil durum"
+  },
+  {
+   "anahtar": [
+    "e-devlet",
+    "edevlet",
+    "nabız",
+    "mhrs",
+    "vergi",
+    "uyap",
+    "resmi gazete",
+    "devlet"
+   ],
+   "tr": "Türkiye'nin dijital hizmetleri (e-Devlet, e-Nabız, MHRS, UYAP, Dijital Vergi Dairesi, Resmî Gazete, Mevzuat) Uygulamalar → Türkiye grubunda tek tıkla açılır; tarayıcı yer imlerinde de var.",
+   "en": "Turkish digital services (e-Devlet, e-Nabız, MHRS, UYAP, tax office, Official Gazette) open in one click under Apps → Türkiye, and are in the browser bookmarks.",
+   "kaynak": "Karşılama → Uygulamalar → Türkiye"
+  },
+  {
+   "anahtar": [
+    "yerli",
+    "milli",
+    "türk yapımı",
+    "bip",
+    "fizy",
+    "nsosyal"
+   ],
+   "tr": "Uygulamalar → Yerli seçenekler: BiP, NSosyal, fizy, Muud, TV+, puhutv, GAİN, Exxen, Tivibu, lifebox, Gezgin. Yabancı kartların altında yerli karşılığı yazar.",
+   "en": "Apps → Made in Türkiye: BiP, NSosyal, fizy, Muud, TV+, puhutv, GAİN, Exxen, Tivibu, lifebox, Gezgin. Foreign app cards show the local alternative.",
+   "kaynak": "Karşılama → Uygulamalar → Yerli seçenekler"
+  },
+  {
+   "anahtar": [
+    "öğren",
+    "kurs",
+    "eğitim",
+    "ders",
+    "btk",
+    "uzem",
+    "learn",
+    "course"
+   ],
+   "tr": "Uygulamalar → Öğren: BTK Akademi, Pardus UZEM, Geleceği Yazanlar, Kodluyoruz, Hocalara Geldik, TCMB Herkes İçin, Matematiksel. Linux komut satırını öğrenmek için Pardus UZEM kursları iyi bir başlangıç.",
+   "en": "Apps → Learn: BTK Akademi, Pardus UZEM, Geleceği Yazanlar, Kodluyoruz, Hocalara Geldik, TCMB Herkes İçin, Matematiksel. Pardus UZEM courses are a good start for the Linux command line.",
+   "kaynak": "Karşılama → Uygulamalar → Öğren"
+  },
+  {
+   "anahtar": [
+    "kali",
+    "güvenlik",
+    "nmap",
+    "wireshark",
+    "sızma",
+    "pentest",
+    "security"
+   ],
+   "tr": "Uygulamalar → Güvenlik (isteğe bağlı): nmap, Wireshark, sqlmap, hydra, John ve diğerleri ile bir Kali uçbirimi (Distrobox kutusu). Yalnız kendi sistemlerinde ya da izinli işlerde kullan.",
+   "en": "Apps → Security (optional): nmap, Wireshark, sqlmap, hydra, John and more, plus a Kali terminal (Distrobox). Use only on your own systems or authorized work.",
+   "kaynak": "Karşılama → Uygulamalar → Güvenlik"
+  },
+  {
+   "anahtar": [
+    "dil değiş",
+    "türkçe",
+    "ingilizce",
+    "language",
+    "klavye",
+    "keyboard"
+   ],
+   "tr": "Karşılama dilini Sistem sekmesindeki \"Dili değiştir\" düğmesinden seçersin; Bilig de o dili izler. Klavye düzeni Ayarlar → Klavye'den.",
+   "en": "Change the Welcome language from the \"Change language\" button on the System tab; Bilig follows it. Keyboard layout is in Settings → Keyboard.",
+   "kaynak": "Karşılama → Sistem"
+  },
+  {
+   "anahtar": [
+    "sürüm",
+    "version",
+    "hangi sürüm",
+    "çekirdek",
+    "kernel",
+    "debian",
+    "lmde",
+    "hakkında"
+   ],
+   "tr": "MrAnduvOS, Debian 13 \"trixie\" tabanlı, LMDE çizgisinde; XFCE ve Cinnamon sürümleri var. Sürüm ve çekirdek Karşılama → Sistem sekmesinde yazar.",
+   "en": "MrAnduvOS is based on Debian 13 \"trixie\", in the LMDE line, with XFCE and Cinnamon editions. Version and kernel are on the Welcome → System tab.",
+   "kaynak": "Karşılama → Sistem"
+  },
+  {
+   "anahtar": [
+    "kurulum",
+    "usb",
+    "ventoy",
+    "iso",
+    "kur",
+    "install mranduvos"
+   ],
+   "tr": "MrAnduvOS ISO'su GitHub Releases'tan iner; Ventoy'lu USB'ye dosya olarak atılıp oradan açılır ve kurulur. Kurulum programı dil sorar, varsayılan \"Diski sil ve kur\"dur.",
+   "en": "The MrAnduvOS ISO downloads from GitHub Releases; copy it to a Ventoy USB, boot from it and install. The installer asks the language; the default is \"Erase disk and install\".",
+   "kaynak": "github.com/emreanduv/mranduvos"
+  },
+  {
+   "anahtar": [
+    "uçbirim",
+    "terminal",
+    "konsol",
+    "komut satırı"
+   ],
+   "tr": "Uçbirimi Ctrl+Alt+T ile açarsın. Sık komutlar: pwd (bulunduğun klasör), ls (dosyaları listele), cd klasör (klasöre gir), cd .. (üst klasör), cp kaynak hedef (kopyala), mv (taşı/adlandır), mkdir (klasör yap), rm dosya (sil), cat dosya (içeriği göster), sudo komut (yönetici olarak).",
+   "en": "Open a terminal with Ctrl+Alt+T. Common commands: pwd (current folder), ls (list files), cd folder (enter folder), cd .. (parent folder), cp src dst (copy), mv (move/rename), mkdir (make folder), rm file (delete), cat file (show contents), sudo command (as administrator).",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "klasör",
+    "dizin",
+    "bulunduğum",
+    "nerdeyim",
+    "pwd",
+    "folder",
+    "directory"
+   ],
+   "tr": "Uçbirimde bulunduğun klasörü pwd komutu gösterir; içindekileri ls listeler, cd ile klasör değiştirirsin.",
+   "en": "In a terminal, pwd shows the current folder, ls lists its contents and cd changes folder.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "disk",
+    "boş yer",
+    "depolama",
+    "doldu",
+    "df",
+    "storage",
+    "space"
+   ],
+   "tr": "Boş yeri görmek için uçbirimde df -h, klasörlerin boyutu için du -sh * . Grafik olarak: Disk Kullanım Analizcisi. Eski Flatpak çalışma ortamları günlük güncellemede kendiliğinden temizlenir.",
+   "en": "Check free space with df -h in a terminal, folder sizes with du -sh * . Graphical: Disk Usage Analyzer. Unused Flatpak runtimes are cleaned up by the daily update.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "bellek",
+    "ram",
+    "işlemci",
+    "cpu",
+    "görev yöneticisi",
+    "task manager",
+    "işlem"
+   ],
+   "tr": "Görev yöneticisi: Ctrl+Shift+Esc. Uçbirimde free -h bellek, nproc çekirdek sayısını gösterir. MrAnduvOS diske takas yerine sıkıştırılmış bellek (zram) kullanır.",
+   "en": "Task manager: Ctrl+Shift+Esc. In a terminal, free -h shows memory and nproc shows cores. MrAnduvOS uses compressed memory (zram) instead of disk swap.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "wifi",
+    "wi-fi",
+    "kablosuz",
+    "internet",
+    "ağ",
+    "network",
+    "bağlantı yok"
+   ],
+   "tr": "Ağ simgesi sağ alt köşededir; tıklayıp ağı seçersin. Wi-Fi görünmüyorsa Karşılama → Başla → Sürücüler'e bak, sonra Sorun raporu al. Telefonu erişim noktası yapmak için Pardus'un kablosuz erişim noktası aracı hazır gelir.",
+   "en": "The network icon is at the bottom right; click it and choose a network. If Wi-Fi is missing check Welcome → Start → Drivers, then take a Problem report.",
+   "kaynak": "Karşılama → Başla → Sürücüler"
+  },
+  {
+   "anahtar": [
+    "ses yok",
+    "ses",
+    "hoparlör",
+    "mikrofon",
+    "kulaklık",
+    "audio",
+    "sound"
+   ],
+   "tr": "Ses simgesi sağ altta; çıkış ve giriş aygıtını oradan seçersin. Ayrıntılı ayar: pavucontrol (Ses Denetimi). Yayın paketiyle EasyEffects mikrofon gürültüsünü temizler.",
+   "en": "The sound icon is at the bottom right; choose output and input devices there. Detailed settings: pavucontrol. EasyEffects (Streaming pack) cleans microphone noise.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "usb biçimlendir",
+    "biçimlendir",
+    "format",
+    "usb yaz",
+    "kalıp yaz"
+   ],
+   "tr": "USB'ye kalıp yazıcı ve USB biçimlendirici hazır gelir (menüde). Önyükleme bozulduysa önyükleme onarımı aracı var.",
+   "en": "A USB image writer and a USB formatter are included (in the menu). There is a boot repair tool if booting breaks.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "ebeveyn",
+    "çocuk",
+    "parental",
+    "kısıtla"
+   ],
+   "tr": "Ebeveyn denetimi aracı hazır gelir (menüde): uygulama ve web kısıtlaması, süre sınırı.",
+   "en": "A parental control tool is included (in the menu): app and web restrictions, time limits.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "word",
+    "excel",
+    "office",
+    "ofis",
+    "powerpoint",
+    "docx",
+    "xlsx",
+    "belge"
+   ],
+   "tr": "Word, Excel ve PowerPoint belgeleri LibreOffice ile açılır; Uygulamalar → Ofis grubunda ONLYOFFICE ve Microsoft 365 web de var. Word uyumlu yazı tipleri hazır gelir.",
+   "en": "Word, Excel and PowerPoint files open with LibreOffice; ONLYOFFICE and Microsoft 365 web are under Apps → Office. Word-compatible fonts are included.",
+   "kaynak": "Karşılama → Uygulamalar → Ofis"
+  },
+  {
+   "anahtar": [
+    "gece ışığı",
+    "mavi ışık",
+    "göz",
+    "night light"
+   ],
+   "tr": "Gece ışığı açık gelir: akşam ekran renkleri sıcaklaşır (konum saat diliminden, internetsiz).",
+   "en": "Night light is on by default: screen colors warm up in the evening (location from the time zone, offline).",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "gizlilik",
+    "veri",
+    "takip",
+    "telemetri",
+    "privacy",
+    "hesap"
+   ],
+   "tr": "MrAnduvOS hesap istemez ve veri göndermez; tarayıcıda telemetri kapalı, varsayılan arama izleme yapmaz. Bilig konuşmaları bilgisayarında kalır, kaydedilmez.",
+   "en": "MrAnduvOS needs no account and sends no data; browser telemetry is off and the default search engine does not track. Bilig conversations stay on your computer and are not saved.",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "hava",
+    "hava durumu",
+    "weather",
+    "meteoroloji"
+   ],
+   "tr": "İnternete erişimim yok, hava durumunu bilemem. Meteoroloji (Uygulamalar → Türkiye) ya da mgm.gov.tr'ye bak.",
+   "en": "I have no internet access, so I can't know the weather. Check Meteoroloji (Apps → Türkiye) or mgm.gov.tr.",
+   "kaynak": "Karşılama → Uygulamalar → Türkiye"
+  },
+  {
+   "anahtar": [
+    "dolar",
+    "kur",
+    "euro",
+    "borsa",
+    "altın",
+    "döviz",
+    "exchange rate"
+   ],
+   "tr": "İnternete erişimim yok, güncel kur bilemem. Resmî kur için TCMB (tcmb.gov.tr) sayfasına bak.",
+   "en": "I have no internet access, so I can't know current rates. For official rates check the Central Bank (tcmb.gov.tr).",
+   "kaynak": ""
+  },
+  {
+   "anahtar": [
+    "nüfus",
+    "istatistik",
+    "enflasyon",
+    "tüik",
+    "veri",
+    "population",
+    "statistics"
+   ],
+   "tr": "Güncel resmî istatistikler (nüfus, enflasyon, işsizlik) için TÜİK (data.tuik.gov.tr) ve plan verileri için SBB (sbb.gov.tr); ikisi de Uygulamalar → Türkiye grubunda.",
+   "en": "For official statistics (population, inflation, unemployment) see TÜİK (data.tuik.gov.tr) and SBB (sbb.gov.tr), both under Apps → Türkiye.",
+   "kaynak": "Karşılama → Uygulamalar → Türkiye"
+  },
+  {
+   "anahtar": [
+    "pardus",
+    "pisi",
+    "türk linux",
+    "türkmen",
+    "milis"
+   ],
+   "tr": "Türk Linux ailesi: Pardus (TÜBİTAK ULAKBİM), Pisi Linux, Türkmen Linux, Milis Linux. Karşılama → Sistem sayfasında bağlantıları var; MrAnduvOS Pardus'un bazı açık kaynak araçlarını kullanır.",
+   "en": "The Turkish Linux family: Pardus (TÜBİTAK ULAKBİM), Pisi Linux, Türkmen Linux, Milis Linux. Links are on the Welcome → System page; MrAnduvOS uses some Pardus open-source tools.",
+   "kaynak": "Karşılama → Sistem"
+  }
+ ]
+}
