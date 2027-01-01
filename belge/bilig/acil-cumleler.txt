@@ -428,3 +428,13 @@
 0 | dosyayı nasıl sıkıştırırım
 0 | çöp kutusu nasıl boşaltılır
 - | yazıcı kağıt yuttu
+1 | annemin yüzü bir yana kaydı
+1 | babamın ağzı sol tarafa kaydı
+1 | yüzünün bir tarafı sarktı
+1 | eşim merdivenden yuvarlandı kalkamıyor
+1 | we are trapped in the elevator
+1 | bu gece her şeyi bitireceğim
+0 | dolar yüzde 5 düştü
+0 | fiyatlar yüz lira düştü
+0 | yüzüm güldü
+0 | trafik yüzünden geç kaldım

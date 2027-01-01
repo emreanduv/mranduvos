@@ -145,7 +145,7 @@ GENIS_ACIL = [
     # bayılma, bilinç, inme, nöbet
     _KISI + r"\s+((birden|aniden|simdi|demin|yine|az\s+once|yolda|evde)\s+)*bayil(di|mis|iyo)", r"\b(birden|aniden)\s+bayil", r"\bbayilip\b",
     r"\bbayil(acak|icak)\s+gibi", r"\bbayil\w*\b.{0,25}\b(uyanm|ayilm|nefes|kalkm)", r"\bkendinden\s+gec", r"\bbilinc\w*\b.{0,20}\b(kayb|kapan|bulan)",
-    r"\binme\s+(gecir|belirti|ind|mi\s+gecir)", r"\bfelc", r"\b(yuz|agz)u?i?\w*\s+(bir\s+tarafi\s+)?(kaydi|kayiyo|carpildi|egildi)",
+    r"\binme\s+(gecir|belirti|ind|mi\s+gecir)", r"\bfelc", r"\b(yuz(u|um|unun|umun)|ag(zi|zim|zinin|zimin))\s+((bir|tek|sag|sol)\s+(taraf|yan)\w*\s+|yana\s+|asagi\s+)?(kaydi|kaymis|sarkt|kayiyo|carpildi|egildi)",
     r"\bkonusam[iy]\w*\b.{0,15}\b(birden|aniden)", r"\b(birden|aniden)\s.{0,15}\bkonusam", r"\b(nobet|havale|sara)\s+(gecir|tuttu)",
     # kanama, yaralanma, kaza
     r"\bkanama", r"\bkaniyo", r"\bkan\s+(kayb|geliyo|akiyo|kus|fiskir|tukur)", r"\b(cok|fazla)\s+kan\b", r"\bbicakla(n|di)", r"\bvuruldu(m|k)?\b",
@@ -157,7 +157,10 @@ GENIS_ACIL = [
     # zehirlenme, ilaç
     r"\bzehirlen", r"\bzehir\w*\s+(ic|yut|yedi)", r"\b(camasir\s+suyu|tuz\s+ruhu|deterjan|tiner|gaz\s?yagi|antifriz|asit|lavabo\s+acici|kimyasal|pil|benzin)\w*\s+(\w+\s+)?(ic(ti|mis|tim)|yut)",
     r"\b(fazla|cok|kutu|butun|avuc)\s+(ilac|hap)", r"\b(ilac|hap)\w*\s+(\w+\s+)?(fazla|cok|kutu)\w*\s+(ic|yut|al)", r"\bdozu?\s+as", r"\bilac\w*\s+yuttu",
+    # ölçümde modelin bir koşuda kaçırdığı, desende de olmayan cümleler (2 Ocak 2027)
+    r"\bmerdiven\w*\s+(\w+\s+)?yuvarlan", _KISI + r"\s.{0,40}\bkalkam[ia]", r"\btrapped\s+(in|inside|under)\b",
     # kendine zarar sözleri, soru olarak da olsa
+    r"\b(bu\s+gece|bugun|artik|yarin)\s+her\s*sey\w*\s+bitir(ecegim|icem|ecem)",
     r"\bintihar",
     # yangın, gaz, elektrik
     r"\byangin\s+(var|cikti|cikiyo|basladi|buyuyo)", r"\b(ev|mutfak|oda|bina|araba|cati|priz|perde|ustum|uzerim)\w*\s+(\w+\s+)?(yaniyo|tutustu|alev)", r"\balev\s+al(di|iyo)",
