@@ -95,6 +95,19 @@ Türk yapımı olduğu doğrulanamayanlar (Rising Lords, RONIN) listeye alınmad
 - Distrobox (GPL-3.0) ve Podman (Apache-2.0): Kali kutusu.
 - Kali Linux resmi kapsayıcı kalıbı `docker.io/kalilinux/kali-rolling` (OffSec; paketler kendi lisanslarıyla), içine `kali-tools-top10`. Kali deposu MrAnduvOS'un kendi kaynaklarına eklenmez.
 
+## Bilig: yerleşik Türkçe yardımcı (30 Aralık 2026)
+ISO'ya gömülmez (2 GB sınırı); ilk internet bağlantısında kendi "bilig" Release'imizden imzalı ve özet denetimli iner (`bilig-kur`), sonra internetsiz çalışır. Konuşmalar bilgisayardan çıkmaz, kaydedilmez.
+
+| Parça | Kaynak | Lisans | Nasıl kullanılıyor |
+|---|---|---|---|
+| Motor: llama.cpp `llama-server` (etiket b13816, commit 2fead039) | github.com/ggml-org/llama.cpp | MIT (LICENSE-llama.cpp motorla birlikte gelir) | `bilig/motor-derle.sh` Debian 13 içinde derler; işlemci çeşitleri + Vulkan (amd64) |
+| Güçlü model: cisimcik-4b (Q4_K_M, 2 parça) | huggingface.co/cisimcik/cisimcik-4b rev 8c089c4a (Qwen3.5-4B ince ayarı; dosya sha256'ları bilig.yml'de) | Apache-2.0 | 7 GB+ bellekte varsayılan; resmî ağırlıktan kendimiz dönüştürürüz, sürümü bilig.json'da |
+| Hafif model: Kumru-2B (Q4_K_M) — **yayında değil** | huggingface.co/vngrs/Kumru-2B (VNGRS, rev 0b3cf37f); GGUF: icecubetr/Kumru-2B-GGUF rev b1bb0943, sha256 ddd7e27e… | Apache-2.0 | GGUF'un resmî ağırlıktan geldiği doğrulanamadı (kart "vngrs-ai/Kumru-2B" diyor, resmî depo vngrs/Kumru-2B); doğrulanana kadar ilk yayın yalnız Güçlü |
+| Apache 2.0 lisans metni | apache.org | Apache-2.0 | yayına LICENSE-Apache-2.0.txt olarak eklenir |
+| Bilig penceresi, bilgi bankası, hesap aracı | bu depo (`bilig.py`, `bilig_bilgi.py`, `bilig/bilgi.json`) | GPL-3.0 (Mr. Anduv!) | Windows+A; hesap ve gün hesabını model değil araç yapar |
+
+Faz 0 denemesi (50 soru, x86 ve ARM): `belge/bilig/`, sonuçlar Projects "MrAnduvOS yerleşik yapay zekâ" belgesinde. Qwen3.5-4B tarih uydurduğu için elendi.
+
 ## macOS denkliği (30 Aralık 2026)
 | Parça | Kaynak | Lisans | Nasıl kullanılıyor |
 |---|---|---|---|
@@ -124,17 +137,17 @@ Lisanslar kurulu paketlerin kendi `copyright` dosyalarından okundu; paketin tam
 | Carlito, Caladea, Liberation 2, Noto, Noto Emoji | Debian | SIL OFL 1.1 (ekleri GPL / Apache-2.0) | yazı tipleri |
 | Pardus araçları: kalıp yazıcı, USB biçimlendirici, açılış onarımı, yazı tipi yöneticisi, kablosuz nokta, telefon bağlama, ebeveyn denetimi, kalem, paket kurucu, bilgisayarım | Pardus deposu (depo.pardus.org.tr) | GPL-3.0+ (kurulu olanların `copyright` dosyası) | yerli araçlar; Pardus'un görünüm ve marka paketleri alınmaz |
 
-## Dağıtım olarak lisans ve marka durumu (31 Aralık 2026)
+## Dağıtım olarak lisans ve marka durumu (2 Ocak 2027)
 Yol haritasının 7. maddesi. Bu bir durum dökümüdür, hukuk görüşü değildir.
 
 | Konu | Bugünkü durum | Eksik |
 |---|---|---|
 | Kendi kodumuz | GPL-3.0, tamamı bu depoda; her sürüm kendi commit'inden derlenir | yok |
 | Bağımsızlık | README'de yazılı: MrAnduvOS, Debian ve Linux Mint'ten bağımsız bir türevdir; adlar sahiplerinindir | aynı not sistemin içinde ve İngilizce olarak yok |
-| `os-release` | `ID=mranduvos`, `ID_LIKE=debian`, bağlantılar bizim depoya gider | sürüm alanı kurulum gününde kalıyor: Dell 127'deyken `VERSION_ID` hâlâ 2026.12.18-26. Güncelleme yenilemeli |
-| `dpkg` satıcısı | `Debian` (`/etc/dpkg/origins/default`) | `mranduvos` satıcı dosyası (`Parent: Debian`) yok; Debian türev kuralları bunu bekler |
-| Başkasının kaynak kodu | Debian ve Mint paketleri değiştirilmeden alınır; kaynakları kendi depolarında, eski Debian sürümleri snapshot.debian.org'da | ISO sayfasında kaynağın nereden alınacağı yazmıyor; ISO'nun paket ve sürüm listesi yayımlanmıyor. GPL için 1.0'dan önce ikisi de gerekli |
+| `os-release` | `ID=mranduvos`, `ID_LIKE=debian`, bağlantılar bizim depoya gider | sürüm alanı kurulum gününde kalıyordu; güncelleme artık yeniliyor (#83, main'de). 130'da yok, sonraki sürümle gelir; kurulu bilgisayarda o zaman bakılacak |
+| `dpkg` satıcısı | `mranduvos` satıcı dosyası (`Parent: Debian`) main'de (#83) | 130'da yok, sonraki sürümle gelir |
+| Başkasının kaynak kodu | Debian ve Mint paketleri değiştirilmeden alınır; kaynakları kendi depolarında, eski Debian sürümleri snapshot.debian.org'da | ISO'nun paket listesi ve kaynak notu main'de hazır (#83); ilk kez 130'dan sonraki sürümle yayımlanacak, orada bakılacak |
 | Kapalı parçalar | yalnız donanım yazılımları ISO'da; Claude, Chrome, Steam gibi uygulamalar sonradan sahibinin kaynağından iner | indirme sayfasında "kapalı donanım yazılımı içerir" notu yok |
 | MrAnduvOS adı | kullanımda | tescil Emre'nin kararı |
 
-**Sıradaki kod işleri (bu belgede yapılmadı):** `os-release` sürümünü güncellemede yenilemek, `dpkg` satıcı dosyası, her ISO'nun yanında paket listesi ve kaynak notu.
+**Sıradaki işler:** bağımsızlık notunu sistemin içine ve İngilizce olarak koymak, indirme sayfasına "kapalı donanım yazılımı içerir" notu.

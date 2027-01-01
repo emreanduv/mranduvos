@@ -67,6 +67,9 @@ METIN = {
         "hos_alt": "Bilgisayarın hazır. Aşağıdan istediğin yerden başla.",
         "kur": "MrAnduvOS'u bu bilgisayara kur",
         "kur_alt": "Kurulum programı açılır. Dil, saat dilimi ve kullanıcı sorulur; disk sıfırdan hazırlanır.",
+        "bilig": "Bilig",
+        "bilig_alt": "Yerleşik yardımcı, internetsiz · Windows+A",
+        "bilig_kur_alt": "Yerleşik yardımcı · ilk açılışta sorar, ≈2,6 GB indirir",
         "guncelle": "Güncellemeler",
         "guncelle_alt": "Güvenlik ve sistem güncellemeleri",
         "yazilim": "Yazılım Yöneticisi",
@@ -211,6 +214,9 @@ METIN = {
         "hos_alt": "Your computer is ready. Start anywhere below.",
         "kur": "Install MrAnduvOS on this computer",
         "kur_alt": "Opens the installer. It asks language, time zone and user; the disk is prepared from scratch.",
+        "bilig": "Bilig",
+        "bilig_alt": "Built-in assistant, offline · Windows+A",
+        "bilig_kur_alt": "Built-in assistant · asks first, downloads ≈2.6 GB",
         "guncelle": "Updates",
         "guncelle_alt": "Security and system updates",
         "yazilim": "Software Manager",
@@ -881,6 +887,8 @@ class Karsilama(Gtk.Window):
             not_.get_style_context().add_class("kart-alt")
             kutu.pack_start(not_, False, False, 0)
         kartlar = [
+            self._kart("mranduvos-bilig", self.m("bilig"),
+                       self.m("bilig_alt" if os.path.exists("/var/lib/mranduvos/bilig/kurulu.json") else "bilig_kur_alt"), lambda: baslat(["mranduvos-bilig"])),
             self._kart("system-software-update", self.m("guncelle"), self.m("guncelle_alt"),
                        lambda: self.calistir(["pkexec", f"{ARACLAR}/guncelle"])),
             self._kart("system-software-install", self.m("yazilim"), self.m("yazilim_alt"),

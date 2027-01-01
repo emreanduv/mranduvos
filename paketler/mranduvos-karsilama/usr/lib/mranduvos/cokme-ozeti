@@ -6,7 +6,7 @@ Satır: <tarih> <tür> <ad> <sayı>. Kişisel veri girmez: ad yalnız dosyası k
 ya da servisin adıdır, başka her şey (kişinin kendi programı, kendi yazdığı servis) "diger" olur. Komut satırı, yol, kullanıcı, ileti yazılmaz.
 Türler: program (çöktü), servis (hatayla durdu), cekirdek (çekirdek ya da ekran kartı hatası), kapanma (beklenmeyen).
 """
-import collections, datetime, functools, json, os, re, subprocess, sys
+import collections, datetime, json, os, re, subprocess, sys
 
 HEDEF = os.environ.get("MRANDUVOS_KOK", "") + "/var/lib/mranduvos/cokme-ozeti"
 COKTU = "fc2e22bc6ee647b6b90729ab34a250b1"      # systemd: süreç çöktü
@@ -39,28 +39,37 @@ def temiz(ad):
     return ad if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", ad) else "diger"
 
 
-@functools.lru_cache(None)
-def paketli(yol):
-    """Dosya kurulu bir pakete mi ait? dpkg aynı dosyayı /usr/bin ya da /bin altında yazmış olabilir."""
-    if not re.fullmatch(r"/[A-Za-z0-9._+@:/-]+", yol):  # dpkg-query yolu örüntü sayar; özel harf girmesin
-        return False
-    for y in (yol, yol.removeprefix("/usr") if yol.startswith("/usr/") else "/usr" + yol):
-        s = subprocess.run(["dpkg-query", "-S", y], capture_output=True, text=True, errors="replace", env={**os.environ, "LC_ALL": "C"})
-        if any(satir.endswith(": " + y) and not satir.startswith("diversion ") for satir in s.stdout.splitlines()):
-            return True
-    return False
+PAKETLI = set()  # dosyası kurulu bir pakete ait yollar
+
+
+def bicimler(yol):
+    """dpkg aynı dosyayı /usr/bin ya da /bin altında yazmış olabilir."""
+    return yol, yol.removeprefix("/usr") if yol.startswith("/usr/") else "/usr" + yol
+
+
+def paketlileri_bul(yollar):
+    """Yolları dpkg'ye toplu sorar: her sorgu bütün dosya listesini okur, tek tek 3.000 yol 2 dk 42 sn sürüyordu."""
+    # dpkg-query yolu örüntü sayar; özel harf girmesin
+    yollar = [y for y in sorted(yollar) if re.fullmatch(r"/[A-Za-z0-9._+@:/-]{1,1000}", y)]
+    for i in range(0, len(yollar), 500):
+        soru = [b for y in yollar[i:i + 500] for b in bicimler(y)]
+        s = subprocess.run(["dpkg-query", "-S", *soru], capture_output=True, text=True, errors="replace", env={**os.environ, "LC_ALL": "C"})
+        bulunan = {satir.rpartition(": ")[2] for satir in s.stdout.splitlines() if not satir.startswith("diversion ")}
+        PAKETLI.update(y for y in yollar[i:i + 500] if bulunan.intersection(bicimler(y)))
+
+
+def exe(yol):
+    return yol.removesuffix(" (deleted)") if isinstance(yol, str) else ""  # çalışırken güncellenmiş program
 
 
 def program(yol):
-    yol = yol.removesuffix(" (deleted)") if isinstance(yol, str) else ""  # çalışırken güncellenmiş program
-    return temiz(os.path.basename(yol)) if paketli(yol) else "diger"
+    return temiz(os.path.basename(yol)) if yol in PAKETLI else "diger"
 
 
-def servis(birim):
+def servis_yolu(birim):
     if not isinstance(birim, str) or not birim.endswith(".service"):
         return None  # bağlama noktası ve oturum adları kişiye özel olabilir
-    ad = re.sub(r"@.*(?=\.service$)", "@", birim)
-    return temiz(ad.replace("@", "")) if paketli("/usr/lib/systemd/system/" + ad) else "diger"
+    return "/usr/lib/systemd/system/" + re.sub(r"@.*(?=\.service$)", "@", birim)
 
 
 def beklenmeyen_kapanmalar():
@@ -77,11 +86,14 @@ def main():
     if os.geteuid() != 0:
         sys.exit("yönetici yetkisi gerekiyor")
     say = collections.Counter()
-    for k in gunluk("MESSAGE_ID=" + COKTU):
-        say[gun(k, "COREDUMP_TIMESTAMP"), "program", program(k.get("COREDUMP_EXE"))] += 1
-    for k in gunluk("MESSAGE_ID=" + DURDU, "_PID=1"):
-        if ad := servis(k.get("UNIT")):
-            say[gun(k), "servis", ad] += 1
+    # Yalnız gün ve yol tutulur; çökme kayıtları büyüktür
+    cokme = [(gun(k, "COREDUMP_TIMESTAMP"), exe(k.get("COREDUMP_EXE"))) for k in gunluk("MESSAGE_ID=" + COKTU)]
+    duran = [(gun(k), y) for k in gunluk("MESSAGE_ID=" + DURDU, "_PID=1") if (y := servis_yolu(k.get("UNIT")))]
+    paketlileri_bul({y for _, y in cokme + duran})
+    for g, y in cokme:
+        say[g, "program", program(y)] += 1
+    for g, y in duran:
+        say[g, "servis", temiz(os.path.basename(y).replace("@", "")) if y in PAKETLI else "diger"] += 1
     # -k yalnız bu açılışa bakardı; donup yeniden başlatılan bilgisayarda hata önceki açılıştadır
     for k in gunluk("_TRANSPORT=kernel", "-g", CEKIRDEK):
         say[gun(k), "cekirdek", "cekirdek"] += 1

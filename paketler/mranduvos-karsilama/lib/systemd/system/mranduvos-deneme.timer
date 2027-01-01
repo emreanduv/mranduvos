@@ -1,0 +1,9 @@
+[Unit]
+Description=MrAnduvOS deneme kanalı: iki saatte bir (72 saatlik deneme günlük güncellemeyi beklemesin; belge/KANAL.md)
+
+[Timer]
+OnCalendar=*-*-* 01/2:30
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

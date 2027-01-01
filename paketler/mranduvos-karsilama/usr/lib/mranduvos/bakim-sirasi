@@ -7,6 +7,7 @@
 #   --damga dosya : son başarılı çalışmanın zamanı bu dosyanın tarihidir (işin kendisi günceller, yalnız başarıda). 3 günü
 #                   geçtiyse oyun beklenmez, iş dondurulmaz: bilgisayar her gün oyunla kısa açılsa da iş yapılır.
 #                   Yedek o durumda sırayı da en çok 30 dk bekler; takılan bir güncelleme yedeği durdurmasın
+#   --oyun-acik : yalnız sorar; oyun açıksa 0, değilse 1 (başka işler bekleyeceği yeri buradan bilir)
 #   --seyrek : damga 36 saatten yeniyse açılışın ilk 30 dakikasında başlanmaz (yalnız yedek)
 # Dell, 27 Aralık 2026: açılıştan 10 dk sonra yedek ve güncelleme birlikte koştu, dönen disk yarım saat %80 dolu
 # kaldı, oyunlar 55 saniyede açılmadı. İkisi de en düşük öncelikteyken oldu; öncelik tek başına yetmiyor.
@@ -18,7 +19,9 @@ ARA="${MRANDUVOS_ARA:-10}"
 CALISMA="${MRANDUVOS_CALISMA:-/run/user}"
 
 duraklat=; damga=; seyrek=; beklenen=0; sira="$EN_COK"
-while :; do
+oyun_sor=
+[ "$1" = --oyun-acik ] && oyun_sor=1
+while [ -z "$oyun_sor" ]; do
   case "$1" in
     --duraklat) duraklat=1; shift ;;
     --yalniz-sira) beklenen="$EN_COK"; shift ;;
@@ -27,16 +30,21 @@ while :; do
     *) break ;;
   esac
 done
-[ $# -gt 0 ] || { echo "Kullanım: bakim-sirasi [--duraklat] [--yalniz-sira] [--seyrek] [--damga dosya] komut..." >&2; exit 2; }
+[ -n "$oyun_sor" ] || [ $# -gt 0 ] || { echo "Kullanım: bakim-sirasi [--duraklat] [--yalniz-sira] [--seyrek] [--damga dosya] komut..." >&2; exit 2; }
 
 oyun_acik() {
-  # Steam/Proton, Lutris, Gamescope ve eski oyun öykünücüleri; kendi oyunlarımız Chrome kapalıyken açıldıysa
-  pgrep -f -- '/steamapps/common/|lutris-wrapper|--app=http://127\.0\.0\.1:19' >/dev/null && return 0
+  # Steam/Proton, Lutris, Gamescope ve eski oyun öykünücüleri
+  pgrep -f -- '/steamapps/common/|lutris-wrapper' >/dev/null && return 0
   pgrep -x -- 'gamescope.*|retroarch|dosbox.*|scummvm' >/dev/null && return 0
-  # Chrome zaten açıkken oyun onun içinde açılır, ayrı süreç görünmez: mranduvos-oyun açılış anını yazar
+  # Kendi oyunlarımız Chrome'un içinde açılır, ayrı süreç görünmez: penceresi açık kaldıkça oyun-izle yaşar.
+  # Dosyaya değil sürece bakılır: kullanıcının yazdığı dosyalar bakımı ne geciktirsin ne de oyun açık göstersin
+  pgrep -f -- '^/bin/sh [^ ]*/lib/mranduvos/oyun-izle$' >/dev/null && return 0
+  # Pencere henüz görülmediyse ya da görülemiyorsa: mranduvos-oyun'un yazdığı açılış anı, 3 saat geçerli
   [ -n "$(find "$CALISMA" -mindepth 2 -maxdepth 2 -name mranduvos-oyun -mmin -180 2>/dev/null)" ] &&
     pgrep -x -- 'chrome|chromium' >/dev/null
 }
+# bakim-sirasi --oyun-acik: oyun açıksa 0 döner (bilig-kur indirirken buna bakar)
+[ -z "$oyun_sor" ] || { oyun_acik; exit $?; }
 
 if [ -n "$damga" ]; then
   # İlk kez: 2 gün gecikmiş say, hiç bitmeyen iş de bir gün sonra beklemeyi bıraksın
