@@ -30,7 +30,7 @@ Ayrıntılı adımlar: [belge/KURULUM.md](belge/KURULUM.md).
 
 ## Derleme
 
-ISO, `main`'e her gönderimde ve her pazar GitHub Actions'ta derlenip Release'e konur. Yerelde (Debian/Ubuntu, root): `sudo ./derle.sh`. Görseller: `python3 tasarim/uret.py <turkiye-yuzyil yolu>`.
+ISO pazartesi ve perşembe akşamları GitHub Actions'ta `main`'den derlenir, önce deneme sürümü olarak yayımlanır; sağlam çıkan sürüm sonra herkese açılır (`belge/KANAL.md`). Yerelde (Debian/Ubuntu, root): `sudo ./derle.sh`. Görseller: `python3 tasarim/uret.py <turkiye-yuzyil yolu>`.
 
 ## Lisans ve emek
 

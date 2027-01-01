@@ -1,0 +1,12 @@
+[Unit]
+Description=MrAnduvOS deneme kanalı: yeni sürüm var mı
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Yalnız deneme kanalındaki bilgisayarda; kararlıda hiçbir şey yapmadan biter
+ExecCondition=/bin/sh -c '[ "$(/usr/lib/mranduvos/kanal durum)" = deneme ]'
+ExecStart=-/usr/lib/mranduvos/bakim-sirasi --damga /var/lib/mranduvos/son-kendini-guncelle /usr/lib/mranduvos/kendini-guncelle
+Nice=10
+IOSchedulingClass=idle
