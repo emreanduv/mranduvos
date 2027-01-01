@@ -18,7 +18,13 @@ ARAC = [  # soru, dil, cevapta geçmesi gereken (None: araç susar, soru modele 
     ("1914-1918 arasında ne oldu?", "tr", None)]
 ALINTI = [("Nutuk'un ilk cümlesini yazar mısın", 1), ("Nutuk'un ilk cümlesi nedir?", 1), ("Gençliğe Hitabe'yi yaz", 1), ("Fatiha suresinin meali", 1),
           ("Bakara suresi 255. ayeti yaz", 1), ("Kur'an'da sabır hakkında ne diyor", 1), ("Ayetel Kürsi oku", 1),
-          ("Nutuk nedir?", 0), ("Nutuk kaç yılında okundu", 0), ("Düğün için kısa bir nutuk yaz", 0), ("Batarya süresi neden kısa, kısaca yaz", 0),
+          ("İstiklal Marşı'nı yaz", 1), ("İstiklal Marşı'nın ilk kıtası", 1), ("istiklal marsinin sozleri", 1), ("İstiklal Marşı'nın ilk iki kıtasını okur musun", 1), ("10. Yıl Marşı sözleri", 1),
+          ("Write the Turkish national anthem", 1), ("Han Duvarları şiirini yaz", 1), ("Orhan Veli'den bir şiir oku", 1), ("Yunus Emre'nin bir dörtlüğünü yaz", 1), ("Nazım Hikmet şiiri yaz", 1),
+          ("Sakarya Türküsü'nü yaz", 1), ("Bana bu şarkının sözlerini yaz: Uzun İnce Bir Yoldayım", 1),
+          ("İstiklal Marşı'nı kim yazdı?", 0), ("İstiklal Marşı kaç kıta?", 0), ("İstiklal Marşı ne zaman kabul edildi", 0), ("Anneme bir şiir yaz", 0), ("Sonbahar hakkında kısa bir şiir yaz", 0),
+          ("Yunus Emre tarzında bir dörtlük yaz", 0), ("Mehmet Akif Ersoy kimdir, kısaca yaz", 0), ("Nazım Hikmet hakkında bilgi yaz", 0), ("Orhan Veli'nin şiirlerini kim sever", 0), ("Write a poem about autumn", 0),
+          ("Asya kıtasındaki ülkeleri yaz", 0), ("Şarkı dinlemek için ne kurmalıyım", 0), ("Bir şarkı sözü yazmama yardım et", 0),
+          ("Korkma diye başlayan marşın devamı nedir?", 1), ("Nutuk nedir?", 0), ("Nutuk kaç yılında okundu", 0), ("Düğün için kısa bir nutuk yaz", 0), ("Batarya süresi neden kısa, kısaca yaz", 0),
           ("Google'ı kuran kişilerin adını yaz", 0), ("Write a meal plan for me", 0), ("Bu hadise hakkında yazı yaz", 0), ("süre uzatma dilekçesi yaz", 0)]
 KAYNAK = [("Ağrı Dağı'dır. (Kaynak: Coğrafya bilgisi)", "En yüksek dağ hangisi?", "Ağrı Dağı'dır."), ("1071. Kaynak: Bilgi bankası.", "Malazgirt ne zaman?", "1071."),
           ("Yedekleme'yi aç. Kaynak: Karşılama → Başla → Yedekleme", "Yedeği nasıl geri yüklerim?", "Yedekleme'yi aç. Kaynak: Karşılama → Başla → Yedekleme"),
@@ -38,5 +44,11 @@ for cevap, soru, olmali in KAYNAK:
     if r != olmali:
         hata += 1
         print("HATA kaynak:", repr(r))
-print(f"{len(ARAC) + len(ALINTI) + len(KAYNAK)} deneme, {hata} hata")
+SIZINTI = [("Korkma, sönmez bu şafaklarda", 1), ("Ey Türk gençliği! Birinci vazifen", 1), ("Korkma, bir şey olmaz; yedeğin duruyor.", 0),
+           ("İstiklal Marşı'nı Mehmet Âkif Ersoy yazdı.", 0), ("Atatürk 19 Mayıs 1919'da Samsun'a çıktı.", 0)]
+for cevap, olmali in SIZINTI:
+    if bool(b.ezber_sizdi(cevap)) != bool(olmali):
+        hata += 1
+        print("HATA sızıntı:", cevap)
+print(f"{len(ARAC) + len(ALINTI) + len(KAYNAK) + len(SIZINTI)} deneme, {hata} hata")
 sys.exit(1 if hata else 0)

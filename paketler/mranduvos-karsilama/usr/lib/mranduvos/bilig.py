@@ -659,7 +659,7 @@ class Pencere(Gtk.ApplicationWindow):
             self.gecmis.append((soru, cevap))
             return
         sabit = bilig_bilgi.alinti_istegi(soru, self.dil)
-        if sabit:  # ayet, meal, hadis, Nutuk metni: ezberden yazılmaz
+        if sabit:  # ayet, meal, hadis, Nutuk, marş, şiir metni: ezberden yazılmaz
             self._balon(sabit, "bilig")
             self.gecmis.append((soru, sabit))
             return
@@ -686,7 +686,9 @@ class Pencere(Gtk.ApplicationWindow):
 
         def parca(p):
             biriken.append(p)
-            GLib.idle_add(lambda: (self._yaz(etiket, "".join(biriken)), self._asagi()) and False)
+            metin = "".join(biriken)
+            metin = bilig_bilgi.ezber_sizdi(metin, self.dil) or metin
+            GLib.idle_add(lambda: (self._yaz(etiket, metin), self._asagi()) and False)
 
         def calis():
             hata = None
@@ -702,6 +704,7 @@ class Pencere(Gtk.ApplicationWindow):
         self.uretiyor = False
         self.dugme.set_label(self.m("gonder"))
         cevap = bilig_bilgi.kaynak_temizle("".join(biriken).strip(), soru, self.dil)
+        cevap = bilig_bilgi.ezber_sizdi(cevap, self.dil) or cevap
         if self.iptal.is_set():
             cevap = (cevap + " " + self.m("kesildi")).strip()
         if hata and not cevap:

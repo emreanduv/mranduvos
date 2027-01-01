@@ -828,6 +828,26 @@
    "tr": "Bilgisayar ısınıyorsa: hava deliklerinin önünü aç, tozunu al, dizüstünü yatak ya da yastık üstünde kullanma. Çok çalışan programı Görev Yöneticisi'nden (Ctrl+Shift+Esc) kapat. Sürerse Karşılama → Başla → Sorun raporu al. Yanık kokusu ya da duman varsa fişini çek.",
    "en": "If the computer gets hot: clear the air vents, remove dust, don't use a laptop on a bed or pillow. Close the busiest program in Task Manager (Ctrl+Shift+Esc). If it continues, take a problem report: Welcome → Start → Problem report. If you smell burning or see smoke, unplug it.",
    "kaynak": "Karşılama → Başla → Sorun raporu"
+  },
+  {
+   "anahtar": [
+    "istiklal marşı",
+    "han duvarları",
+    "sessiz gemi",
+    "çile şiiri",
+    "çile hangi",
+    "çile kimin",
+    "kaldırımlar",
+    "sakarya türküsü",
+    "otuz beş yaş",
+    "çanakkale şehitlerine",
+    "bayrak şiiri",
+    "hangi şairin",
+    "kimin şiiri"
+   ],
+   "tr": "Yazarları: İstiklal Marşı ve Çanakkale Şehitlerine, Mehmet Âkif Ersoy. Çile, Kaldırımlar ve Sakarya Türküsü, Necip Fazıl Kısakürek. Sessiz Gemi, Yahya Kemal Beyatlı. Han Duvarları, Faruk Nafiz Çamlıbel. Otuz Beş Yaş, Cahit Sıtkı Tarancı. Bayrak, Arif Nihat Asya. İstiklal Marşı on kıtadır, 12 Mart 1921'de kabul edildi. Burada olmayan bir şiirin yazarından emin değilsen \"emin değilim\" de.",
+   "en": "Authors: İstiklal Marşı (the Turkish national anthem) and Çanakkale Şehitlerine, Mehmet Âkif Ersoy. Çile, Kaldırımlar and Sakarya Türküsü, Necip Fazıl Kısakürek. Sessiz Gemi, Yahya Kemal Beyatlı. Han Duvarları, Faruk Nafiz Çamlıbel. Otuz Beş Yaş, Cahit Sıtkı Tarancı. Bayrak, Arif Nihat Asya. The anthem has ten stanzas and was adopted on 12 March 1921. If a poem is not listed here and you are not sure of its author, say so.",
+   "kaynak": ""
   }
  ]
 }

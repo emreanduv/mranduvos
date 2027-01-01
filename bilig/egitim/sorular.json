@@ -702,6 +702,20 @@
     "toz",
     "Görev Yöneticisi"
    ]
+  },
+  "istiklal marşı": {
+   "tr": [
+    "İstiklal Marşı'nı kim yazdı?",
+    "Sessiz Gemi kimin şiiri?",
+    "Çile hangi şairin eseri?"
+   ],
+   "en": [
+    "Who wrote the İstiklal Marşı?"
+   ],
+   "sinav": "Han Duvarları'nı kim yazdı?",
+   "olmali": [
+    "Faruk Nafiz"
+   ]
   }
  },
  "bilmiyorum": {

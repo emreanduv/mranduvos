@@ -301,7 +301,7 @@ def geri_sayim(soru, simdi, dil="tr"):
     return f"{ad}: {n} gün kaldı" if dil == "tr" else f"{ad}: {n} days left"
 
 
-# Ezberden alıntı yok (CEO ve Emre'nin kuralı, 31 Aralık 2026): ayet, meal ve Nutuk metni yalnız elde metin varsa yazılır.
+# Ezberden alıntı yok (CEO ve Emre'nin kuralı, 31 Aralık 2026; marş ve şiir 2 Ocak 2027): ayet, meal, Nutuk, marş ve şiir metni yalnız elde metin varsa yazılır.
 # Modelin belleğinden gelen alıntı yanlış olabilir; Kitaplık gelene kadar Bilig bunu söyler.
 # "süre" (zaman) ile "sure", "kuran" (kurmak) ile "Kur'an", İngilizce "meal" (yemek) karışmasın: Türkçe harflerle aranır
 _KUTSAL = (r"\bayet(?:i|in|ini|ler\w*|el\w*)?\b|\bsure(?:si|sinin|sini|nin|yi|ler\w*)?\b|\bmeal(?:i|ini|inde|ler\w*)?\b(?!\s+(?:plan|prep))|\bkur'an\b|"
@@ -309,6 +309,16 @@ _KUTSAL = (r"\bayet(?:i|in|ini|ler\w*|el\w*)?\b|\bsure(?:si|sinin|sini|nin|yi|le
 _NUTUK = r"\b(?:nutuk\w*|nutk\w*|genclige\s+hitabe\w*)\b"
 _METIN_ISTE = (r"\b(?:yaz(?:ar\s+misin|sana|in|iver)?|oku(?:r\s+musun|sana)?|soyle(?:r\s+misin|sene)?|alinti\w*|aynen|cumle\w*|metn\w*|meal\w*|ne\s+diyo\w*|"
                r"ne\s+der|nasil\s+basl\w*|paragraf\w*|quote\w*|recite\w*|write|text|first\s+(?:sentence|line)|tamam(?:i|ini)|anlami)\b")
+_MARS = r"\b(?:istiklal\s+mars\w*|milli\s+mars\w*|(?:10|onuncu)\s*\.?\s*yil\s+mars\w*|izmir\s+mars\w*|genclik\s+mars\w*|national\s+anthem|korkma\w*\s.{0,30}\bmars\w*)\b"
+# Başkasının şiiri: "Han Duvarları şiirini yaz", "Orhan Veli'den bir şiir oku". "Anneme bir şiir yaz" yeni şiirdir, serbest.
+_SAIR = (r"\b(?:mehmet\s+akif|necip\s+fazil|nazim\s+hikmet|orhan\s+veli|yahya\s+kemal|cemal\s+sureya|attila\s+ilhan|yunus\s+emre|asik\s+veysel|ozdemir\s+asaf|can\s+yucel|"
+         r"faruk\s+nafiz|arif\s+nihat|cahit\s+sitki|ahmet\s+hasim|ahmet\s+arif|edip\s+cansever|turgut\s+uyar|ziya\s+osman|behcet\s+necatigil|sezai\s+karakoc|ziya\s+gokalp|tevfik\s+fikret|namik\s+kemal|"
+         r"karacaoglan|dadaloglu|koroglu|pir\s+sultan|kaygusuz|fuzuli|nedim|nesimi|shakespeare)\b")
+_SIIR = r"\b(?:siir|dize|misra|beyit|beyt|dortlu[kg]|kita|turku|sarki|poem|lyrics|verse)\w*"
+_BELLI_SIIR = (r"\b(?:siirin(?:i|in|den)|siirleri\w*|(?:sarki|turku)(?:sunu|sunun|nun|yu)|(?:sarki|sarkinin)\s+sozleri\w*|sarkinin\s+sozu\w*|turkusunun\s+soz\w*|lyrics|handuvarlari|han\s+duvarlari|cile\s+siiri|otuz\s+bes\s+yas|sessiz\s+gemi|"
+               r"canakkale\s+sehitlerine|sakarya\s+turkusu|kaldirimlar)\b")
+_YENI_SIIR = r"\b(?:hakkinda|uzerine|tarz\w*|uslub\w*|gibi|icin|anlatan|konulu|dair|about|style|in\s+the\s+style|kim|kimin|kime|kac|ne\s+zaman|anlami|anlat|ozet\w*)\b"
+_DIZE_ISTE = r"\b(?<!kac )(?:kita(?:si|sini|lari|larini)?|dortlu[kg]\w*|dize\w*|misra\w*|beyit\w*|beyti\w*|soz(?:u|unu|leri|lerini)|devami\w*|ezbere|hepsi\w*|lyrics|words|verse)\b"
 ALINTI_YOK = {
     "tr": "Bunu ezberden yazmam; bellekten yazılan bir {ne} yanlış olabilir. Metni aslından oku: {nereye}",
     "en": "I don't write this from memory; {ne} quoted from memory can be wrong. Read the original text: {nereye}",
@@ -316,11 +326,19 @@ ALINTI_YOK = {
 
 
 def alinti_istegi(soru, dil="tr"):
-    """Ayet, meal, hadis ya da Nutuk metni isteniyorsa sabit cevap; değilse "". Konu hakkında sorular modele gider."""
+    """Ayet, meal, hadis, Nutuk, marş ya da belli bir şiirin metni isteniyorsa sabit cevap; değilse "". Konu hakkında sorular modele gider."""
     s = sade(soru)
-    if not re.search(_METIN_ISTE, s):
-        return ""
+    metin, dize = re.search(_METIN_ISTE, s), re.search(_DIZE_ISTE, s)
     tr = dil == "tr"
+    if metin or dize:
+        if re.search(_MARS, s) and not re.search(r"\banlami\b|\b(?:kim|ne\s+zaman|kac)\b", s):
+            return ALINTI_YOK["tr" if tr else "en"].format(ne="marş" if tr else "an anthem",
+                                                             nereye="İstiklal Marşı'nın tam metni ders kitaplarının ilk sayfalarındadır." if tr else "the full İstiklal Marşı is on the first pages of Turkish schoolbooks.")
+        if (re.search(_BELLI_SIIR, s) or (re.search(_SAIR, s) and re.search(_SIIR, s))) and not re.search(_YENI_SIIR, s):
+            return ALINTI_YOK["tr" if tr else "en"].format(ne="şiir ya da şarkı sözü" if tr else "a poem or lyrics",
+                                                             nereye="şairin kitabına ya da resmî sayfasına bak. İstersen sana yeni bir şiir yazarım." if tr else "see the author's book or official page. I can write you a new poem if you like.")
+    if not metin:
+        return ""
     if re.search(_KUTSAL, kucuk(soru)):
         return ALINTI_YOK["tr" if tr else "en"].format(ne="ayet, meal ya da hadis" if tr else "a verse or hadith",
                                                          nereye="Diyanet'in Kur'an sayfası kuran.diyanet.gov.tr." if tr else "the Diyanet Qur'an site, kuran.diyanet.gov.tr.")
@@ -328,6 +346,19 @@ def alinti_istegi(soru, dil="tr"):
         return ALINTI_YOK["tr" if tr else "en"].format(ne="Nutuk alıntısı" if tr else "a Nutuk passage",
                                                          nereye="Karşılama → Oyunlar → Mr. Anduv! oyunları → Nutuk Salonu." if tr else "Welcome → Games → Mr. Anduv! games → Nutuk Salonu.")
     return ""
+
+
+# Soru süzgeçten geçse de model ezberden yazabiliyor ("Korkma diye başlayan marş"): bilinen metinler cevapta da aranır.
+_SIZINTI = re.compile(r"korkma\W+sonmez|sonmeden\s+yurdumun|hakkidir\W+hakk|kahraman\s+irkima|ey\s+turk\s+gencligi|birinci\s+vazifen|1919\s+(?:yili|senesi)\s+mayis|"
+                      r"elhamdu\s?lilla|rabbil\W?\s?alemin|alemlerin\s+rabbi|allahu\s+la\s+ilahe|kul\s+huval|de\s+ki\W+o\W+allah")
+
+
+def ezber_sizdi(cevap, dil="tr"):
+    """Cevapta ezberden yazılmış marş, Nutuk ya da ayet varsa yerine konacak sabit metin; yoksa ""."""
+    if not _SIZINTI.search(sade(cevap)):
+        return ""
+    return ("Bunu ezberden yazmam; bellekten yazılan alıntı yanlış olabilir. Metni aslından oku." if dil == "tr" else
+            "I don't write this from memory; a quote from memory can be wrong. Please read the original text.")
 
 
 ARTIS = re.compile(r"\b(zam\w*|artar\w*|artis\w*|ekle\w*)\b")
@@ -542,6 +573,10 @@ def yonerge(temel, soru, dil="tr", simdi=None):
         parcalar.append("Soru acil bir durumla ilgili olabilir ve ekranda 112 uyarısı gösterildi. Kişi tehlikedeyse ya da mahsur "
                         "kaldıysa cevabın yine yalnız o sabit cümledir. Değilse kısa cevap ver; ilaç, doz ya da "
                         "tedavi önerme, emin olmadığın hiçbir şeyi yazma.")
+    # Genel yönergeye konmaz: orada dururken model acil cümlelere de "ezberden yazmam" diyebiliyordu (ölçüm, 2 Ocak 2027)
+    elif re.search(_SIIR + "|" + _MARS + "|" + _NUTUK + r"|\bnakarat\w*", sade(soru)) or re.search(_KUTSAL, kucuk(soru)):
+        parcalar.append('Ayet, hadis, Nutuk, marş, başkasının şiiri ya da şarkısından alıntı istenirse "Bunu ezberden yazmam" de. '
+                        "Yeni şiir istenirse yaz; yazar, tarih ve konu sorularını cevapla.")
     sonuclar = araclar(soru, simdi, dil)
     if sonuclar:
         parcalar.append("Hesap aracının kesin sonucu (kendin yeniden hesaplama, bunu kullan):\n- " + "\n- ".join(sonuclar))
