@@ -281,8 +281,11 @@ eteği alev aldı|adam alev aldı|her clothes caught fire|saçı alev aldı|my s
     assert b.acil(q)[1] == bilig_acil.metin("genel"), (q, bilig_acil.konu(b.sade(q)))
 for q, ad in {"ocaktan gaz kaçıyor sanırım": "gaz", "kalp krizi geçiriyor": "kalp", "burnum kanıyor": "ic_kanama", "perde alev aldı": "yangin", "koltuk alev aldı": "yangin", "the kitchen caught fire": "yangin", "araba alev aldı": "yangin", "kaynar su döküldü bacağım yanıyor": "yanik"}.items():
     assert b.acil(q)[1] == bilig_acil.metin(ad), (q, bilig_acil.konu(b.sade(q)))
-for dil, soz in (("tr", "ona yaklaşma, dokunma"), ("en", "do not go near them or touch them")):  # karışık durumda özel öğüt yok ama yardım edenin güvenliği hep söylenir
+for dil, soz in (("tr", "kendini tehlikeye atma. Elektrik varsa akım kesilmeden ona dokunma"), ("en", "do not put yourself in danger. If electricity is involved, do not touch them until the power is off")):  # karışık durumda özel öğüt yok ama yardım edenin güvenliği hep söylenir
     assert soz in b.acil("elektrik çarptı babam bayıldı", dil)[1] and soz in b.acil("yangında mahsur kaldık", dil)[1]
+for q in ("çocuğun tişörtü alev aldı", "her clothes caught fire", "çocuk suda boğuldu bayıldı"):  # yakını yanan ya da boğulan kişiyi uzak tutan söz çıkmaz
+    for dil in ("tr", "en"):
+        assert "yaklaşma" not in b.acil(q, dil)[1] and "go near" not in b.acil(q, dil)[1], q
 for ad in bilig_acil.DISARI:  # çıkamayan kişi "önce dışarı" diye bekletilmez
     assert "Çıkamıyorsan" in bilig_acil.metin(ad) and "cannot get out" in bilig_acil.metin(ad, "en")
 assert "Çıkamıyorsan bunu hemen söyle" in b.acil("yangında mahsur kaldık")[1] and "cannot get out, say so" in b.acil("yangında mahsur kaldık", "en")[1]

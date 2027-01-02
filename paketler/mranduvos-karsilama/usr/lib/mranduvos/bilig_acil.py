@@ -102,8 +102,8 @@ KONULAR = [
      "Do not wait if there is any of these: sudden or severe chest pain, trouble breathing, a drooping face, weakness in an arm, trouble speaking, fainting, sudden severe dizziness, bleeding that does not stop.", "MEB"),
 ]
 # Önce mahsur kalana, sonra açıkça başkasına yardım edene seslenir; son cümle yardım edeni korur ve her karışık durumda doğru kalmalıdır (CEO, 2 Ocak 2027; MEB, olay yeri güvenliği)
-GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle. Çıkamıyorsan bunu hemen söyle. Başkasına yardım edeceksen önce kendini koru: elektrik, yangın, gaz, su ya da trafik tehlikesi sürerken ona yaklaşma, dokunma.",
-         "Say what happened, how many people there are and where you are. If you cannot get out, say so right away. If you are helping someone else, protect yourself first: while there is danger from electricity, fire, gas, water or traffic, do not go near them or touch them.")
+GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle. Çıkamıyorsan bunu hemen söyle. Başkasına yardım edeceksen kendini tehlikeye atma. Elektrik varsa akım kesilmeden ona dokunma.",
+         "Say what happened, how many people there are and where you are. If you cannot get out, say so right away. If you are helping someone else, do not put yourself in danger. If electricity is involved, do not touch them until the power is off.")
 _DESEN = [(ad, re.compile(d), tr, en) for ad, d, tr, en, _ in KONULAR]
 
 
