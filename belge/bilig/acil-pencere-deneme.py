@@ -68,6 +68,8 @@ def calis():
     bak("süren cevap kesildi, kutu açıldı, model sorulmadı", not w.uretiyor and w.acil_acik and len(sorulan) == once)
     w.motor.yavas = False; w.yeni_sohbet(); w.hazir = False; w.gonder("python nedir"); w.gonder("elim çok kanıyor"); sorulan.clear(); w._hazir_oldu(); bekle()
     bak("model açılırken bekleyen soru kutudan sonra sorulmadı", not sorulan)
+    w.yeni_sohbet(); w.hazir = False; w.gonder("python nedir"); w.yeni_sohbet(); w._hazir_oldu(); bekle()
+    bak("model açılırken yeni sohbete basınca pencere takılmadı", w.hazir and not w.hazirlaniyor_balonu)
     u.quit()
     return False
 

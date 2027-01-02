@@ -622,7 +622,9 @@ class Pencere(Gtk.ApplicationWindow):
             return False
         self.hazir = True
         if getattr(self, "hazirlaniyor_balonu", None):
-            self.hazirlaniyor_balonu.get_parent().destroy()
+            kutu = self.hazirlaniyor_balonu.get_parent()  # "yeni sohbet" kutuyu çoktan kaldırmış olabilir
+            if kutu:
+                kutu.destroy()
             self.hazirlaniyor_balonu = None
         if self.bekleyen:
             soru, self.bekleyen = self.bekleyen, None
