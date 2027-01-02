@@ -106,6 +106,7 @@ ISO'ya gömülmez (2 GB sınırı); ilk internet bağlantısında kendi "bilig" 
 | Apache 2.0 lisans metni | apache.org | Apache-2.0 | yayına LICENSE-Apache-2.0.txt olarak eklenir |
 | Bilig ince ayar araçları (yalnız eğitimde, sisteme girmez) | Hugging Face transformers, datasets, peft, trl | Apache-2.0 | `bilig/egitim/egit.py`; ağırlık depoya konmaz |
 | Bilig penceresi, bilgi bankası, hesap aracı | bu depo (`bilig.py`, `bilig_bilgi.py`, `bilig/bilgi.json`) | GPL-3.0 (Mr. Anduv!) | Windows+A; hesap ve gün hesabını model değil araç yapar |
+| Bilig alıntı izi (`alinti-izi.json`) | tr.wikisource.org: İstiklâl Marşı ve Nutuk 1., 19., 20. bölüm | Kamu malı | Metin dağıtılmaz; art arda sözcüklerin crc32 izi tutulur, modelin ezberden yazdığı alıntıyı yakalar |
 
 Faz 0 denemesi (50 soru, x86 ve ARM): `belge/bilig/`, sonuçlar Projects "MrAnduvOS yerleşik yapay zekâ" belgesinde. Qwen3.5-4B tarih uydurduğu için elendi.
 
