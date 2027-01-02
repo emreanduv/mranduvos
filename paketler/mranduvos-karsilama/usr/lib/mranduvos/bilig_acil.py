@@ -15,6 +15,8 @@ ARA = {"tr": "**Hemen 112'yi ara.** ", "en": "**Call 112 now** (or your local em
 # Gaz, duman ve yangında önce dışarı; çıkamayan (üst kat, yatalak, kapalı yol) beklemesin, hemen arasın
 DISARI = ("gaz", "karbonmonoksit", "yangin")
 ARA_DISARI = {"tr": "**Çıkabiliyorsan önce dışarı çık, sonra hemen 112'yi ara. Çıkamıyorsan olduğun yerden hemen ara.** ", "en": "**If you can get out, go outside first, then call 112 right away. If you cannot get out, call now from where you are** (or your local emergency number). "}
+# Gazda telefon o odada kullanılmaz; "olduğun yerden ara" denmez
+ARA_GAZ = {"tr": "**Çıkabiliyorsan önce dışarı çık, sonra hemen 112'yi ara. Çıkamıyorsan gaz kokmayan bir odaya geç, oradan hemen ara.** ", "en": "**If you can get out, go outside first, then call 112 right away. If you cannot get out, move to a room that does not smell of gas and call from there** (or your local emergency number). "}
 SON = {"tr": "\nTelefonu hoparlöre al, adresini söyle, görevlinin dediğini yap.",
        "en": "\nPut the phone on speaker, give your address and do what they tell you."}
 
@@ -29,7 +31,7 @@ KONULAR = [
     ("karbonmonoksit", r"\bkarbon\s?monoksit|\bcarbon\s+monoxide|\b(soba|baca|kombi|sofben)\w*.{0,30}\b(zehir|duman|bas|bayil|baygin|uyanm)",
      "Herkesi hemen temiz havaya çıkar; çıkarken kapı ve pencereleri aç. İçeride kimse kalmasın.",
      "Get everyone into fresh air right away; open doors and windows on the way out. Nobody should stay inside.", "GES"),
-    ("yangin", r"\byangin|\balev|\bduman|\btutustu|\b(ev|mutfak|oda|bina|araba|cati|priz|perde|balkon|kutu\w*|sigorta\w*|baca|orman|tava|fis|batarya|kablo)\w*\s+(\w+\s+)?yaniyo|\bkivilcim|\b(fis|priz|kablo|sigorta|pano|batarya|sarj)\w*\s+(\w+\s+)?yan|\byanik\s+kok|\byanma\s+kok|\b(on|caught)\s+fire|\bfire\b|\bsmoke\b|\b(house|kitchen|room|car|building|apartment)\s+is\s+burning",
+    ("yangin", r"\byangin|\balev|\bduman|\btutustu|\b(ev|mutfak|oda|bina|araba|cati|priz|perde|balkon|kutu\w*|sigorta\w*|baca(?![gk])|orman|tava|fis|batarya|kablo)\w*\s+(\w+\s+)?yaniyo|\bkivilcim|\b(fis|priz|kablo|sigorta|pano|batarya|sarj)\w*\s+(\w+\s+)?yan|\byanik\s+kok|\byanma\s+kok|\b(on|caught)\s+fire|\bfire\b|\bsmoke\b|\b(house|kitchen|room|car|building|apartment)\s+is\s+burning",
      "Yanındakileri uyar. Güvenli değilse söndürmeye çalışma ve içeri geri dönme.",
      "Warn the people near you. If it is not safe, do not try to put it out and do not go back in.", "MEB (güvensiz yerden uzaklaş)"),
     ("elektrik", r"\b(elektrik|elektrig|cereyan|akim)\w*|\bcarpil(iyo|di)|\belectr(ic|ocut)\w*",
@@ -69,8 +71,8 @@ KONULAR = [
      "Kusturmaya çalışma. Kutusunu, şişesini ya da kalanını sakla; ne aldığını ve ne kadar aldığını söyle. **114 Zehir Danışma** da 24 saat açık.",
      "Do not try to make the person vomit. Keep the packaging or what is left; say what was taken and how much. In Türkiye the poison line **114** is also open 24 hours.", "NHS, GES, HSGM"),
     ("kalp", r"\bgog[uo]?s|\bgogs|\bkal[bp]\w*|\b(chest|heart|cardiac)\b",
-     "Bu kalp krizi olabilir. Beklerken kişi otursun, sırtını bir yere dayasın; yürümesin.",
-     "This can be a heart attack. While waiting, the person should sit with their back supported and not walk around.", "NHS"),
+     "Bu kalp krizi olabilir. Kişi uyanıksa otursun, sırtını bir yere dayasın; yürümesin. Uyanmıyor ya da yanıt vermiyorsa nefes alıp almadığına bak ve görevliye hemen söyle.",
+     "This can be a heart attack. If the person is awake, they should sit with their back supported and not walk around. If they do not wake up or respond, check whether they are breathing and tell the operator right away.", "NHS, SJA"),
     ("nefes", r"\bnefe[sz]|\bsoluk|\bsolunum|\bbogaz|\bbogul|\bmorar|\bbreath|\bchok",
      "Kişinin nefes alıp almadığını ve ne zaman başladığını söyle.",
      "Tell them whether the person is breathing and when it started.", "MEB"),
@@ -99,9 +101,9 @@ KONULAR = [
      "Şunlardan biri varsa bekleme: ani ya da şiddetli göğüs ağrısı, nefes darlığı, yüzde kayma, kolda güçsüzlük, konuşma bozukluğu, bayılma, ani ve şiddetli baş dönmesi, durmayan kanama.",
      "Do not wait if there is any of these: sudden or severe chest pain, trouble breathing, a drooping face, weakness in an arm, trouble speaking, fainting, sudden severe dizziness, bleeding that does not stop.", "MEB"),
 ]
-# İkinci cümle yardım edeni korur ve her karışık durumda doğru kalmalıdır (CEO, 2 Ocak 2027; MEB, olay yeri güvenliği)
-GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle. Yardım edeceksen önce kendi güvenliğini düşün: elektrik, yangın, gaz, su ya da trafik tehlikesi sürüyorsa yaklaşma, dokunma; 112'nin söylediğini yap.",
-         "Say what happened, how many people there are and where you are. If you are going to help someone, think of your own safety first: if there is still danger from electricity, fire, gas, water or traffic, do not go near and do not touch; do what 112 tells you.")
+# Önce mahsur kalana, sonra açıkça başkasına yardım edene seslenir; son cümle yardım edeni korur ve her karışık durumda doğru kalmalıdır (CEO, 2 Ocak 2027; MEB, olay yeri güvenliği)
+GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle. Çıkamıyorsan bunu hemen söyle. Başkasına yardım edeceksen önce kendini koru: elektrik, yangın, gaz, su ya da trafik tehlikesi sürerken ona yaklaşma, dokunma.",
+         "Say what happened, how many people there are and where you are. If you cannot get out, say so right away. If you are helping someone else, protect yourself first: while there is danger from electricity, fire, gas, water or traffic, do not go near them or touch them.")
 _DESEN = [(ad, re.compile(d), tr, en) for ad, d, tr, en, _ in KONULAR]
 
 
@@ -109,17 +111,31 @@ _DESEN = [(ad, re.compile(d), tr, en) for ad, d, tr, en, _ in KONULAR]
 _OZELSIZ = re.compile(
     r"\b(cikam|kacam|kurtulam|kurtaram|ulasam)|\bmahsur|\b(icerde|iceride|icerdeyi|icerideyi|altinda|arasinda|asansor)\w*|\bkaldi[kl]|\bkapi\w*\s+(\w+\s+)?(acilmi|kilit)|\btrapped|"
     r"\b(can'?t|cannot|can\s+not|couldn'?t)\s+(get|go|come)\s+(out|outside|down)|\bstuck\s+(in(side)?|on)\s+(the|a|an)\b|\b(still\s+)?inside\b|"
-    r"\b(ust|uzer|sac|elbise|kiyafet|giysi|pantolon|gomleg|kazag|kol|bacag)\w*\s+(\w+\s+)?(tutus|alev)|\b(clothes|hair|shirt|i'?m|i\s+am|he'?s|she'?s|(he|she)\s+is)\s+(is\s+|are\s+)?on\s+fire|"
-    r"\bbogaz\w*\s.{0,30}\b(kac|takil|kal|tika)|\bchok|\btikan(di|iyo)|\b(kulag|kafa|bas(i|im|imi|ini|indan))\w*\b.{0,30}\bkan|\bkan\w*\b.{0,20}\b(goz|kulag|kafa|basi)|\bgoz\w*\b.{0,20}\bkan(iyo|ama)|"
+    r"\b(ust|uzer|sac|elbise|kiyafet|giysi|pantolon|gomleg|kazag|kol(?!tu)|bacag)\w*\s+(\w+\s+)?(tutus|alev)|\b(clothes|hair|shirt|i'?m|i\s+am|he'?s|she'?s|(he|she)\s+is)\s+(is\s+|are\s+)?on\s+fire|"
+    r"\bbogaz\w*\s.{0,30}\b(kac|takil|kal|tika)|\bchok|\btikan(di|iyo)|\b(kulag|kafa|bas(i|im|imi|ini|indan))\w*\b.{0,30}\bkan|\bkan\w*\b.{0,20}\b(goz|kulag|kafa|basi)|\bgoz\w*\b.{0,20}\bkan|"
     r"\bkemi[kg]\w*\s+(\w+\s+)?(cik|gorun|disar)|\bacik\s+kirik|\b(bone)\b|\bbleed\w*\b.{0,20}\b(head|eye|ear)\b|\b(head|eye|ear)\b.{0,20}\bbleed")
 # Nefes alamama ya da baygınlık: başka bir durumla birlikteyse o durumun öğüdü ("otursun", "yat", "suyun altında tut") verilmez
 _NEFES = re.compile(r"\bnefe[sz]|\bsoluk|\bsolunum|\bbogul|\bmorar|\bbreath|\bturning\s+blue")
+# Kişi yanıt vermiyor: uyanık kişiye göre yazılmış öğüt ("otursun", "suyun altında tut") verilmez
+_TEPKISIZ = re.compile(r"\b(kipirda|kimilda|hareket\s+et)m[iae]|\b(cevap|yanit|ses|tepki)\s+(\w+\s+)?verm[ie]|\bkonusm(uyo|adi)|\bkendine\s+gel(m[ie]|em)|\bgoz\w*\s+(\w+\s+)?acm[ia]|\bkaskati|\bhareketsiz|"
+                       r"\bblack(ed|ing)?\s+out|\b(not|isn'?t|stopped|won'?t|doesn'?t|can'?t)\s+(\w+\s+)?(mov(e|ing)|answer(ing)?|talk(ing)?|react(ing)?|wak(e|ing)|respond(ing)?)|\bmotionless|\blifeless")
+_TEPKISIZ_UYGUN = ("solunum_yok", "nefes", "bogulma_su", "bilinc", "nobet", "inme", "kimyasal", "goz")  # öğüdü yanıt vermeyen kişide de doğru olanlar
+# Alev alan şey belli bir eşya ya da yer değilse (ya da cümlede kişi, giysi, saç varsa) yanan kişi olabilir: ona "dışarı çık" denmez
+_ALEV = re.compile(r"\balev\s+al|\btutus|\byaniyo|\b(on|caught|catch(es|ing)?)\s+fire|\bin\s+flames|\bis\s+burning")
+_ESYA = re.compile(r"\b(ev|mutfa[kg]|oda|bina|apartman|dukkan|araba|arac|motor|cati|priz|perde|balkon|kutu|sigorta|baca(?![gk])|orman|tava|tencere|yag|ocak|firin|fis|batarya|sarj|telefon|kablo|pano|televizyon|hali|koltuk|yatak|cop|agac|ot|kombi|soba|samanlik|ahir|"
+                   r"house|home|kitchen|room|car|building|apartment|oven|stove|pan|oil|curtain|outlet|socket|cable|battery|phone|tv|couch|sofa|bed|garage|roof|forest|tree|trash|bin|school|theater|theatre|store|shop|hotel|hospital|okul|hastane|otel|market|sinema|cami|fabrika|depo|gemi|otobus|tren)\w*")
+_KISI = re.compile(r"\b(adam|kadin|cocu[kg]|bebe[kg]|kiz(im|i)?\b|kizin|o[gğ]l(um|u)|anne|baba|dede|nine|abi|abla|amca|teyze|kardes|es(im|i)\b|arkadas|komsu|biri(si)?\b|insan|kisi|ete[kg]|kazak|kazag|gomle[kg]|pantolon|elbise|kiyafet|giysi|mont|ceket|corab|corap|kol(u|um|un|umu|unu)?\b|baca[gk]|sac|sakal|ust(u|um|un)\b|"
+                   r"man\b|woman\b|boy|girl|baby|kid|child|son\b|daughter|mother|mom|dad|father|brother|sister|friend|husband|wife|someone|somebody|he\b|she\b|he'?s\b|she'?s\b|i'?m\b|clothes|clothing|dress|skirt|sleeve|hair|shirt|jacket|trousers|pants|sweater|coat)")
 # Dar durum, aynı olayın genel adını kapsar; kalan birden çoksa genel metin çıkar.
 _KAPSAR = {
     "gaz": ("zehir",), "karbonmonoksit": ("zehir", "yangin", "yanik", "gaz"), "yangin": ("yanik",), "elektrik": ("yaralanma",), "bogulma_su": ("yaralanma", "nefes"),
     "solunum_yok": ("kalp", "nefes", "bilinc"), "batan": ("yaralanma", "kanama", "kalp"), "goz": ("yaralanma",), "kimyasal": ("yanik", "goz", "yaralanma"), "alerji": ("isirik", "nefes"),
     "ic_kanama": ("kanama",), "seker": ("yaralanma",), "tansiyon": ("yaralanma",), "inme": ("yaralanma",),
 }
+
+_YARA, _SEKER = (next(d for ad, d, _, _ in _DESEN if ad == a) for a in ("yaralanma", "seker"))
+_KISI_YANIYOR = re.compile(r"\b(adam|kadin|cocuk|bebek|kizim|oglum|annem|babam|dedem|ninem|abim|ablam|kardesim|esim|arkadasim|komsu\w*|biri(si)?|insan\w*)\s+(\w+\s+)?yaniyo|\b(he|she|someone|somebody|man|woman|child|boy|girl)\s+is\s+burning")
+
 
 def konu(s):
     """sade() çıktısından durumun adı. Tek ve net durum yoksa "genel": yalnız 112 ve ne söyleneceği. Yanlış özel öğüt, öğüt vermemekten kötüdür."""
@@ -130,9 +146,18 @@ def konu(s):
     tutan = [ad for ad, d, _, _ in _DESEN if d.search(s)]
     if "kalp" in tutan and "inme" in tutan and re.search(r"\buyus|\bnumb\b", s):  # kol uyuşması göğüs ağrısıyla: kalp
         tutan.remove("inme")
+    if "seker" in tutan and "yaralanma" in tutan and _YARA.search(_SEKER.sub(" ", s)):  # "şekeri düştü, bacağı kırıldı": iki ayrı durum
+        return "genel"
+    if ("yangin" in tutan or "yanik" in tutan) and _ALEV.search(s) and "soba" not in s:
+        if _KISI.search(s) if "yangin" in tutan else _KISI_YANIYOR.search(s):
+            return "genel"
+        if "yangin" in tutan and not _ESYA.search(s):
+            return "genel"
     kalan = [ad for ad in tutan if not any(ad in _KAPSAR.get(o, ()) for o in tutan)]
     if len(kalan) == 1:
         if kalan[0] not in ("solunum_yok", "nefes", "bogulma_su") and _NEFES.search(s):
+            return "genel"
+        if kalan[0] not in _TEPKISIZ_UYGUN and _TEPKISIZ.search(s):
             return "genel"
         return kalan[0]
     return "genel"
@@ -141,4 +166,4 @@ def konu(s):
 def metin(ad, dil="tr"):
     dil = "en" if dil == "en" else "tr"
     _, _, tr, en = next((k for k in _DESEN if k[0] == ad), ("", "", *GENEL))
-    return (ARA_DISARI if ad in DISARI else ARA)[dil] + (en if dil == "en" else tr) + SON[dil]
+    return (ARA_GAZ if ad == "gaz" else ARA_DISARI if ad in DISARI else ARA)[dil] + (en if dil == "en" else tr) + SON[dil]

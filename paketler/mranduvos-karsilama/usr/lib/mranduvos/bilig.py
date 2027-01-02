@@ -849,6 +849,7 @@ class Pencere(Gtk.ApplicationWindow):
         self.durdur()
         self.gecmis = []
         self.acil_acik = False
+        self.bekleyen = self.hazirlaniyor_balonu = None  # eski soru yeni sohbette modele gitmesin
         for c in self.akis.get_children():
             c.destroy()
         self._karsilama()

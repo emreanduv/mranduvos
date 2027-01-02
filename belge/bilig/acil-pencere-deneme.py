@@ -70,6 +70,7 @@ def calis():
     bak("model açılırken bekleyen soru kutudan sonra sorulmadı", not sorulan)
     w.yeni_sohbet(); w.hazir = False; w.gonder("python nedir"); w.yeni_sohbet(); w._hazir_oldu(); bekle()
     bak("model açılırken yeni sohbete basınca pencere takılmadı", w.hazir and not w.hazirlaniyor_balonu)
+    bak("eski sohbette bekleyen soru yeni sohbette modele gitmedi", not sorulan)
     u.quit()
     return False
 

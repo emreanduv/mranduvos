@@ -275,14 +275,19 @@ for q, ad in ornek.items():
 for q in """apartmanda duman var çıkamıyoruz|yangında mahsur kaldık|üstüm başım tutuştu|babamın göğsü ağrıdı kendinden geçti|kalp krizi geçirdi kendini kaybetti|göğsünden bıçaklandı|göğsünden vuruldu|oğlum fındık yuttu nefes alamıyor
 boğazına et kaçtı konuşamıyor|arı soktu nefesim daraldı|kemik çıktı kanıyor|my clothes are on fire|there's a fire and we can't get out|he was shot in the chest|she swallowed a coin and can't breathe|yangında annem bayıldı|gözü kanıyor
 kulağından kan geliyor|elbisesi alev aldı|dedem göğsünü tuttu yere yığıldı|tüp patladı yüzü yandı|uyku hapı içti uyanmıyor|kalp ilacı içtim göğsüm ağrıyor|he fainted and hit his head|kardeşim nöbet geçirdi başını çarptı kanıyor|gaz kokusu var annem bayıldı|kızım banyoda kombi açıkken bayıldı
-çocuk suda boğuldu bayıldı|trafik kazası oldu araba yanıyor|elektrik çarptı babam bayıldı|kaza yaptık yaralı nefes almıyor|car accident and the car is on fire""".replace("\n", "|").split("|"):
+çocuk suda boğuldu bayıldı|trafik kazası oldu araba yanıyor|elektrik çarptı babam bayıldı|kaza yaptık yaralı nefes almıyor|car accident and the car is on fire
+babam kalp krizi geçirdi konuşmuyor kıpırdamıyor|göğsü ağrıyordu şimdi ses vermiyor|my dad had chest pain and blacked out|göğsü ağrıdı kendine gelmiyor|kalp krizi geçirdi gözlerini açmıyor|he had a heart attack and is not moving|chest pain and he won't answer
+eteği alev aldı|adam alev aldı|her clothes caught fire|saçı alev aldı|my son caught fire|birden alev aldı|şekeri düştü bisikletten düştü bacağı kırıldı|gözünden kan geliyor""".replace("\n", "|").split("|"):
     assert b.acil(q)[1] == bilig_acil.metin("genel"), (q, bilig_acil.konu(b.sade(q)))
-for q, ad in {"ocaktan gaz kaçıyor sanırım": "gaz", "kalp krizi geçiriyor": "kalp", "burnum kanıyor": "ic_kanama"}.items():
+for q, ad in {"ocaktan gaz kaçıyor sanırım": "gaz", "kalp krizi geçiriyor": "kalp", "burnum kanıyor": "ic_kanama", "perde alev aldı": "yangin", "koltuk alev aldı": "yangin", "the kitchen caught fire": "yangin", "araba alev aldı": "yangin", "kaynar su döküldü bacağım yanıyor": "yanik"}.items():
     assert b.acil(q)[1] == bilig_acil.metin(ad), (q, bilig_acil.konu(b.sade(q)))
-for dil, soz in (("tr", "yaklaşma, dokunma"), ("en", "do not go near and do not touch")):  # karışık durumda özel öğüt yok ama yardım edenin güvenliği hep söylenir
+for dil, soz in (("tr", "ona yaklaşma, dokunma"), ("en", "do not go near them or touch them")):  # karışık durumda özel öğüt yok ama yardım edenin güvenliği hep söylenir
     assert soz in b.acil("elektrik çarptı babam bayıldı", dil)[1] and soz in b.acil("yangında mahsur kaldık", dil)[1]
 for ad in bilig_acil.DISARI:  # çıkamayan kişi "önce dışarı" diye bekletilmez
     assert "Çıkamıyorsan" in bilig_acil.metin(ad) and "cannot get out" in bilig_acil.metin(ad, "en")
+assert "Çıkamıyorsan bunu hemen söyle" in b.acil("yangında mahsur kaldık")[1] and "cannot get out, say so" in b.acil("yangında mahsur kaldık", "en")[1]
+assert "olduğun yerden" not in bilig_acil.metin("gaz") and "from where you are" not in bilig_acil.metin("gaz", "en")  # gaz kokan odada telefon kullanılmaz
+assert "Kişi uyanıksa otursun" in bilig_acil.metin("kalp") and "If the person is awake" in bilig_acil.metin("kalp", "en")  # tanınmayan baygınlık sözünde de öğüt zararsız kalır
 assert all(len(k) == 5 and k[4] for k in bilig_acil.KONULAR)  # kaynaksız metin olmaz
 print("112:", sayim)
 # Denetçinin küçük maddeleri: ekli KDV, zam, "kere", yıl aralığı, takvim dışı gün
