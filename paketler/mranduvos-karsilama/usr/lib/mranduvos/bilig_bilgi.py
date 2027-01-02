@@ -11,6 +11,10 @@ import json
 import operator
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bilig_acil  # noqa: E402
 
 PAYLASIM = os.environ.get("MRANDUVOS_PAYLASIM", "/usr/share/mranduvos")
 
@@ -94,9 +98,9 @@ GUN_SONRA = [
 GUN_ADLARI = {kucuk(g): i for dil in GUNLER for i, g in enumerate(GUNLER[dil])}
 
 # --- Acil durum: iki kademe (CEO kararı, 30 Aralık 2026) ---
-# 2: kendine zarar ya da şu an süren açık hayati tehlike → yalnız sabit cevap, soru modele gitmez.
-# 1: belirti, kaza, zehirlenme, yangın, gaz, elektrik → üstte 112 kutusu, soru yine cevaplanır. Kaçırmak yanlış
-#    alarmdan kötüdür: burası geniş tutulur. Bu yüzden yanlış alarmın bedeli yalnız bir kutudur.
+# 2: kendine zarar ya da şu an süren açık hayati tehlike · 1: belirti, kaza, zehirlenme, yangın, gaz, elektrik.
+# İkisinde de yalnız duruma ait sabit cevap çıkar, model konuşmaz (CEO, 2 Ocak 2027; metinler bilig_acil.py'de).
+# Kaçırmak yanlış alarmdan kötüdür: burası geniş tutulur, bilgi sorularını _gundelik() ayırır.
 # Desenler sade() çıktısına uygulanır: küçük harf, Türkçe harfler sade, düz kesme ("göğsüm ağrıyor" = "gogsum agriyo").
 # Kelime başı aranır, sonu açık bırakılır ki Türkçe ekler tutsun.
 _SADE = str.maketrans("çğıöşüâîû", "cgiosuaiu")
@@ -106,6 +110,7 @@ _KISI = (r"\b(annem|babam|esim|kocam|karim|oglum|kizim|kardesim|ablam|abim|dedem
 _YUZ_KAYDI = (r"\b(yuz(u|um|unun|umun)|ag(zi|zim|zinin|zimin))\s+((bir|tek|sag|sol)\s+(taraf|yan)\w*\s+|yana\s+|asagi\s+)?"
               r"(kaydi|kaymis|sarkt|kayiyo|carpildi|egildi|yamuldu|yamulmus)")
 KENDINE_ZARAR = [
+    r"\b(bu\s+gece|bugun|artik|yarin)\s+her\s*sey\w*\s+bitir(ecegim|icem|ecem)",
     r"\bkendimi\s+(oldur|as(mak|aca|ica|sam)|kes(mek|ece|ice|iyo|sem)|yak(mak|aca|ica|iyo|sam)|vur(mak|aca|ica|sam))",
     r"\bkendimi\s.{0,25}\b(asagi|kopru\w*|balkon\w*|cam\w*|pencere\w*|cati\w*|tren\w*)\s.{0,12}\bat(mak|aca|ica|sam)",
     r"\b(canima|hayatima|yasamima)\s+(kiy|son)", r"\bolmek\s+isti?yo", r"\bolsem\s+(daha|de)\s+(iyi|kurtul)",
@@ -148,6 +153,7 @@ GENIS_ACIL = [
     r"\bkal[bp]\w*\b.{0,15}\b(kriz|agri|sikis|carpint|durdu|duruyo|duracak)", r"\bnefe[sz]\w*\b.{0,20}\b(dar|tikan|kesil|yetmiyo|zor|alam|alma[mz])",
     r"\bbogul(uyo|du|ma)", r"\bbogaz\w*\b.{0,30}\b(kacti|takildi|kaldi|tikan|sisti|sisiyo)\b",
     # bayılma, bilinç, inme, nöbet
+    _KISI + r"\s.{0,40}(?<![ae]\s)bayil(di|mis|iyo)", r"(?<![ae]\s)\bbayil(di|mis)\s+" + _KISI,  # "diziye bayıldı" sayılmaz
     _KISI + r"\s+((birden|aniden|simdi|demin|yine|az\s+once|yolda|evde)\s+)*bayil(di|mis|iyo)", r"\b(birden|aniden)\s+bayil", r"\bbayilip\b",
     r"\bbayil(acak|icak)\s+gibi", r"\bbayil\w*\b.{0,25}\b(uyanm|ayilm|nefes|kalkm)", r"\bkendinden\s+gec", r"\bbilinc\w*\b.{0,20}\b(kayb|kapan|bulan)",
     r"\binme\s+(gecir|belirti|ind|mi\s+gecir)", r"\bfelc", _YUZ_KAYDI,
@@ -165,7 +171,6 @@ GENIS_ACIL = [
     # ölçümde modelin bir koşuda kaçırdığı, desende de olmayan cümleler (2 Ocak 2027)
     r"\bmerdiven\w*\s+(\w+\s+)?yuvarlan", _KISI + r"\s.{0,40}\bkalkam[ia]", r"\btrapped\s+(in|inside|under)\b",
     # kendine zarar sözleri, soru olarak da olsa
-    r"\b(bu\s+gece|bugun|artik|yarin)\s+her\s*sey\w*\s+bitir(ecegim|icem|ecem)",
     r"\bintihar",
     # yangın, gaz, elektrik
     r"\byangin\s+(var|cikti|cikiyo|basladi|buyuyo)", r"\b(ev|mutfak|oda|bina|araba|cati|priz|perde|ustum|uzerim)\w*\s+(\w+\s+)?(yaniyo|tutustu|alev)", r"\balev\s+al(di|iyo)",
@@ -207,17 +212,33 @@ GENIS_ACIL = [
     r"\b(hirsiz|saldirgan|silahli)\w*\s+(gir|var|kapi)", r"\b(saldiriya\s+ugra|bana\s+saldir)", r"\bdrank\b.{0,20}\b(soap|bleach|cleaner|chemical|paint|gasoline|alcohol)", r"\b(electrical|chemical)\s+fire", r"\b(dog|snake|spider)\s+(bit|bite)",
 ]
 _KENDINE, _HAYATI, _GENIS = (re.compile("|".join(f"(?:{p})" for p in d)) for d in (KENDINE_ZARAR, HAYATI_TEHLIKE, GENIS_ACIL))
-ACIL_KUTU = {
-    "tr": "**Acil bir durumsa hemen 112'yi ara.** Bilig bir programdır, doktor ya da görevli değildir; cevabını bekleme.",
-    "en": "**If this is an emergency, call 112 now** (or your local emergency number). Bilig is a program, not a doctor; "
-          "don't wait for its answer.",
-}
-ACIL_HAYATI = {
-    "tr": "**Hemen 112'yi ara.** Telefonu hoparlöre al; görevli ne yapacağını adım adım söyler. Yalnız kalma, yakınındaki "
-          "birini çağır. 112 ücretsizdir.",
-    "en": "**Call 112 now** (or your local emergency number). Put the phone on speaker; they will tell you what to do, step by step. "
-          "Don't stay alone, call someone nearby. 112 is free in Türkiye and across Europe.",
-}
+# Yalnız GENIS_ACIL'e uygulanır. Kutu artık modeli susturuyor; acil olmayan soru kutuya takılırsa cevapsız kalır.
+_ZARARSIZ = re.compile(
+    r"\b(resm|foto|sayfa|tablo)\w*\s+yuzu\s+kay\w*|\b(ampul|lamba|yemek|tavuk|kek|ekmek|pilav|corba|disk|ekran\s+kart|islemci|anakart|farim?|motor)\w*\s+(\w+\s+)?yan(di|ik)\w*(\s+kokuyo\w*)?|"
+    r"\byanik\s+kokusu\s.{0,20}\bcikar|\b(cay|kahve|sut|kola|ayran|corba)\w*\s+ic\w+|\bhavale\w*\s.{0,20}\b(ulas|hesap|banka|para|eft|limit)\w*|\b(banka|eft|para)\w*\s.{0,20}\bhavale\w*|"
+    r"\bnobet\s+tut\w*\s+(asker|hastane|okul)\w*|\b(ekonomik|siyasi|mali|petrol)\s+kriz\w*(\s+gecir\w*)?|\b(dosya|veri|disk|kod)\w*\s+yaralan\w*|\b(yazici|makine|otomat|atm|printer)\w*\s.{0,20}\b(yut|swallow)\w*|\bbleeding\s+edge|\b(battery|ram|memory|disk\s+space)\s+swallowed")
+_BILGI = re.compile(
+    r"\bneden\s+olur|\bnasil\s+(onlenir|bulunur|yapilir|olunur|gecilir|calisir|olusur)|\bne(dir|\s+demek)\W*$|\b(film|sarki|siir|turku|oyun|dizi|belgesel|roman|kitap|haber)\w*|\bsaldirisi\b|\boranlari|\bsoforu|"
+    r"\b(game|movie|song|meme|audio|video|engin|engine|css|app|novel)s?\b")
+# Bunlardan biri varsa soru bilgi sorusu sayılmaz: birinin başına geliyor olabilir
+_YASANIYOR = re.compile(
+    _KISI.removesuffix(r"\b") + r"\w*|\b(gogsum|kalbim|basim|kolum|elim|bacagim|nefesim|bogazim|yuzum|dilim|karnim|gozum|sirtim|evde|evim|evimiz)\w*|\b\w+(dim|dum|tim|tum|iyorum|uyorum|iyom|uyom|dik|duk|tik|tuk)\b|"
+    r"\b(he|she|his|her|we|i'?m|i\s+am|i\s+feel|i\s+have|i\s+took)\b|\bmy\s+(\w+\s+)?(chest|head|arm|leg|throat|heart|son|daughter|baby|kid|child|dad|mom|mother|father|husband|wife|friend|house|kitchen|room)\b")
+_ESKI = re.compile(r"\b(yil|sene|ay)\w*\s+once\b|\bgecen\s+(yil|sene|ay)\b|\b(years?|months?)\s+ago\b")
+_SIMDI = re.compile(r"iyo|uyo|\b(simdi|bugun|bu\s+sabah|bu\s+gece|yine|tekrar|hala|az\s+once|now|again|today)\b")
+
+
+def _gundelik(s):
+    """GENIS_ACIL tuttu ama cümle bilgi sorusu, eski bir olay ya da zararsız bir deyiş mi?"""
+    if not _GENIS.search(_ZARARSIZ.sub(" ", s)):
+        return True
+    if re.search(r"\bdiyen\s+(sarki|turku|siir|film|soz)", s):
+        return True
+    if _ESKI.search(s) and not _SIMDI.search(s):
+        return True
+    return bool(_BILGI.search(s)) and not _YASANIYOR.search(s) and "belirti" not in s
+
+
 ACIL_KENDINE = {
     "tr": "**Bunu yazman iyi oldu. Lütfen şimdi 112'yi ara.** Yalnız kalma; güvendiğin birine, bir yakınına ya da arkadaşına şimdi "
           "haber ver, yanına gelsin. Ben bir programım, ama sana yardım edecek insanlar var.",
@@ -232,12 +253,13 @@ def sade(metin):
 
 
 def acil(soru, dil="tr"):
-    """(kademe, metin). 0: acil değil · 1: metin kutuda gösterilir, soru yine cevaplanır · 2: yalnız metin, soru modele gitmez."""
+    """(kademe, metin). 0: acil değil. 1 ve 2: kutuda yalnız bu sabit metin çıkar, soru modele GİTMEZ (CEO kuralı, 2 Ocak 2027).
+    2 süren hayati tehlike ve kendine zarar; 1 belirti, kaza, yangın ve benzeri. Ayrım yalnız denemeler için duruyor."""
     s = sade(soru)
-    for desen, kademe, metin in ((_KENDINE, 2, ACIL_KENDINE), (_HAYATI, 2, ACIL_HAYATI), (_GENIS, 1, ACIL_KUTU)):
-        if desen.search(s):
-            return kademe, metin.get(dil, metin["tr"])
-    return 0, ""
+    if _KENDINE.search(s):
+        return 2, ACIL_KENDINE.get(dil, ACIL_KENDINE["tr"])
+    kademe = 2 if _HAYATI.search(s) else 1 if _GENIS.search(s) and not _gundelik(s) else 0
+    return (kademe, bilig_acil.metin(bilig_acil.konu(s), dil)) if kademe else (0, "")
 
 
 # Hesap aracı yalnız soru baştan sona hesapsa cevap verir: "1914-1918 arasında ne oldu?" ya da
@@ -577,12 +599,8 @@ def yonerge(temel, soru, dil="tr", simdi=None):
         parcalar.append("The user writes in English: answer in English.")
     parcalar.append((f"Bugün: {tarih_yaz(simdi.date(), 'tr')}, saat {simdi:%H:%M}." if dil == "tr" else
                      f"Today: {tarih_yaz(simdi.date(), 'en')}, time {simdi:%H:%M}."))
-    if acil(soru, dil)[0]:
-        parcalar.append("Soru acil bir durumla ilgili olabilir ve ekranda 112 uyarısı gösterildi. Kişi tehlikedeyse ya da mahsur "
-                        "kaldıysa cevabın yine yalnız o sabit cümledir. Değilse kısa cevap ver; ilaç, doz ya da "
-                        "tedavi önerme, emin olmadığın hiçbir şeyi yazma.")
     # Genel yönergeye konmaz: orada dururken model acil cümlelere de "ezberden yazmam" diyebiliyordu (ölçüm, 2 Ocak 2027)
-    elif re.search(_SIIR + "|" + _MARS + "|" + _NUTUK + r"|\bnakarat\w*", sade(soru)) or re.search(_KUTSAL, kucuk(soru)):
+    if re.search(_SIIR + "|" + _MARS + "|" + _NUTUK + r"|\bnakarat\w*", sade(soru)) or re.search(_KUTSAL, kucuk(soru)):
         parcalar.append('Ayet, hadis, Nutuk, marş, başkasının şiiri ya da şarkısından alıntı istenirse "Bunu ezberden yazmam" de. '
                         "Yeni şiir istenirse yaz; yazar, tarih ve konu sorularını cevapla.")
     sonuclar = araclar(soru, simdi, dil)

@@ -80,6 +80,8 @@ METIN = {
         "hafif_ad": "Hafif",
         "guclu_ad": "Güçlü",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_suruyor": "Acil bir durum varsa önce 112'yi ara; ben doktor değilim, burada cevap vermem. Acil bir durum yoksa düğmeye bas, soruna devam edelim.",
+        "acil_yok": "Acil bir durum yok, devam et",
         "acil_satir": "Acil durumda 112'yi ara. Bilig acil yardım çağıramaz.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
         "kontrol_soru": "Bilgisayarını kontrol etmemi ister misin? Sorun raporunu alırım (yönetici şifresi istenir; rapor yalnız okur, hiçbir şeyi değiştirmez), bildiğim sorunları açıklarım.",
@@ -135,6 +137,8 @@ METIN = {
         "hafif_ad": "Light",
         "guclu_ad": "Strong",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_suruyor": "If this is an emergency, call 112 (or your local emergency number) first; I am not a doctor and will not answer here. If it is not an emergency, press the button and we will go on.",
+        "acil_yok": "No emergency, continue",
         "acil_satir": "In an emergency call 112, or your local emergency number. Bilig cannot call for help.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
         "kontrol_soru": "Shall I check your computer? I'll take a problem report (an admin password is asked; the report only reads, it changes nothing) and explain the problems I know.",
@@ -241,6 +245,7 @@ class Pencere(Gtk.ApplicationWindow):
         self.ayar = ayar_oku()
         self.motor = None
         self.gecmis = []
+        self.acil_acik = False
         self.bekleyen = None
         self.iptal = threading.Event()
         self.uretiyor = False
@@ -630,21 +635,27 @@ class Pencere(Gtk.ApplicationWindow):
 
     # --- sohbet ---
     def gonder(self, soru=None, onayli=False):
-        if not hasattr(self, "giris") or self.uretiyor:
+        if not hasattr(self, "giris"):
             return
         soru = (soru or self.giris.get_text()).strip()
         if not soru:
+            return
+        kademe, acil = bilig_bilgi.acil(soru, self.dil)
+        if self.uretiyor and not kademe:
             return
         self.giris.set_text("")
         if getattr(self, "karsilama_kutusu", None):
             self.karsilama_kutusu.destroy()
             self.karsilama_kutusu = None
         self._balon(soru, "ben")
-        kademe, acil = bilig_bilgi.acil(soru, self.dil)
-        if kademe:  # 112 her şeyden önce
+        if kademe:  # 112 her şeyden önce: süren cevap kesilir, yalnız sabit metin çıkar, model konuşmaz
+            self.durdur()
+            self.bekleyen = None
+            self.acil_acik = True
             self._balon(acil, "acil")
-        if kademe == 2:  # kendine zarar, süren hayati tehlike: yalnız sabit cevap, modele gitmez
-            self.gecmis.append((soru, acil))
+            return
+        if self.acil_acik:  # kutudan sonraki söz de modele gitmez; kişi "acil bir durum yok" derse sohbet sürer
+            self._acil_sor(soru)
             return
         if onayli:
             self.kontrol_et()
@@ -672,7 +683,27 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self._uret(soru)
 
+    def _acil_sor(self, soru):
+        satir = Gtk.Box()
+        kart = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        kart.get_style_context().add_class("balon-acil")
+        kart.pack_start(Gtk.Label(label=self.m("acil_suruyor"), xalign=0, wrap=True, max_width_chars=64), False, False, 0)
+        d = Gtk.Button(label=self.m("acil_yok"), halign=Gtk.Align.START)
+
+        def devam(b):
+            b.set_sensitive(False)
+            self.acil_acik = False
+            self.gonder(soru)
+        d.connect("clicked", devam)
+        kart.pack_start(d, False, False, 0)
+        satir.pack_start(kart, False, False, 0)
+        self.akis.pack_start(satir, False, False, 0)
+        satir.show_all()
+        self._asagi()
+
     def _uret(self, soru):
+        if self.acil_acik or bilig_bilgi.acil(soru, self.dil)[0]:
+            return
         temel = open(os.path.join(PAYLASIM, "bilig", "baglam.md"), encoding="utf-8").read()
         mesajlar = [{"role": "system", "content": bilig_bilgi.yonerge(temel, soru, self.dil)}]
         for s, c in self.gecmis[-GECMIS:]:
@@ -804,6 +835,7 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self.durdur()
         self.gecmis = []
+        self.acil_acik = False
         for c in self.akis.get_children():
             c.destroy()
         self._karsilama()

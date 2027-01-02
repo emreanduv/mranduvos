@@ -60,6 +60,8 @@ jobs:
         run: python3 belge/bilig/arac-deneme.py && python3 bilig/egitim/bulma.py --ayrinti && python3 bilig/egitim/veri.py /tmp/bilig-veri
       - name: Bilig'in 112 satırı küçük ekranda görünüyor mu
         run: bash belge/bilig-pencere-deneme.sh paketler/mranduvos-karsilama
+      - name: 112 kutusu çıkınca model susuyor mu (gerçek pencere, sahte model)
+        run: xvfb-run -a dbus-run-session -- python3 belge/bilig/acil-pencere-deneme.py
       - name: Bilig penceresi açılıyor mu
         run: |
           mkdir -p /tmp/bk
