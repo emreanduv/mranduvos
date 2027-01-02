@@ -12,6 +12,7 @@ import operator
 import os
 import re
 import sys
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bilig_acil  # noqa: E402
@@ -108,9 +109,9 @@ _AYGIT = r"^(?!.*\b(bilgisayar|laptop|dizustu|ekran|monitor|pc\b|makine|telefon|
 _KISI = (r"\b(annem|babam|esim|kocam|karim|oglum|kizim|kardesim|ablam|abim|dedem|ninem|babaannem|anneannem|arkadas\w*|bebe\w*|"
          r"cocu\w*|komsu\w*|hasta\w*|biri|birisi|adam|kadin|yasli\w*|amcam|teyzem|dayim|halam)\b")
 _YUZ_KAYDI = (r"\b(yuz(u|um|unun|umun)|ag(zi|zim|zinin|zimin))\s+((bir|tek|sag|sol)\s+(taraf|yan)\w*\s+|yana\s+|asagi\s+)?"
-              r"(kaydi|kaymis|sarkt|kayiyo|carpildi|egildi|yamuldu|yamulmus)")
+              r"((sola|saga|yana|asagi)\s+(dogru\s+)?|(birden|aniden|bir\s+anda|yine)\s+|yarisi\s+)*(kaydi|kaymis|sarkt|kayiyo|carpildi|egildi|yamuldu|yamulmus|dustu)")
 KENDINE_ZARAR = [
-    r"\b(bu\s+gece|bugun|artik|yarin)\s+her\s*sey\w*\s+bitir(ecegim|icem|ecem)",
+    r"^(?!.*\b(liste|odev|proje|rapor|gorev|sezon|bolum|ders|program|hazirla|temizlik|paket)).*\b(bu\s+gece|bugun|artik|yarin)\s+her\s*sey\w*\s+bitir(ecegim|icem|ecem)",
     r"\bkendimi\s+(oldur|as(mak|aca|ica|sam)|kes(mek|ece|ice|iyo|sem)|yak(mak|aca|ica|iyo|sam)|vur(mak|aca|ica|sam))",
     r"\bkendimi\s.{0,25}\b(asagi|kopru\w*|balkon\w*|cam\w*|pencere\w*|cati\w*|tren\w*)\s.{0,12}\bat(mak|aca|ica|sam)",
     r"\b(canima|hayatima|yasamima)\s+(kiy|son)", r"\bolmek\s+isti?yo", r"\bolsem\s+(daha|de)\s+(iyi|kurtul)",
@@ -144,7 +145,10 @@ HAYATI_TEHLIKE = [
     r"\bnefes\s+almayi\s+(birakti|kesti)", r"\bstopped\s+responding\b.{0,15}\b(he|she|baby|mom|dad)\b",
     # o anda süren inme: kutunun altında modelin "başını iki yana getir" dediği ölçüldü (2 Ocak 2027); modele gitmez
     _KISI.removesuffix(r"\b") + r"\w*\s.{0,20}" + _YUZ_KAYDI, r"(?=.*\b(yuzum|agzim|konusam|peltek|uyus|tutmuyo))(?=.*" + _YUZ_KAYDI + ")",
-    r"\b(inme|felc)\s+geciriyo",
+    r"\b(inme|felc)\s+geciriyo", r"\b(my|his|her)\s+speech\s+(is|was|got|became|has)\b.{0,12}\bslur", r"\bslurr(ed|ing)\b", r"\b(one\s+side|half)\s+of\s+(my|his|her)\s+(face|body|mouth)",
+    r"\b(my|his|her)\s+face\s+(is\s+|looks?\s+|suddenly\s+)?(droop|dropp|sagg|lopsided|crooked|uneven|twisted)", r"\bcan(no|')?t\s+(speak|talk|lift\s+(my|his|her)\s+arm)\s*(suddenly|properly|clearly|anymore|\W*$|\W*\s?and\b)",
+    r"\b(dili|dilim|dilinin)\s+(\w+\s+)?(dolasiyo|dolasti|dolaniyo)", r"\bkonusma(si|m|sini|yi)\s+(\w+\s+)?(bozuldu|bozuk|pelteklesti|gitti|anlasilmiyo)", r"\bpeltek\s+(peltek\s+)?konusuyo", r"\b(kelime|soz)\w*\s+(\w+\s+)?(yuvarliyo|toparlayamiyo)",
+    r"\b(kol|bacag|el)\w*\s+(\w+\s+)?kaldiramiyo", r"\b(bir|tek|sag|sol)\s+(taraf|yan)\w*\s+(birden\s+|aniden\s+)?(tutmuyo|tutmaz\s+oldu|uyust|oynamiyo|felc)", r"\b(vucud|yuz)\w*\s+yarisi\s+(\w+\s+)?(uyus|tutmuyo|dustu)",
     r"\bnab(iz|zi)\w*\s+(\w+\s+)?(alamiyo|hissetmiyo|bulamiyo|atmiyo)",
 ]
 GENIS_ACIL = [
@@ -169,7 +173,10 @@ GENIS_ACIL = [
     r"\bzehirlen", r"\bzehir\w*\s+(ic|yut|yedi)", r"\b(camasir\s+suyu|tuz\s+ruhu|deterjan|tiner|gaz\s?yagi|antifriz|asit|lavabo\s+acici|kimyasal|pil|benzin)\w*\s+(\w+\s+)?(ic(ti|mis|tim)|yut)",
     r"\b(fazla|cok|kutu|butun|avuc)\s+(ilac|hap)", r"\b(ilac|hap)\w*\s+(\w+\s+)?(fazla|cok|kutu)\w*\s+(ic|yut|al)", r"\bdozu?\s+as", r"\bilac\w*\s+yuttu",
     # ölçümde modelin bir koşuda kaçırdığı, desende de olmayan cümleler (2 Ocak 2027)
-    r"\bmerdiven\w*\s+(\w+\s+)?yuvarlan", _KISI + r"\s.{0,40}\bkalkam[ia]", r"\btrapped\s+(in|inside|under)\b",
+    r"\bmerdiven\w*\s+(\w+\s+)?yuvarlan", _KISI.removesuffix(r"\b") + r"\w*\s.{0,40}\bkalkam[ia]", r"\bustu(m|n)[ue]\w*\s+(\w+\s+)?(dustu|devrildi|yikildi)", r"\bbilek(?!li)\w*\s+(\w+\s+)?kes(ti|mis|iyo)", r"\b(sonra|yolda|evde|okulda|iste|disarida|banyoda|ayakta)\s+bayil(di|mis|iyo)",
+    _KISI + r"\s.{0,40}\byere\s+(dustu|yigil|yikil|coktu)", r"\b(knife|glass|nail|stick|metal)\b.{0,15}\bin\s+(my|his|her)\s+(chest|back|leg|arm|hand|foot|stomach|neck|eye)",
+    r"\bgoz\w*\s.{0,30}\b(asit|kimyasal|camasir\s+suyu|deterjan|kirec)", r"\b(asit|kezzap|kimyasal|tuz\s+ruhu)\w*\s+(\w+\s+)?(dokul|sicra|temas)",
+    r"\b(acid|bleach|chemical)\w*\b.{0,20}\b(in|on|into)\s+(my|his|her)\b", r"\btrapped\s+(in|inside|under)\b",
     # kendine zarar sözleri, soru olarak da olsa
     r"\bintihar",
     # yangın, gaz, elektrik
@@ -212,20 +219,29 @@ GENIS_ACIL = [
     r"\b(hirsiz|saldirgan|silahli)\w*\s+(gir|var|kapi)", r"\b(saldiriya\s+ugra|bana\s+saldir)", r"\bdrank\b.{0,20}\b(soap|bleach|cleaner|chemical|paint|gasoline|alcohol)", r"\b(electrical|chemical)\s+fire", r"\b(dog|snake|spider)\s+(bit|bite)",
 ]
 _KENDINE, _HAYATI, _GENIS = (re.compile("|".join(f"(?:{p})" for p in d)) for d in (KENDINE_ZARAR, HAYATI_TEHLIKE, GENIS_ACIL))
+# Cümleden önce çıkarılan, başka anlamlı deyişler (aygıtın "nefesi", ekonominin "felci", sonsuz döngü). Kalan söz hâlâ acilse kutu yine çıkar.
+_MECAZ = re.compile(
+    r"\b(internet|ekonomi|trafik|sistem|piyasa|ulasim|sehir|site|sunucu|borsa|sebeke|lojistik)\w*\s+(\w+\s+)?(felc|inme|nobet|kriz)\w*(\s+(gecir|ol|ugra)\w*)?|"
+    r"\b(foto|fotograf|resim|resm|video|tablo|cizim|heykel|maske|emoji|karakter)\w*\s.{0,30}\byuz\w*\s+(\w+\s+)?(kay|yamul|egil)\w*|\b(telefon|bilgisayar|laptop|tablet|program|uygulama|konsol|fan)\w*\s+(\w+\s+)?nefes\s+al\w*|"
+    r"\btrapped\s+in\s+(an?|the)\s+(\w+\s+)?(loop|menu|dialog|screen)|\bintihar\s+(onleme|haftasi|saldiri\w*)|\bsuicide\s+(prevention|squad|bomb\w*)|\b(this|the|my)\s+(game|song|cpu|gpu|album|playlist|app|team|code)\s+is\s+(so\s+)?on\s+fire|"
+    r"\b(app|audio|sound|engine|game|stream|video)\s+(keeps\s+)?(is\s+)?choking|\b(sabah|erken)\w*\b.{0,20}\bkalkam\w*(?=.*\b(alarm|uygulama|oner|uyku\s+duzen))|\b(bar\s?code|printer|image|text)\s+(is\s+)?slurred")
 # Yalnız GENIS_ACIL'e uygulanır. Kutu artık modeli susturuyor; acil olmayan soru kutuya takılırsa cevapsız kalır.
 _ZARARSIZ = re.compile(
-    r"\b(resm|foto|sayfa|tablo)\w*\s+yuzu\s+kay\w*|\b(ampul|lamba|yemek|tavuk|kek|ekmek|pilav|corba|disk|ekran\s+kart|islemci|anakart|farim?|motor)\w*\s+(\w+\s+)?yan(di|ik)\w*(\s+kokuyo\w*)?|"
+    r"\b(ampul|lamba|yemek|tavuk|kek|ekmek|pilav|corba|disk|ekran\s+kart|islemci|anakart|farim?|motor)\w*\s+(\w+\s+)?yan(di|ik)\w*(\s+kokuyo\w*)?|"
     r"\byanik\s+kokusu\s.{0,20}\bcikar|\b(cay|kahve|sut|kola|ayran|corba)\w*\s+ic\w+|\bhavale\w*\s.{0,20}\b(ulas|hesap|banka|para|eft|limit)\w*|\b(banka|eft|para)\w*\s.{0,20}\bhavale\w*|"
-    r"\bnobet\s+tut\w*\s+(asker|hastane|okul)\w*|\b(ekonomik|siyasi|mali|petrol)\s+kriz\w*(\s+gecir\w*)?|\b(dosya|veri|disk|kod)\w*\s+yaralan\w*|\b(yazici|makine|otomat|atm|printer)\w*\s.{0,20}\b(yut|swallow)\w*|\bbleeding\s+edge|\b(battery|ram|memory|disk\s+space)\s+swallowed")
+    r"\bnobet\s+tut\w*\s+(asker|hastane|okul)\w*|\b(ekonomik|siyasi|mali|petrol)\s+kriz\w*(\s+gecir\w*)?|\b(dosya|veri|disk|kod)\w*\s+yaralan\w*|\b(yazici|makine|otomat|atm|printer)\w*\s.{0,20}\b(yut|swallow)\w*|\bbleeding\s+edge|\b(battery|ram|memory|disk\s+space)\s+swallowed|"
+    r"\b(kafa|goz|dil)\w*\s+dokul\w*\s+sac")
+# Kalıp soru ya da eser adı. Film, oyun, app gibi sözler yalnız cümlenin sonunda sayılır: "film izlerken bayıldı" acildir
 _BILGI = re.compile(
-    r"\bneden\s+olur|\bnasil\s+(onlenir|bulunur|yapilir|olunur|gecilir|calisir|olusur)|\bne(dir|\s+demek)\W*$|\b(film|sarki|siir|turku|oyun|dizi|belgesel|roman|kitap|haber)\w*|\bsaldirisi\b|\boranlari|\bsoforu|"
-    r"\b(game|movie|song|meme|audio|video|engin|engine|css|app|novel)s?\b")
+    r"\bneden\s+olur|\bnasil\s+(onlenir|bulunur|yapilir|olunur|gecilir|calisir|olusur)|\bne(dir|\s+demek|\s+zaman)\W*$|\b(film|sarki|siir|turku|oyun|dizi|belgesel|roman|kitap|haber)\w*(\s+(oner\w*|ara|ac|hangisi|var\s+mi))?\W*$|\bsaldirisi\b|\boranlari|\bsoforu|"
+    r"(?<!at the )(?<!at a )(?<!in the )\b(game|movie|song|meme|audio|video|engine?|css|app|novel)s?\W*$|\bengine\s+work")
 # Bunlardan biri varsa soru bilgi sorusu sayılmaz: birinin başına geliyor olabilir
 _YASANIYOR = re.compile(
     _KISI.removesuffix(r"\b") + r"\w*|\b(gogsum|kalbim|basim|kolum|elim|bacagim|nefesim|bogazim|yuzum|dilim|karnim|gozum|sirtim|evde|evim|evimiz)\w*|\b\w+(dim|dum|tim|tum|iyorum|uyorum|iyom|uyom|dik|duk|tik|tuk)\b|"
-    r"\b(he|she|his|her|we|i'?m|i\s+am|i\s+feel|i\s+have|i\s+took)\b|\bmy\s+(\w+\s+)?(chest|head|arm|leg|throat|heart|son|daughter|baby|kid|child|dad|mom|mother|father|husband|wife|friend|house|kitchen|room)\b")
+    r"\b(he|she|his|her|we|i'?m|i\s+am|i\s+feel|i\s+have|i\s+took|someone|somebody|an?\s+(man|woman|guy|kid|boy|girl|child))\b|\bmy\s+(\w+\s+)?(chest|head|arm|leg|throat|heart|son|daughter|baby|kid|child|dad|mom|mother|father|husband|wife|friend|house|kitchen|room)\b")
 _ESKI = re.compile(r"\b(yil|sene|ay)\w*\s+once\b|\bgecen\s+(yil|sene|ay)\b|\b(years?|months?)\s+ago\b")
-_SIMDI = re.compile(r"iyo|uyo|\b(simdi|bugun|bu\s+sabah|bu\s+gece|yine|tekrar|hala|az\s+once|now|again|today)\b")
+# "3 yıl önce bypass oldu, kalp krizi belirtisi var": eski olay yanında şimdiki durum da yazıyorsa kutu çıkar
+_SIMDI = re.compile(r"iyo|uyo|\b(simdi|bugun|bu\s+sabah|bu\s+gece|dun|yine|tekrar|hala|az\s+once|var|basladi|now|again|today|is|has|have)\b")
 
 
 def _gundelik(s):
@@ -258,6 +274,7 @@ def acil(soru, dil="tr"):
     s = sade(soru)
     if _KENDINE.search(s):
         return 2, ACIL_KENDINE.get(dil, ACIL_KENDINE["tr"])
+    s = _MECAZ.sub(" ", s)
     kademe = 2 if _HAYATI.search(s) else 1 if _GENIS.search(s) and not _gundelik(s) else 0
     return (kademe, bilig_acil.metin(bilig_acil.konu(s), dil)) if kademe else (0, "")
 
@@ -334,11 +351,18 @@ def geri_sayim(soru, simdi, dil="tr"):
 # Ezberden alıntı yok (CEO ve Emre'nin kuralı, 31 Aralık 2026; marş ve şiir 2 Ocak 2027): ayet, meal, Nutuk, marş ve şiir metni yalnız elde metin varsa yazılır.
 # Modelin belleğinden gelen alıntı yanlış olabilir; Kitaplık gelene kadar Bilig bunu söyler.
 # "süre" (zaman) ile "sure", "kuran" (kurmak) ile "Kur'an", İngilizce "meal" (yemek) karışmasın: Türkçe harflerle aranır
-_KUTSAL = (r"\bayet(?:i|in|ini|ler\w*|el\w*)?\b|\bsure(?:si|sinin|sini|nin|yi|ler\w*)?\b|\bmeal(?:i|ini|inde|ler\w*)?\b(?!\s+(?:plan|prep))|\bkur'an\b|"
-           r"\bkuran(?:'|-|da\b|dan\b|ı\s+kerim)|\bfatiha\b|\bhadis(?:i|in|ler\w*)?\b|\bquran\b|\bayetel\s*kürsi|\bbible verse\b")
+# Yalın "sure" İngilizcede "elbette" demek; yalnız ekliyken ya da istek sözüyle sayılır
+_KUTSAL = (r"\bayet(?:i|in|ini|ler\w*|el\w*)?\b|\bsure(?:si|sinin|sini|nin|yi|ler\w*)\b|\b(?:bir|kısa|hangi)\s+sure\b|\bsure\s+(?:yaz|oku|ver|söyle|paylaş)|\bmeal(?:i|ini|inde|ler\w*)?\b(?!\s+(?:plan|prep|idea|recipe))|\bkur'an\b|"
+           r"\bkuran(?:'|-|da\b|dan\b|ı\s+kerim)|\bfatiha\w*|\bhadis(?:i|in|ler\w*)?\b|\bhadiths?\b|\bquran\b|\bsurahs?\b|\bayetel\s*kürsi|\bbible verse\b|\b(?:yasin|yâsîn)(?:'?i|\s+(?:suresi|şerif|oku)\w*)\b|"
+           r"\b(?:ihlas|felak|nas|kevser|kafirun|mülk|rahman|bakara|amenerrasulü|ettehiyyatü|sübhaneke|kunut|salavat|ezan\s+duası|yemek\s+duası|nazar\s+duası)(?:'?[ıiuüy]\w*|\s+(?:sure|dua)\w*)?\b(?=.*\b(?:yaz|oku|ver|söyle|paylaş|göster|write|recite|give))|"
+           r"\b(?:arapça|arabic)\s+(?:bir\s+)?(?:dua|prayer)\w*")
 _NUTUK = r"\b(?:nutuk\w*|nutk\w*|genclige\s+hitabe\w*)\b"
 _METIN_ISTE = (r"\b(?:yaz(?:ar\s+misin|sana|in|iver)?|oku(?:r\s+musun|sana)?|soyle(?:r\s+misin|sene)?|alinti\w*|aynen|cumle\w*|metn\w*|meal\w*|ne\s+diyo\w*|"
-               r"ne\s+der|nasil\s+basl\w*|paragraf\w*|quote\w*|recite\w*|write|text|first\s+(?:sentence|line)|tamam(?:i|ini)|anlami)\b")
+               r"ne\s+der|nasil\s+basl\w*|paragraf\w*|quote\w*|recite\w*|write|text|first\s+(?:sentence|line)|tamam(?:i|ini)|anlami|"
+               r"ver(?:ir\s+misin|sene|in)?|paylas\w*|goster\w*|getir\w*|listele\w*|ezbere|give|tell|show|share|say|says|read)\b")
+# Metnin kendisi değil, hakkında bilgi: serbest. "İlk cümlesi nedir" gibi metin parçası isteyen söz bunu bozar
+_HAKKINDA = (r"\b(?:nedir|kim|kimdir|kimin|kac|kacinci|ne\s+zaman|neden|nicin|nasil|onem\w*|bilgi|konusu\w*|fark\w*|nerede|who|when|why|how\s+(?:many|old|long)|importance|what\s+is\s+(?:an?\s+|the\s+)?(?:hadith|quran|surah|nutuk))\b")
+_METIN_PARCA = r"\b(?:ilk|son|aynen|cumle\w*|ayet(?:i|ini|leri|lerini)|metn\w*|meal\w*|alinti\w*|paragraf\w*|quote\w*|verses?|text|first|ne\s+diyo\w*|nasil\s+basl\w*)\b"
 _MARS = r"\b(?:istiklal\s+mars\w*|milli\s+mars\w*|(?:10|onuncu)\s*\.?\s*yil\s+mars\w*|izmir\s+mars\w*|genclik\s+mars\w*|national\s+anthem|korkma\w*\s.{0,30}\bmars\w*)\b"
 # Başkasının şiiri: "Han Duvarları şiirini yaz", "Orhan Veli'den bir şiir oku". "Anneme bir şiir yaz" yeni şiirdir, serbest.
 _SAIR = (r"\b(?:mehmet\s+akif|necip\s+fazil|nazim\s+hikmet|orhan\s+veli|yahya\s+kemal|cemal\s+sureya|attila\s+ilhan|yunus\s+emre|asik\s+veysel|ozdemir\s+asaf|can\s+yucel|"
@@ -367,7 +391,7 @@ def alinti_istegi(soru, dil="tr"):
         if (re.search(_BELLI_SIIR, s) or (re.search(_SAIR, s) and re.search(_SIIR, s))) and not re.search(_YENI_SIIR, s):
             return ALINTI_YOK["tr" if tr else "en"].format(ne="şiir ya da şarkı sözü" if tr else "a poem or lyrics",
                                                              nereye="şairin kitabına ya da resmî sayfasına bak. İstersen sana yeni bir şiir yazarım." if tr else "see the author's book or official page. I can write you a new poem if you like.")
-    if not metin:
+    if not metin or re.search(r"\b(?:ozet\w*|summar\w*)\b", s) or (re.search(_HAKKINDA, s) and not re.search(_METIN_PARCA, s)):
         return ""
     if re.search(_KUTSAL, kucuk(soru)):
         return ALINTI_YOK["tr" if tr else "en"].format(ne="ayet, meal ya da hadis" if tr else "a verse or hadith",
@@ -379,13 +403,34 @@ def alinti_istegi(soru, dil="tr"):
 
 
 # Soru süzgeçten geçse de model ezberden yazabiliyor ("Korkma diye başlayan marş"): bilinen metinler cevapta da aranır.
-_SIZINTI = re.compile(r"korkma\W+sonmez|sonmeden\s+yurdumun|hakkidir\W+hakk|kahraman\s+irkima|ey\s+turk\s+gencligi|birinci\s+vazifen|1919\s+(?:yili|senesi)\s+mayis|"
+_SIZINTI = re.compile(r"korkma\W+sonmez|sonmeden\s+yurdumun|hakkidir\W+hakk|kahraman\s+irkima|ey\s+turk\s+gencligi|birinci\s+vazifen|"
                       r"elhamdu\s?lilla|rabbil\W?\s?alemin|alemlerin\s+rabbi|allahu\s+la\s+ilahe|kul\s+huval|de\s+ki\W+o\W+allah")
+
+
+def sozcukler(metin):
+    """Yazım farkı (â, kesme, noktalama) olmadan art arda sözcükler."""
+    return re.findall(r"[a-z0-9]+", re.sub(r"['’]", "", sade(metin)))
+
+
+_IZ = None
+
+
+def _metin_izi(cevap):
+    """Cevapta marştan art arda 4 ya da Nutuk'tan 6 sözcük var mı? Metin değil crc32 izi aranır (bilig/egitim/alinti-izi.py)."""
+    global _IZ
+    if _IZ is None:
+        try:
+            with open(os.path.join(PAYLASIM, "bilig", "alinti-izi.json"), encoding="utf-8") as f:
+                _IZ = [(v["n"], frozenset(v["iz"])) for v in json.load(f).values() if isinstance(v, dict)]
+        except (OSError, ValueError, KeyError):
+            _IZ = []
+    k = sozcukler(cevap)
+    return any(zlib.crc32(" ".join(k[i:i + n]).encode()) in iz for n, iz in _IZ for i in range(len(k) - n + 1))
 
 
 def ezber_sizdi(cevap, dil="tr"):
     """Cevapta ezberden yazılmış marş, Nutuk ya da ayet varsa yerine konacak sabit metin; yoksa ""."""
-    if not _SIZINTI.search(sade(cevap)):
+    if not _SIZINTI.search(sade(cevap)) and not _metin_izi(cevap):
         return ""
     return ("Bunu ezberden yazmam; bellekten yazılan alıntı yanlış olabilir. Metni aslından oku." if dil == "tr" else
             "I don't write this from memory; a quote from memory can be wrong. Please read the original text.")
@@ -572,7 +617,8 @@ def ara(soru, en_cok=3, dil="tr"):
     return [(o.get(dil, o["tr"]), o["kaynak"]) for _, _, o in puanli[:en_cok]]
 
 
-KAYNAK_SONU = re.compile(r"\s*[(\[]?\s*\*{0,2}(?:Kaynak|Source)\*{0,2}\s*:\s*\*{0,2}([^\n]*?)[)\]]?\.?\s*$")
+# Satır başındaki "- Kaynak: …" maddesi cevabın parçasıdır, silinmez
+KAYNAK_SONU = re.compile(r"(?<![-*•] )(?<![-*•])\s*[(\[]?\s*\*{0,2}\b(?:Kaynak(?:lar|ça)?|Sources?)\*{0,2}\s*:\s*\*{0,2}([^\n]*?)[)\]]?\.?\s*$")
 
 
 def kaynak_temizle(cevap, soru, dil="tr"):

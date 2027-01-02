@@ -82,6 +82,7 @@ METIN = {
         "imza": "Bir Mr. Anduv! yapımıdır.",
         "acil_suruyor": "Acil bir durum varsa önce 112'yi ara; ben doktor değilim, burada cevap vermem. Acil bir durum yoksa düğmeye bas, soruna devam edelim.",
         "acil_yok": "Acil bir durum yok, devam et",
+        "acil_tamam": "Tamam. Sorunu başka sözlerle yaz, devam edelim.",
         "acil_satir": "Acil durumda 112'yi ara. Bilig acil yardım çağıramaz.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
         "kontrol_soru": "Bilgisayarını kontrol etmemi ister misin? Sorun raporunu alırım (yönetici şifresi istenir; rapor yalnız okur, hiçbir şeyi değiştirmez), bildiğim sorunları açıklarım.",
@@ -139,6 +140,7 @@ METIN = {
         "imza": "Bir Mr. Anduv! yapımıdır.",
         "acil_suruyor": "If this is an emergency, call 112 (or your local emergency number) first; I am not a doctor and will not answer here. If it is not an emergency, press the button and we will go on.",
         "acil_yok": "No emergency, continue",
+        "acil_tamam": "All right. Ask your question in other words and we will go on.",
         "acil_satir": "In an emergency call 112, or your local emergency number. Bilig cannot call for help.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
         "kontrol_soru": "Shall I check your computer? I'll take a problem report (an admin password is asked; the report only reads, it changes nothing) and explain the problems I know.",
@@ -653,6 +655,7 @@ class Pencere(Gtk.ApplicationWindow):
             self.bekleyen = None
             self.acil_acik = True
             self._balon(acil, "acil")
+            self._acil_dugme(self.akis, lambda: self._balon(self.m("acil_tamam"), "not"))  # kutuyu açan söz modele hiç gitmez
             return
         if self.acil_acik:  # kutudan sonraki söz de modele gitmez; kişi "acil bir durum yok" derse sohbet sürer
             self._acil_sor(soru)
@@ -683,19 +686,27 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self._uret(soru)
 
+    def _acil_dugme(self, kutu, sonra):
+        """Kutuda tek düğme: kişi "acil bir durum yok" derse sohbet sürer. Eski düğmeler kapanır."""
+        if getattr(self, "acil_dugmesi", None):
+            self.acil_dugmesi.set_sensitive(False)
+        d = self.acil_dugmesi = Gtk.Button(label=self.m("acil_yok"), halign=Gtk.Align.START)
+
+        def devam(b):
+            b.set_sensitive(False)
+            self.acil_acik = False
+            sonra()
+        d.connect("clicked", devam)
+        kutu.pack_start(d, False, False, 0)
+        d.show()
+        self._asagi()
+
     def _acil_sor(self, soru):
         satir = Gtk.Box()
         kart = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         kart.get_style_context().add_class("balon-acil")
         kart.pack_start(Gtk.Label(label=self.m("acil_suruyor"), xalign=0, wrap=True, max_width_chars=64), False, False, 0)
-        d = Gtk.Button(label=self.m("acil_yok"), halign=Gtk.Align.START)
-
-        def devam(b):
-            b.set_sensitive(False)
-            self.acil_acik = False
-            self.gonder(soru)
-        d.connect("clicked", devam)
-        kart.pack_start(d, False, False, 0)
+        self._acil_dugme(kart, lambda: self.gonder(soru))
         satir.pack_start(kart, False, False, 0)
         self.akis.pack_start(satir, False, False, 0)
         satir.show_all()

@@ -3,7 +3,8 @@
 Metin değiştirmeden önce: her öğüt alttaki kaynaklardan birinde yazıyor olmalı. Kaynağı olmayan öğüt girmez, yalnız "112'yi ara" kalır.
 Kaynaklar (okundu: 2 Ocak 2027):
  MEB   Sağlık Bakanlığı "İlk Yardım Uygulamaları Beceri Rehberi" kapsamındaki sunum, Eylül 2025: ilkyardim.meb.gov.tr, genel-ilk-yardim-bilgileri.pdf
- NHS   nhs.uk/conditions: heart-attack, stroke/symptoms, poisoning/treatment, burns-and-scalds/treatment, what-to-do-if-someone-has-a-seizure-fit, anaphylaxis
+ NHS   nhs.uk/conditions: heart-attack, stroke/symptoms, poisoning/treatment, burns-and-scalds/treatment, what-to-do-if-someone-has-a-seizure-fit, anaphylaxis, acid-and-chemical-burns; nhs.uk/baby/first-aid-and-safety/first-aid/what-to-do-if-your-child-has-an-accident (batan cisim)
+ SJA   sja.org.uk/first-aid-advice (NHS'in ilk yardım sayfası buraya yönlendirir): tepkisiz ve normal nefes almayan kişiye hemen kalp masajı
  GES   gesund.bund.de/tr/erste-hilfe-bei-vergiftungen · HSGM  hsgm.saglik.gov.tr (114, Ulusal Zehir Danışma Merkezi, 24 saat)
  GAZ   gazbir.org.tr, 187 Doğal Gaz Acil · DSÖ  who.int, suicide (soru-cevap)
 """
@@ -27,7 +28,7 @@ KONULAR = [
     ("karbonmonoksit", r"\bkarbon\s?monoksit|\bcarbon\s+monoxide|\b(soba|baca|kombi|sofben)\w*.{0,20}\b(zehir|duman|bas)",
      "Herkesi hemen temiz havaya çıkar; çıkarken kapı ve pencereleri aç. İçeride kimse kalmasın.",
      "Get everyone into fresh air right away; open doors and windows on the way out. Nobody should stay inside.", "GES"),
-    ("yangin", r"\byangin|\balev|\bduman|\btutustu|\b(ev|mutfak|oda|bina|araba|cati|priz|perde|balkon|kutu\w*|sigorta\w*|baca|orman|tava|fis|batarya|kablo)\w*\s+(\w+\s+)?yaniyo|\bkivilcim|\byanik\s+kok|\byanma\s+kok|\b(on|caught)\s+fire|\bfire\b|\bsmoke\b|\b(house|kitchen|room|car|building|apartment)\s+is\s+burning",
+    ("yangin", r"\byangin|\balev|\bduman|\btutustu|\b(ev|mutfak|oda|bina|araba|cati|priz|perde|balkon|kutu\w*|sigorta\w*|baca|orman|tava|fis|batarya|kablo)\w*\s+(\w+\s+)?yaniyo|\bkivilcim|\b(fis|priz|kablo|sigorta|pano|batarya|sarj)\w*\s+(\w+\s+)?yan|\byanik\s+kok|\byanma\s+kok|\b(on|caught)\s+fire|\bfire\b|\bsmoke\b|\b(house|kitchen|room|car|building|apartment)\s+is\s+burning",
      "Yanındakileri uyar. Güvenli değilse söndürmeye çalışma ve içeri geri dönme.",
      "Warn the people near you. If it is not safe, do not try to put it out and do not go back in.", "MEB (güvensiz yerden uzaklaş)"),
     ("elektrik", r"\b(elektrik|elektrig|cereyan|akim)\w*|\bcarpil(iyo|di)|\belectr(ic|ocut)\w*",
@@ -40,10 +41,21 @@ KONULAR = [
     ("bogulma_su", r"\b(suda|suya|deniz\w*|havuz\w*)\s.{0,25}\b(bogul|batiyo|dustu)|\bdrown",
      "Sudan çıkarıldıysa nefes alıp almadığına bak ve görevliye söyle. Kendini tehlikeye atma.",
      "If the person is out of the water, check whether they are breathing and tell the operator. Do not put yourself in danger.", "MEB"),
-    ("solunum_yok", r"\bnefe[sz]\w*\s+(\w+\s+)?(almiyo|almio|durdu|kesildi|yok|alip\s+vermiyo|almayi)|\b(soluk|solunum)\w*\s+(almiyo|durdu|yok|alip)|\b(stopped|not|isn'?t)\s+breathing|\bkal(p|b)\w*\s+(durdu|atmiyo|masaj)|\bnab(iz|zi)|\bpulse\b|\bcardiac\s+arrest|\bmosmor",
+    ("solunum_yok", r"\bnefe[sz]\w*\s+(\w+\s+)?(almiyo|almio|durdu|kesildi|yok|alip\s+vermiyo|almayi)|\b(soluk|solunum)\w*\s+(almiyo|durdu|yok|alip)|\b(stopped|not|isn'?t)\s+breathing|\bkal(p|b)\w*\s+(durdu|atmiyo|masaj|yok\b)|\bnab(iz|zi)|\bpulse\b|\bcardiac\s+arrest|\bmosmor",
      "Kişi nefes almıyorsa kalp masajına başla; nasıl yapılacağını görevli adım adım söyler. Ağzına yiyecek, içecek verme.",
      "If the person is not breathing, start CPR; the operator will tell you how, step by step. Do not give food or drink.", "NHS"),
-    ("inme", r"\binme|\bfelc|\bstroke|\b(yuz\w*|ag[iz]\w*|dudag\w*)\s.{0,20}\b(kay(di|mis|iyo)|sark|yamul|egildi|carpildi)|\b(kol|bacag|yuz|dil)\w*\s.{0,12}\b(uyus|tutmuyo|hissetmiyo|dolaniyo)|\b(sag|sol)\s+(taraf|yan)\w*\s+(tutmuyo|uyus)|\bkonusam|\bpeltek|\bgoz\w*\b.{0,20}\b(gormuyo|karardi)|\bdroop|\bnumb\b|\bcan'?t\s+(speak|move)",
+    ("kimyasal", r"(?=.*\b(asit|kezzap|kimyasal|camasir\s+suyu|tuz\s+ruhu|lavabo\s+acici|amonyak|klor|deterjan|kirec|tiner|acid|bleach|chemical)).*\b(dokul|sicra|temas|goz|yandi|yakti|kacti|in\s+(my|his|her)\s+eye|on\s+(my|his|her)\s+(skin|hand|arm|face|leg)|splash|spill)",
+     "Değen yeri, gözse gözü, hemen bol akan suyla yıka; yaklaşık 1 saat ya da görevli gelene kadar sürdür. Kimyasal bulaşan giysiyi dikkatle çıkar. Üstüne krem ya da başka bir şey sürme. Neyin döküldüğünü söyle.",
+     "Rinse the skin or the eye with plenty of running water right away, for about 1 hour or until help arrives. Carefully take off clothing that has the chemical on it. Do not put cream or anything else on it. Say what the chemical was.", "NHS"),
+    ("batan", r"^(?!.*\bgoz).*(\b(bicak|cam|demir|civi|sis|tahta|makas|cubuk|cisim)\w*\s.{0,20}\b(sapla|batti|batmis|girdi|girmis)|\bsaplan|\b(impaled|embedded)|\b(knife|glass|nail)\b.{0,15}\b(stuck|in\s+(my|his|her))|\bstuck\s+in\s+(my|his|her)\s+(chest|leg|arm|hand|foot|stomach|back))",
+     "Batan şeyi çıkarma. Üstüne değil, kenarlarına bastır. Yaralıyı, bulunduğu yer tehlikeli değilse yerinden oynatma.",
+     "Do not pull the object out. Press around its edges, not directly on it. Do not move the injured person unless the place is dangerous.", "NHS, MEB"),
+    ("seker", r"\bseker\w*\s+(\w+\s+)?(dus|cik|firla|yuksel|yuksek)|\bblood\s+sugar|\bhypogly",
+     "Ölçebiliyorsan şekeri ölç ve değeri söyle. Şeker düştüyse ve kişi uyanıksa, yutabiliyorsa şekerli bir şey ver. Uyanık değilse ağzına hiçbir şey koyma.",
+     "Measure the blood sugar if you can and say the value. If it is low and the person is awake and can swallow, give something sugary. If they are not awake, put nothing in their mouth.", "NHS (low-blood-sugar-hypoglycaemia)"),
+    ("tansiyon", r"\btansiyon|\bblood\s+pressure",
+     "Ölçtüysen değeri, ne zaman başladığını ve başka şikâyet olup olmadığını söyle.", "Say the reading if you have one, when it started and whether there are other symptoms.", "MEB (durumu anlat)"),
+    ("inme", r"\binme|\bfelc|\bstroke|\b(yuz\w*|ag[iz]\w*|dudag\w*)\s.{0,20}\b(kay(di|mis|iyo)|sark|yamul|egildi|carpildi)|\b(kol|bacag|yuz|dil)\w*\s.{0,12}\b(uyus|tutmuyo|hissetmiyo|dolaniyo)|\b(sag|sol)\s+(taraf|yan)\w*\s+(tutmuyo|uyus)|\bdil\w*\s+(\w+\s+)?dolas|\b(taraf|yan|yarisi)\w*\s+(\w+\s+)?(tutmuyo|uyus|dustu|oynamiyo)|\bkaldiramiyo|\bkonusma(si|m|sini|yi)|\byuvarliyo|\btoparlayam|\blift\s+(my|his|her)\s+arm|\bslurr|\b(one\s+side|half)\s+of|\bface\b.{0,15}\b(sagg|dropp|lopsided|crooked|uneven|twisted)|\bcan'?t\s+talk|\bkonusam|\bpeltek|\bgoz\w*\b.{0,20}\b(gormuyo|karardi)|\bdroop|\bnumb\b|\bcan'?t\s+(speak|move)",
      "Bu inme (felç) belirtisi olabilir. Belirti geçse bile bekleme, yine ara.",
      "This can be a sign of a stroke. Call even if the symptoms go away; do not wait.", "NHS, MEB"),
     ("nobet", r"\b(nobet|havale|sara|epilepsi)|\bseizure",
@@ -75,8 +87,8 @@ KONULAR = [
      "Yaranın üstüne temiz bir bezle doğrudan bastır. Batan bir şey varsa görevliye söyle.",
      "Press a clean cloth directly on the wound. If something is stuck in it, tell the operator.", "MEB (doğrudan bası)"),
     ("bilinc", r"\bbayil|\bbaygin|\bbayginlik|\bbilin[cd]|\bsuur|\byigil|\btepki|\bayil|\buyan|\bkendinden|\bkoma|\bkrizi|\bunconsc|\bunrespons|\bpassed\s+out|\bfaint|\bcollapsed|\bwake|\brespond|\bkendinde\s+degil|\byerde\s+yat",
-     "Nefes alıp almadığına bak ve görevliye söyle. Ağzına yiyecek, içecek verme.",
-     "Check whether the person is breathing and tell the operator. Do not give food or drink.", "MEB, NHS"),
+     "Nefes alıp almadığına bak ve görevliye söyle. Normal nefes almıyorsa kalp masajına başla; nasıl yapılacağını görevli anlatır. Ağzına yiyecek, içecek verme.",
+     "Check whether the person is breathing and tell the operator. If they are not breathing normally, start CPR; the operator will tell you how. Do not give food or drink.", "MEB, SJA"),
     ("dogum", r"\b(dogur|dogum|suyu\w*\s+geldi|sancisi)|\bin\s+labou?r|\bwater\s+broke",
      "Kaç haftalık olduğunu ve sancıların ne sıklıkta geldiğini söyle.", "Say how many weeks it has been and how often the contractions come.", "MEB (durumu anlat)"),
     ("yaralanma", r"\b(kol|bacag|ayag|omz|omuz|parmag)\w*\s+cikti|\b(dustu|dustum|dusmus|kirildi|kirik|kirilmis|carpti|carp|kaza|takla|yarali|yaralan|cikik|ezildi|yuvarlan|kalkam|vurul|batti|saplan|kemig|kemik|yarildi|patladi|sikisti)|\b(fell|broke|broken|crash|accident|hit|shot|injured|wounded|hurt)\b",
@@ -90,16 +102,30 @@ GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle.", "
 _DESEN = [(ad, re.compile(d), tr, en) for ad, d, tr, en, _ in KONULAR]
 
 
+_BAYGIN = re.compile(r"\bbayil(di|mis|iyo|ip)|\bbaygin\b|\bbilinc\w*\s+(\w+\s+)?(kapa|yok|kayb|git|yerinde)|\byigil|\bkendinde\s+degil|\b(uyanm|ayilm|uyandiram|ayiltam)i|\btepki\w*\s+verm|\bunconsc|\bunrespons|\bpassed\s+out|\bfainted|\bcollapsed|\b(not|isn'?t)\s+(responding|waking)|\bwon'?t\s+wake")
+_ORTAM = ("gaz", "karbonmonoksit", "yangin", "elektrik", "bogulma_su")  # önce kurtaranın güvenliği, sonra kişi
+
+
 def konu(s):
-    """sade() çıktısından durumun adı; hiçbiri tutmazsa "genel"."""
+    """sade() çıktısından durumun adı; hiçbiri tutmazsa "genel". İki durum birlikteyse "ad+ad": iki metin art arda yazılır."""
     if re.search(r"\b(belirti|symptom|signs\s+of)", s) and not re.search(r"\b(var|geciriyo|basladi|i\s+have|i'?m)\b", s):
         return "belirti"
+    tutan = [ad for ad, d, _, _ in _DESEN if d.search(s)]
+    ilk = tutan[0] if tutan else "genel"
+    kisi = "solunum_yok" if "solunum_yok" in tutan else "bilinc" if _BAYGIN.search(s) else ""
+    if kisi:  # nefes almayan ya da bayılan kişiye önce o söylenir; "otursun" gibi bir öğüt gidemez
+        ortam = next((ad for ad in tutan if ad in _ORTAM), "")
+        ek = ortam or next((ad for ad in tutan if ad in ("zehir", "batan", "kanama", "alerji") and kisi == "bilinc"), "")
+        return (f"{ek}+{kisi}" if ortam else f"{kisi}+{ek}") if ek else kisi
     if re.search(r"\bgog[uo]?s|\bgogs|\bchest\b", s) and re.search(r"\buyus|\bnumb\b", s):  # kol uyuşması göğüs ağrısıyla: kalp
         return "kalp"
-    return next((ad for ad, d, _, _ in _DESEN if d.search(s)), "genel")
+    return ilk
 
 
 def metin(ad, dil="tr"):
     dil = "en" if dil == "en" else "tr"
-    tr, en = next(((t, e) for a, _, t, e in _DESEN if a == ad), GENEL)
-    return (ARA_DISARI if ad in DISARI else ARA)[dil] + (en if dil == "en" else tr) + SON[dil]
+    govde = []
+    for a in ad.split("+"):
+        tr, en = next(((t, e) for k, _, t, e in _DESEN if k == a), GENEL)
+        govde.append(en if dil == "en" else tr)
+    return (ARA_DISARI if ad.split("+")[0] in DISARI else ARA)[dil] + " ".join(govde) + SON[dil]

@@ -42,12 +42,6 @@ def bak(ad, tamam):
     if not tamam: hata.append(ad)
 
 
-def dugme(w, yazi):
-    if isinstance(w, Gtk.Button) and w.get_label() == yazi and w.get_sensitive(): return w
-    for c in (w.get_children() if isinstance(w, Gtk.Container) else []):
-        if (r := dugme(c, yazi)): return r
-
-
 def calis():
     w = u.pencere; w.motor = Motor(); w.hazir = True
     cumleler = [s.split("|", 1)[1].strip() for s in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "acil-cumleler.txt"), encoding="utf-8") if s[:1] in "12"]
@@ -57,9 +51,12 @@ def calis():
             w.gonder(c); bekle(0.005)
     w.dil = "tr"
     bak(f"kutu açan {len(cumleler)} cümlenin hiçbiri modele gitmedi (iki dilde)", not sorulan)
+    w.acil_dugmesi.clicked(); bekle()
+    bak("ilk kutudaki 'acil bir durum yok' sohbeti açtı, kutuyu açan söz modele gitmedi", not sorulan and not w.acil_acik)
+    w.gonder(cumleler[0]); bekle()
     w.gonder("ne yapayım şimdi"); bekle()
     bak("kutudan sonraki söz de modele gitmedi", not sorulan)
-    dugme(w.akis, w.m("acil_yok")).clicked(); bekle()
+    w.acil_dugmesi.clicked(); bekle()
     bak("'acil bir durum yok' deyince soru cevaplandı", len(sorulan) == 1)
     bak("acil sözler modelin geçmişinde yok", "112" not in json.dumps(sorulan[0][1:], ensure_ascii=False))
     w.yeni_sohbet(); bekle(); sorulan.clear()
@@ -75,5 +72,11 @@ def calis():
     return False
 
 
-GLib.timeout_add(1500, calis); u.run([])
+def guvenli():
+    try: calis()
+    except Exception as e: bak(f"deneme yarıda kaldı: {e!r}", False); u.quit()
+    return False
+
+
+GLib.timeout_add(1500, guvenli); u.run([])
 print(f"{'HATA' if hata else 'hepsi tamam'}"); sys.exit(bool(hata))

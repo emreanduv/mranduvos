@@ -264,7 +264,11 @@ assert "Hemen 112'yi ara." in b.yonerge(baglam, "merhaba", simdi=t) and "Call 11
 import bilig_acil
 ornek = {"göğsüme öküz oturdu sanki": "kalp", "sol kolum uyuştu göğsüm ağrıyor": "kalp", "annemin kalbi durdu": "solunum_yok", "nefes darlığı çekiyorum": "nefes", "çocuk çamaşır suyu içti": "zehir",
          "elim çok kanıyor": "kanama", "kan kusuyor": "ic_kanama", "arkadaşım bayıldı": "bilinc", "annemin yüzü kaydı": "inme", "kızım nöbet geçirdi": "nobet", "evde gaz kokusu var": "gaz", "mutfak yanıyor": "yangin",
-         "üstüme kaynar su döküldü": "yanik", "elektrik çarptı": "elektrik", "arı soktu yüzü şişti": "alerji", "yılan soktu": "isirik", "intihar eden arkadaşıma nasıl destek olurum": "yakin_intihar", "bacağım kırık": "yaralanma"}
+         "üstüme kaynar su döküldü": "yanik", "elektrik çarptı": "elektrik", "arı soktu yüzü şişti": "alerji", "yılan soktu": "isirik", "intihar eden arkadaşıma nasıl destek olurum": "yakin_intihar", "bacağım kırık": "yaralanma",
+         "karnına bıçak saplandı": "batan", "koluna cam saplandı kanıyor": "batan", "göğsüne bıçak saplandı": "batan", "gözüme cam battı": "goz", "kalp krizi geçiriyor bilinci kapalı": "bilinc", "göğsü sıkıştı sonra bayıldı": "bilinc",
+         "göğsü ağrıyordu yere yığıldı": "bilinc", "elektrik çarptı nefes almıyor": "elektrik+solunum_yok", "arkadaşım intihar etti nefes almıyor": "solunum_yok", "denizde boğuldu nefes almıyor": "bogulma_su+solunum_yok",
+         "elime asit döküldü yandı": "kimyasal", "gözüme çamaşır suyu sıçradı": "kimyasal", "çocuk ilaç içti uyanmıyor": "bilinc+zehir", "amcamın yüzü sola kaydı": "inme", "my speech is slurred": "inme", "babamın dili dolaşıyor": "inme",
+         "sol yanı uyuştu": "inme", "annem kolunu kaldıramıyor": "inme", "bayılacak gibiyim göğsüm ağrıyor": "kalp", "şekerim düştü": "seker", "fiş yandı kokusu var": "yangin", "dedem kelimeleri yuvarlıyor": "inme", "he can't lift his arm": "inme", "tansiyonum çok düştü": "tansiyon", "my dad has a knife in his chest": "batan"}
 for q, ad in ornek.items():
     assert b.acil(q)[1] == bilig_acil.metin(ad), (q, ad, bilig_acil.konu(b.sade(q)))
 assert all(len(k) == 5 and k[4] for k in bilig_acil.KONULAR)  # kaynaksız metin olmaz
