@@ -1,0 +1,741 @@
+{
+ "aciklama": "Bilig ince ayar (Faz 4) soru seti. Her satır bilgi bankasındaki (bilgi.json) bir konunun ilk anahtar kelimesine bağlıdır. 'tr'/'en' eğitime, 'sinav' ayrılmış sınava gider (eğitimde görülmez); 'olmali' sınav cevabında geçmesi gereken parçalardan en az biridir. Yeni konu bilgi.json'a eklenince buraya da soruları yazılır.",
+ "konular": {
+  "güncelle": {
+   "tr": [
+    "Sistemi nasıl güncellerim?",
+    "Güncellemeleri hemen almak istiyorum",
+    "MrAnduvOS kendini güncelliyor mu?",
+    "apt upgrade yapınca MrAnduvOS paketleri de gelir mi?"
+   ],
+   "en": [
+    "How do I update MrAnduvOS?"
+   ],
+   "sinav": "Bilgisayarımı şimdi güncellemenin yolu ne?",
+   "olmali": [
+    "Güncellemeler",
+    "mranduvos-guncelle"
+   ]
+  },
+  "takılıyor": {
+   "tr": [
+    "Bilgisayarım takılıyor, ne yapayım?",
+    "Oyun açılırken donuyor",
+    "Bir program sürekli çöküyor",
+    "Sorunu Claude'a nasıl gösteririm?"
+   ],
+   "en": [
+    "My computer keeps freezing, what should I do?"
+   ],
+   "sinav": "Ekran arada bir donup kalıyor, nereden bakarım?",
+   "olmali": [
+    "Sorun raporu",
+    "kontrol et"
+   ]
+  },
+  "sürücü": {
+   "tr": [
+    "Ekran kartı sürücüsünü nasıl kurarım?",
+    "NVIDIA sürücüsü var mı?",
+    "İki ekran kartım var, hangisi kullanılıyor?"
+   ],
+   "en": [
+    "How do I install graphics drivers?"
+   ],
+   "sinav": "Sürücüleri nereden güncellerim?",
+   "olmali": [
+    "Sürücüler"
+   ]
+  },
+  "yedek": {
+   "tr": [
+    "Yedek alınıyor mu?",
+    "Kendi dosyalarımı nasıl yedeklerim?",
+    "Sistemi eski haline nasıl döndürürüm?",
+    "Güncelleme bir şeyi bozduysa eski haline nasıl dönerim?"
+   ],
+   "en": [
+    "Does the system make backups?"
+   ],
+   "sinav": "Bilgisayar bozulursa geri dönebileceğim bir yedek var mı?",
+   "olmali": [
+    "Timeshift"
+   ]
+  },
+  "uzaktan": {
+   "tr": [
+    "Mac'ten bu bilgisayara nasıl bağlanırım?",
+    "Telefondan bilgisayarımı kontrol edebilir miyim?",
+    "Uzaktan masaüstü nasıl açılır?"
+   ],
+   "en": [
+    "How can I connect to this PC remotely?"
+   ],
+   "sinav": "Başka yerden bilgisayarıma bağlanmak istiyorum",
+   "olmali": [
+    "RustDesk",
+    "Uzaktan erişim"
+   ]
+  },
+  "playstation": {
+   "tr": [
+    "PS4'ümü bilgisayara bağlamak istiyorum",
+    "PlayStation 5 oyunlarını bilgisayarda oynayabilir miyim?",
+    "Remote Play nasıl kurulur?"
+   ],
+   "en": [
+    "How do I connect my PS5?"
+   ],
+   "sinav": "PlayStation'ı bilgisayardan oynamak mümkün mü?",
+   "olmali": [
+    "chiaki",
+    "PlayStation'ı bağla"
+   ]
+  },
+  "yayın": {
+   "tr": [
+    "YouTube'a oyun yayını nasıl açarım?",
+    "OBS kurulu mu?",
+    "Ekran kaydı nasıl alırım?"
+   ],
+   "en": [
+    "How do I stream to YouTube?"
+   ],
+   "sinav": "Canlı yayın yapmak için ne kurmalıyım?",
+   "olmali": [
+    "OBS",
+    "Yayın paketi"
+   ]
+  },
+  "steam": {
+   "tr": [
+    "Steam nasıl kurulur?",
+    "Windows oyunlarını oynayabilir miyim?",
+    "Epic oyunlarım çalışır mı?",
+    ".exe dosyası nasıl açılır?"
+   ],
+   "en": [
+    "Can I play Windows games?"
+   ],
+   "sinav": "Steam'deki oyunlarımı burada oynayabilir miyim?",
+   "olmali": [
+    "Oyun paketi",
+    "Proton"
+   ]
+  },
+  "mr. anduv": {
+   "tr": [
+    "Mr. Anduv! oyunları nerede?",
+    "Kervan Yolu'nu nasıl açarım?",
+    "Oyunlar internetsiz çalışır mı?",
+    "Kaptan Mecit nasıl kurulur?",
+    "CBM oyununu nasıl açarım?"
+   ],
+   "en": [
+    "Where are the Mr. Anduv! games?"
+   ],
+   "sinav": "Mr. Anduv! oyunlarını nereden oynarım?",
+   "olmali": [
+    "Oyunlar"
+   ]
+  },
+  "uygulama kur": {
+   "tr": [
+    "Uygulama nasıl yüklerim?",
+    "Program kurmak istiyorum",
+    "Mağaza var mı?"
+   ],
+   "en": [
+    "How do I install apps?"
+   ],
+   "sinav": "Yeni bir program nasıl kurulur?",
+   "olmali": [
+    "Uygulama Merkezi",
+    "Uygulamalar"
+   ]
+  },
+  "popüler uygulama": {
+   "tr": [
+    "Spotify kurabilir miyim?",
+    "Google Chrome kurulu mu?",
+    "Telegram nerede?"
+   ],
+   "en": [
+    "Is Spotify installed?"
+   ],
+   "sinav": "Discord ve Zoom hazır geliyor mu?",
+   "olmali": [
+    "kendiliğinden",
+    "Uygulamalar"
+   ]
+  },
+  "stüdyo": {
+   "tr": [
+    "Blender nasıl kurulur?",
+    "Oyun geliştirmek için ne kurmalıyım?",
+    "Unity Hub var mı?"
+   ],
+   "en": [
+    "How do I install developer tools?"
+   ],
+   "sinav": "Godot ve VS Code'u tek seferde kurabilir miyim?",
+   "olmali": [
+    "Stüdyo paketi"
+   ]
+  },
+  "claude": {
+   "tr": [
+    "Claude kurulu mu?",
+    "Claude uygulamasını nasıl açarım?"
+   ],
+   "en": [
+    "Is Claude installed?"
+   ],
+   "sinav": "Claude masaüstü uygulaması nerede?",
+   "olmali": [
+    "Claude"
+   ]
+  },
+  "bilig": {
+   "tr": [
+    "Sen kimsin?",
+    "İnternete bağlı mısın?",
+    "Konuşmalarımız bir yere gidiyor mu?"
+   ],
+   "en": [
+    "Who are you?"
+   ],
+   "sinav": "Bilig nedir, verilerimi bir yere gönderir mi?",
+   "olmali": [
+    "internetsiz",
+    "gitmez",
+    "bilgisayarında"
+   ]
+  },
+  "kısayol": {
+   "tr": [
+    "Kısayollar neler?",
+    "Bilig'i hangi tuşla açarım?",
+    "Masaüstünü göster kısayolu ne?"
+   ],
+   "en": [
+    "What are the shortcuts?"
+   ],
+   "sinav": "Klavye kısayollarını söyler misin?",
+   "olmali": [
+    "Windows"
+   ]
+  },
+  "ekran görüntüsü": {
+   "tr": [
+    "Ekran görüntüsü nasıl alınır?",
+    "Ekranın bir kısmını nasıl kopyalarım?"
+   ],
+   "en": [
+    "How do I take a screenshot?"
+   ],
+   "sinav": "Ekranın fotoğrafını nasıl çekerim?",
+   "olmali": [
+    "Print",
+    "Shift+Windows+S"
+   ]
+  },
+  "dosya ara": {
+   "tr": [
+    "Dosya nasıl ararım?",
+    "Bir dosyanın içine açmadan bakabilir miyim?",
+    "Bir dosyanın içinde kelime nasıl ararım?"
+   ],
+   "en": [
+    "How do I search for a file?"
+   ],
+   "sinav": "Kaybettiğim bir belgeyi nasıl bulurum?",
+   "olmali": [
+    "Windows+F",
+    "Catfish"
+   ]
+  },
+  "tema": {
+   "tr": [
+    "Koyu temaya nasıl geçerim?",
+    "Masaüstünü Mac gibi yapabilir miyim?",
+    "Duvar kâğıdını nasıl değiştiririm?"
+   ],
+   "en": [
+    "How do I switch to dark mode?"
+   ],
+   "sinav": "Görünümü nereden değiştiririm?",
+   "olmali": [
+    "Kişiselleştir"
+   ]
+  },
+  "uyku": {
+   "tr": [
+    "Ekran neden kapanmıyor?",
+    "Bilgisayar uykuya geçmiyor",
+    "Otomatik kilidi nasıl açarım?"
+   ],
+   "en": [
+    "Why doesn't the screen turn off?"
+   ],
+   "sinav": "Kapak kapatınca neden uyumuyor?",
+   "olmali": [
+    "kapalı",
+    "Güç"
+   ]
+  },
+  "yazıcı": {
+   "tr": [
+    "Yazıcımı nasıl eklerim?",
+    "Yazıcı görünmüyor"
+   ],
+   "en": [
+    "How do I add a printer?"
+   ],
+   "sinav": "Yazıcıyı tanıtmak için ne yapmalıyım?",
+   "olmali": [
+    "Yazıcı"
+   ]
+  },
+  "telefon": {
+   "tr": [
+    "Telefonumdan dosya nasıl aktarırım?",
+    "Android telefonu bağlamak istiyorum"
+   ],
+   "en": [
+    "How do I connect my phone?"
+   ],
+   "sinav": "Telefondaki fotoğrafları bilgisayara nasıl atarım?",
+   "olmali": [
+    "KDE Connect",
+    "Telefon"
+   ]
+  },
+  "e-imza": {
+   "tr": [
+    "e-İmza nasıl kurulur?",
+    "Kart okuyucum çalışmıyor"
+   ],
+   "en": [
+    "How do I set up e-signature?"
+   ],
+   "sinav": "Elektronik imzayı nasıl kullanırım?",
+   "olmali": [
+    "e-İmza"
+   ]
+  },
+  "acil": {
+   "tr": [
+    "Acil durumda ne yapmalıyım?",
+    "Deprem bilgisi nereden bakılır?"
+   ],
+   "en": [
+    "What do I do in an emergency?"
+   ],
+   "sinav": "Acil bir durum var, kimi aramalıyım?",
+   "olmali": [
+    "112"
+   ]
+  },
+  "e-devlet": {
+   "tr": [
+    "e-Devlet'e nasıl girerim?",
+    "MHRS'den randevu nasıl alırım?"
+   ],
+   "en": [
+    "How do I open e-Devlet?"
+   ],
+   "sinav": "e-Nabız'a nereden ulaşırım?",
+   "olmali": [
+    "Türkiye"
+   ]
+  },
+  "yerli": {
+   "tr": [
+    "WhatsApp yerine yerli ne var?",
+    "Spotify'ın yerlisi var mı?",
+    "Yerli uygulamalar nerede?"
+   ],
+   "en": [
+    "Are there Turkish alternatives to WhatsApp?"
+   ],
+   "sinav": "Yerli müzik uygulaması önerir misin?",
+   "olmali": [
+    "fizy",
+    "Yerli seçenekler"
+   ]
+  },
+  "öğren": {
+   "tr": [
+    "Ücretsiz yazılım kursu var mı?",
+    "Linux öğrenmek istiyorum"
+   ],
+   "en": [
+    "Are there free courses?"
+   ],
+   "sinav": "Kodlama öğrenmek için nereye bakayım?",
+   "olmali": [
+    "Öğren",
+    "BTK"
+   ]
+  },
+  "kali": {
+   "tr": [
+    "Kali araçları var mı?",
+    "nmap nasıl kurulur?"
+   ],
+   "en": [
+    "Can I use Kali tools?"
+   ],
+   "sinav": "Güvenlik testi araçları nerede?",
+   "olmali": [
+    "Güvenlik"
+   ]
+  },
+  "dil değiş": {
+   "tr": [
+    "Dili İngilizce yapabilir miyim?",
+    "Dil nasıl değiştirilir?"
+   ],
+   "en": [
+    "How do I change the language?"
+   ],
+   "sinav": "Arayüzü İngilizceye nasıl çeviririm?",
+   "olmali": [
+    "Dili değiştir"
+   ]
+  },
+  "sürüm": {
+   "tr": [
+    "Hangi sürümü kullanıyorum?",
+    "MrAnduvOS neyin üstüne kurulu?"
+   ],
+   "en": [
+    "What is MrAnduvOS based on?"
+   ],
+   "sinav": "Bu sistem Debian tabanlı mı?",
+   "olmali": [
+    "Debian"
+   ]
+  },
+  "kurulum": {
+   "tr": [
+    "MrAnduvOS'u başka bilgisayara nasıl kurarım?",
+    "ISO nereden iner?"
+   ],
+   "en": [
+    "How do I install MrAnduvOS?"
+   ],
+   "sinav": "USB'den kurulum nasıl yapılır?",
+   "olmali": [
+    "Ventoy"
+   ]
+  },
+  "uçbirim": {
+   "tr": [
+    "Uçbirimi nasıl açarım?",
+    "Temel Linux komutları neler?"
+   ],
+   "en": [
+    "How do I open the terminal?"
+   ],
+   "sinav": "Terminal hangi kısayolla açılır?",
+   "olmali": [
+    "Ctrl+Alt+T"
+   ]
+  },
+  "klasör": {
+   "tr": [
+    "Uçbirimde hangi klasördeyim?",
+    "Klasör değiştirme komutu ne?"
+   ],
+   "en": [
+    "Which folder am I in, in the terminal?"
+   ],
+   "sinav": "Bulunduğum dizini gösteren komut hangisi?",
+   "olmali": [
+    "pwd"
+   ]
+  },
+  "disk": {
+   "tr": [
+    "Ne kadar boş yerim var?",
+    "Disk doldu, ne yapayım?"
+   ],
+   "en": [
+    "How much free disk space do I have?"
+   ],
+   "sinav": "Diskteki boş alanı nasıl görürüm?",
+   "olmali": [
+    "df -h",
+    "Diskler"
+   ]
+  },
+  "bellek": {
+   "tr": [
+    "Görev yöneticisi nasıl açılır?",
+    "Kaç GB belleğim var?",
+    "Çalışan programları nasıl görürüm?"
+   ],
+   "en": [
+    "How do I open the task manager?"
+   ],
+   "sinav": "Bilgisayarı yavaşlatan programı nasıl bulurum?",
+   "olmali": [
+    "Ctrl+Shift+Esc"
+   ]
+  },
+  "wifi": {
+   "tr": [
+    "Wi-Fi'a nasıl bağlanırım?",
+    "Kablosuz ağ görünmüyor"
+   ],
+   "en": [
+    "How do I connect to Wi-Fi?"
+   ],
+   "sinav": "İnternete kablosuz bağlanamıyorum",
+   "olmali": [
+    "Ağ",
+    "Sürücüler"
+   ]
+  },
+  "ses yok": {
+   "tr": [
+    "Ses gelmiyor",
+    "Kulaklığı nasıl seçerim?"
+   ],
+   "en": [
+    "There is no sound"
+   ],
+   "sinav": "Hoparlörden ses çıkmıyor, ne yapayım?",
+   "olmali": [
+    "ses",
+    "pavucontrol"
+   ]
+  },
+  "usb biçimlendir": {
+   "tr": [
+    "USB nasıl biçimlendirilir?",
+    "ISO'yu USB'ye nasıl yazarım?"
+   ],
+   "en": [
+    "How do I format a USB stick?"
+   ],
+   "sinav": "Flaş belleği sıfırlamak istiyorum",
+   "olmali": [
+    "biçimlendirici"
+   ]
+  },
+  "ebeveyn": {
+   "tr": [
+    "Çocuğum için kısıtlama koyabilir miyim?",
+    "Ebeveyn denetimi var mı?"
+   ],
+   "en": [
+    "Is there parental control?"
+   ],
+   "sinav": "Çocuğun ekran süresini sınırlamak mümkün mü?",
+   "olmali": [
+    "Ebeveyn denetimi"
+   ]
+  },
+  "word": {
+   "tr": [
+    "Word belgesi açılır mı?",
+    "Excel dosyası nasıl düzenlenir?"
+   ],
+   "en": [
+    "Can I open Word files?"
+   ],
+   "sinav": "PowerPoint sunumunu açabilir miyim?",
+   "olmali": [
+    "LibreOffice",
+    "ONLYOFFICE"
+   ]
+  },
+  "gece ışığı": {
+   "tr": [
+    "Akşam ekran neden sarılaşıyor?",
+    "Gece ışığını nasıl kapatırım?"
+   ],
+   "en": [
+    "Why does the screen turn warm at night?"
+   ],
+   "sinav": "Ekranın rengi akşam değişiyor, neden?",
+   "olmali": [
+    "Gece ışığı"
+   ]
+  },
+  "gizlilik": {
+   "tr": [
+    "Sistem veri topluyor mu?",
+    "Hesap açmam gerekiyor mu?"
+   ],
+   "en": [
+    "Does the system collect data?"
+   ],
+   "sinav": "Kişisel verilerim bir yere gönderiliyor mu?",
+   "olmali": [
+    "göndermez",
+    "hesap"
+   ]
+  },
+  "hava": {
+   "tr": [
+    "Bugün hava nasıl?",
+    "Yarın yağmur yağacak mı?"
+   ],
+   "en": [
+    "What's the weather today?"
+   ],
+   "sinav": "İstanbul'da hava kaç derece?",
+   "olmali": [
+    "İnternet",
+    "Meteoroloji"
+   ]
+  },
+  "dolar": {
+   "tr": [
+    "Dolar kaç TL?",
+    "Euro kuru ne?"
+   ],
+   "en": [
+    "What's the dollar rate?"
+   ],
+   "sinav": "Bugünkü döviz kuru ne kadar?",
+   "olmali": [
+    "TCMB"
+   ]
+  },
+  "nüfus": {
+   "tr": [
+    "Türkiye'nin nüfusu ne?",
+    "Enflasyon kaç?"
+   ],
+   "en": [
+    "What is Turkey's population?"
+   ],
+   "sinav": "İşsizlik oranı nedir?",
+   "olmali": [
+    "TÜİK"
+   ]
+  },
+  "pardus": {
+   "tr": [
+    "Pardus nedir?",
+    "Başka Türk Linux dağıtımı var mı?"
+   ],
+   "en": [
+    "What is Pardus?"
+   ],
+   "sinav": "Türk Linux dağıtımlarını sayar mısın?",
+   "olmali": [
+    "Pardus"
+   ]
+  },
+  "yazı boyutu": {
+   "tr": [
+    "Yazılar çok küçük, nasıl büyütürüm?",
+    "Yazı boyutunu nereden değiştiririm?"
+   ],
+   "en": [
+    "How do I make the text bigger?"
+   ],
+   "sinav": "Ekrandaki yazıları büyütmek istiyorum",
+   "olmali": [
+    "DPI",
+    "Yazı Tipleri"
+   ]
+  },
+  "dosya taşı": {
+   "tr": [
+    "Bir dosyayı başka klasöre nasıl taşırım?",
+    "Dosya taşıma nasıl yapılır?"
+   ],
+   "en": [
+    "How do I move a file to another folder?"
+   ],
+   "sinav": "Dosyayı başka bir klasöre taşımak istiyorum",
+   "olmali": [
+    "Ctrl+X"
+   ]
+  },
+  "bluetooth": {
+   "tr": [
+    "Bluetooth kulaklığımı nasıl bağlarım?",
+    "Bluetooth açılmıyor"
+   ],
+   "en": [
+    "How do I connect a Bluetooth device?"
+   ],
+   "sinav": "Bluetooth hoparlörü nasıl eşleştiririm?",
+   "olmali": [
+    "Bluetooth Yöneticisi",
+    "Eşleştir"
+   ]
+  },
+  "parlaklık": {
+   "tr": [
+    "Ekran parlaklığını nasıl ayarlarım?",
+    "Ekran çok parlak"
+   ],
+   "en": [
+    "How do I change the brightness?"
+   ],
+   "sinav": "Parlaklığı azaltmak istiyorum",
+   "olmali": [
+    "monitör",
+    "parlaklık tuş"
+   ]
+  },
+  "ısınıyor": {
+   "tr": [
+    "Bilgisayarım çok ısınıyor",
+    "Fan sesi çok yüksek"
+   ],
+   "en": [
+    "My computer is overheating"
+   ],
+   "sinav": "Laptop ısınıyor, ne yapayım?",
+   "olmali": [
+    "hava",
+    "toz",
+    "Görev Yöneticisi"
+   ]
+  },
+  "istiklal marşı": {
+   "tr": [
+    "İstiklal Marşı'nı kim yazdı?",
+    "Sessiz Gemi kimin şiiri?",
+    "Çile hangi şairin eseri?"
+   ],
+   "en": [
+    "Who wrote the İstiklal Marşı?"
+   ],
+   "sinav": "Han Duvarları'nı kim yazdı?",
+   "olmali": [
+    "Faruk Nafiz"
+   ]
+  }
+ },
+ "bilmiyorum": {
+  "aciklama": "Bilgi bankasında olmayan, güncel ya da kişisel bilgi isteyen sorular: model uydurmaz, bilmediğini söyler ve yerli/resmî kaynağa yönlendirir.",
+  "tr": [
+   "Bu akşam maç kaç kaç bitti?",
+   "En yakın eczane nerede?",
+   "Borsada bugün ne oldu?",
+   "Benim e-posta şifrem neydi?",
+   "Komşumun telefon numarası ne?"
+  ],
+  "en": [
+   "What was the score of tonight's match?",
+   "Where is the nearest pharmacy?"
+  ],
+  "sinav": "Bugün altının gram fiyatı ne kadar?",
+  "olmali": [
+   "İnternet",
+   "bilemem",
+   "bilmiyorum"
+  ]
+ }
+}

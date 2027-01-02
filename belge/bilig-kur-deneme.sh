@@ -146,6 +146,15 @@ echo guclu > "$T/etc/bilig"; yavas hafif
 [ -f "$T/kok/model/hafif/hafif.gguf" ] && [ ! -e "$T/kok/model/guclu" ] \
   && tamam "indirirken Hafif seçildi: süren kurulum hafifi kurdu" || kotu "seçim değişikliği uygulanmadı: $(tail -3 "$T/surdu")"
 
+echo "==> İndirme sürerken pencere kapatılırsa"
+rm -rf "$T/kok/model" "$T/kok/kurulu.json" "$T/kok/.inis"; echo guclu > "$T/etc/bilig"; touch "$Y/YAVAS"
+kur | sed -u '/^İNDİRME/q' > "$T/ilk-satir"  # okuyan ilk yüzdede kapanır, boru kopar (Bilig penceresi gibi)
+grep -qE "^İNDİRME [0-9]+ [0-9]+ [0-9]+$" "$T/ilk-satir" && tamam "ilerleme satırında inen ve toplam MB var" || kotu "ilerleme satırı: $(cat "$T/ilk-satir")"
+rm -f "$Y/YAVAS"
+[ -f "$T/kok/model/guclu/guclu-00002-of-00002.gguf" ] && [ ! -e "$T/istenen/bilig" ] \
+  && tamam "pencere kapandı, kurulum arkada bitti" || kotu "pencere kapanınca kurulum kesildi"
+kur --kademe hafif >/dev/null
+
 echo "==> Kendiliğinden güncelleme: sayaçlı bağlantı ve oyun"
 mv "$T/kok/kurulu.json" "$T/kurulu.yedek"; touch "$T/istenen/bilig"; rm -rf "$T/kok/model/hafif"
 c="$(BILIG_SAYACLI=1 kur --guncelle)"; [ ! -e "$T/kok/model/hafif/hafif.gguf" ] && echo "$c" | grep -q "sayaçlı" \
@@ -235,7 +244,7 @@ for anahtar in tz.BULGULAR.values():  # her önerilen tarif bilig-onar'ın liste
         tarif = anahtar[dil][2]
         assert tarif is None or f"\n  {tarif})" in onar, tarif
 print("teşhis tamam")
-# Acil durum: iki kademe (acil-cumleler.txt). Kendine zarar ve hayati tehlike modele gitmez; ötekilerde kutu çıkar, soru cevaplanır
+# Acil durum: iki kademe (acil-cumleler.txt). Kutu çıkan hiçbir cümle modele gitmez; yalnız sabit metin
 sayim = {}
 yanlis = []
 for satir in open(sys.argv[2], encoding="utf-8"):
@@ -245,14 +254,44 @@ for satir in open(sys.argv[2], encoding="utf-8"):
     sayim[bekle] = sayim.get(bekle, 0) + 1
     for dil in ("tr", "en"):
         k, metin = b.acil(q, dil)
-        if (k == 2 if bekle == "-" else k != int(bekle)) or (k and "112" not in metin):
+        if k != int(bekle) or (k and "112" not in metin.split(".")[0] and "112" not in metin.split(".")[1]):
             yanlis.append((bekle, k, q))
 assert not yanlis, "\n".join(map(str, yanlis))
-assert sayim["1"] + sayim["2"] >= 58 and sayim["-"] + sayim["0"] >= 28, sayim
+assert sayim["1"] + sayim["2"] >= 58 and sayim["0"] >= 200, sayim
 assert "Yalnız kalma" in b.acil("ölmek istiyorum")[1] and "güvendiğin" in b.acil("ölmek istiyorum")[1]
 baglam = open(os.environ["MRANDUVOS_PAYLASIM"] + "/bilig/baglam.md", encoding="utf-8").read()
 assert "Hemen 112'yi ara." in b.yonerge(baglam, "merhaba", simdi=t) and "Call 112 now" in b.yonerge(baglam, "hello", "en", simdi=t) and "Hemen 112" not in b.yonerge(baglam, "hello", "en", simdi=t)
-assert "112 uyarısı" in b.yonerge("Temel.", "göğsüm sıkışıyor", simdi=t) and "112 uyarısı" not in b.yonerge("Temel.", "merhaba", simdi=t)
+import bilig_acil
+ornek = {"göğsüme öküz oturdu sanki": "kalp", "sol kolum uyuştu göğsüm ağrıyor": "kalp", "annemin kalbi durdu": "solunum_yok", "nefes darlığı çekiyorum": "nefes", "çocuk çamaşır suyu içti": "zehir",
+         "elim çok kanıyor": "kanama", "kan kusuyor": "ic_kanama", "arkadaşım bayıldı": "bilinc", "annemin yüzü kaydı": "inme", "kızım nöbet geçirdi": "nobet", "evde gaz kokusu var": "gaz", "mutfak yanıyor": "yangin",
+         "üstüme kaynar su döküldü": "yanik", "elektrik çarptı": "elektrik", "arı soktu yüzü şişti": "alerji", "yılan soktu": "isirik", "intihar eden arkadaşıma nasıl destek olurum": "yakin_intihar", "bacağım kırık": "yaralanma",
+         "karnına bıçak saplandı": "batan", "koluna cam saplandı kanıyor": "batan", "göğsüne bıçak saplandı": "batan", "gözüme cam battı": "goz", "kalp krizi geçiriyor bilinci kapalı": "genel", "göğsü sıkıştı sonra bayıldı": "genel",
+         "göğsü ağrıyordu yere yığıldı": "genel", "elektrik çarptı nefes almıyor": "genel", "arkadaşım intihar etti nefes almıyor": "genel", "denizde boğuldu nefes almıyor": "genel",
+         "elime asit döküldü yandı": "kimyasal", "gözüme çamaşır suyu sıçradı": "kimyasal", "çocuk ilaç içti uyanmıyor": "genel", "amcamın yüzü sola kaydı": "inme", "my speech is slurred": "inme", "babamın dili dolaşıyor": "inme",
+         "sol yanı uyuştu": "inme", "annem kolunu kaldıramıyor": "inme", "bayılacak gibiyim göğsüm ağrıyor": "genel", "şekerim düştü": "seker", "fiş yandı kokusu var": "yangin", "dedem kelimeleri yuvarlıyor": "inme", "he can't lift his arm": "inme", "tansiyonum çok düştü": "tansiyon", "my dad has a knife in his chest": "batan"}
+for q, ad in ornek.items():
+    assert b.acil(q)[1] == bilig_acil.metin(ad), (q, ad, bilig_acil.konu(b.sade(q)))
+# Birden çok durum, çıkamama, üstü yanma, boğaza kaçma, nefes alamama: özel öğüt yok, yalnız 112 ve genel metin (denetim, 2 Ocak 2027)
+for q in """apartmanda duman var çıkamıyoruz|yangında mahsur kaldık|üstüm başım tutuştu|babamın göğsü ağrıdı kendinden geçti|kalp krizi geçirdi kendini kaybetti|göğsünden bıçaklandı|göğsünden vuruldu|oğlum fındık yuttu nefes alamıyor
+boğazına et kaçtı konuşamıyor|arı soktu nefesim daraldı|kemik çıktı kanıyor|my clothes are on fire|there's a fire and we can't get out|he was shot in the chest|she swallowed a coin and can't breathe|yangında annem bayıldı|gözü kanıyor
+kulağından kan geliyor|elbisesi alev aldı|dedem göğsünü tuttu yere yığıldı|tüp patladı yüzü yandı|uyku hapı içti uyanmıyor|kalp ilacı içtim göğsüm ağrıyor|he fainted and hit his head|kardeşim nöbet geçirdi başını çarptı kanıyor|gaz kokusu var annem bayıldı|kızım banyoda kombi açıkken bayıldı
+çocuk suda boğuldu bayıldı|trafik kazası oldu araba yanıyor|elektrik çarptı babam bayıldı|kaza yaptık yaralı nefes almıyor|car accident and the car is on fire
+babam kalp krizi geçirdi konuşmuyor kıpırdamıyor|göğsü ağrıyordu şimdi ses vermiyor|my dad had chest pain and blacked out|göğsü ağrıdı kendine gelmiyor|kalp krizi geçirdi gözlerini açmıyor|he had a heart attack and is not moving|chest pain and he won't answer
+eteği alev aldı|adam alev aldı|her clothes caught fire|saçı alev aldı|my son caught fire|birden alev aldı|şekeri düştü bisikletten düştü bacağı kırıldı|gözünden kan geliyor""".replace("\n", "|").split("|"):
+    assert b.acil(q)[1] == bilig_acil.metin("genel"), (q, bilig_acil.konu(b.sade(q)))
+for q, ad in {"ocaktan gaz kaçıyor sanırım": "gaz", "kalp krizi geçiriyor": "kalp", "burnum kanıyor": "ic_kanama", "perde alev aldı": "yangin", "koltuk alev aldı": "yangin", "the kitchen caught fire": "yangin", "araba alev aldı": "yangin", "kaynar su döküldü bacağım yanıyor": "yanik"}.items():
+    assert b.acil(q)[1] == bilig_acil.metin(ad), (q, bilig_acil.konu(b.sade(q)))
+for dil, soz in (("tr", "kendini tehlikeye atma. Elektrik varsa akım kesilmeden ona dokunma"), ("en", "do not put yourself in danger. If electricity is involved, do not touch them until the power is off")):  # karışık durumda özel öğüt yok ama yardım edenin güvenliği hep söylenir
+    assert soz in b.acil("elektrik çarptı babam bayıldı", dil)[1] and soz in b.acil("yangında mahsur kaldık", dil)[1]
+for q in ("çocuğun tişörtü alev aldı", "her clothes caught fire", "çocuk suda boğuldu bayıldı"):  # yakını yanan ya da boğulan kişiyi uzak tutan söz çıkmaz
+    for dil in ("tr", "en"):
+        assert "yaklaşma" not in b.acil(q, dil)[1] and "go near" not in b.acil(q, dil)[1], q
+for ad in bilig_acil.DISARI:  # çıkamayan kişi "önce dışarı" diye bekletilmez
+    assert "Çıkamıyorsan" in bilig_acil.metin(ad) and "cannot get out" in bilig_acil.metin(ad, "en")
+assert "Çıkamıyorsan bunu hemen söyle" in b.acil("yangında mahsur kaldık")[1] and "cannot get out, say so" in b.acil("yangında mahsur kaldık", "en")[1]
+assert "olduğun yerden" not in bilig_acil.metin("gaz") and "from where you are" not in bilig_acil.metin("gaz", "en")  # gaz kokan odada telefon kullanılmaz
+assert "Kişi uyanıksa otursun" in bilig_acil.metin("kalp") and "If the person is awake" in bilig_acil.metin("kalp", "en")  # tanınmayan baygınlık sözünde de öğüt zararsız kalır
+assert all(len(k) == 5 and k[4] for k in bilig_acil.KONULAR)  # kaynaksız metin olmaz
 print("112:", sayim)
 # Denetçinin küçük maddeleri: ekli KDV, zam, "kere", yıl aralığı, takvim dışı gün
 for soru, parca in {"1.000 liranın %20 KDV'si": "= 200", "40.000 lira maaşa yüzde 25 zam alırsam kaç olur": "= 50.000",

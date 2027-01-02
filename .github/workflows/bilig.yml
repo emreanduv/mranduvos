@@ -101,6 +101,18 @@ jobs:
             python3 bilig/duman.py cikti/motor m/cisimcik-4b-Q4_K_M-00001-of-00002.gguf guclu || hata=1
             [ ! -e m/kumru-2b-Q4_K_M.gguf ] || python3 bilig/duman.py cikti/motor m/kumru-2b-Q4_K_M.gguf hafif || hata=1
             exit $hata'
+      - name: Sınav (ayrılmış sorular, ince ayar öncesi taban; yayını durdurmaz)
+        if: matrix.mimari == 'amd64'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/w" -w /w debian:trixie bash -c '
+            set -e
+            apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 libvulkan1 >/dev/null
+            python3 bilig/egitim/veri.py sinav-veri
+            [ -s sinav-veri/sinav.jsonl ] || { echo "sınav sorusu yok"; exit 1; }
+            python3 bilig/egitim/sinav.py cikti/motor m/cisimcik-4b-Q4_K_M-00001-of-00002.gguf sinav-veri/sinav.jsonl --esik 0 --json sinav-guclu.json' | tee -a "$GITHUB_STEP_SUMMARY"
 
   yayin:
     if: github.ref == 'refs/heads/main'

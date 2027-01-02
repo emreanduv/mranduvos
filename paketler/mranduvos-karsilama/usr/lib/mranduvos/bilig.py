@@ -57,6 +57,8 @@ METIN = {
         "simdi_degil": "Şimdi değil",
         "sayacli": "Sayaçlı (kotalı) bir bağlantıdasın: indirme kotandan düşer. İstersen Wi-Fi'a ya da kablolu ağa geçince kur.",
         "kuruluyor": "İndiriliyor…",
+        "kalan": "yaklaşık {dk} dakika kaldı",
+        "kapatilabilir": "Pencereyi kapatabilirsin, indirme arkada sürer.",
         "kuruldu": "Bilig hazır.",
         "kurulamadi": "Bilig kurulamadı: internet bağlantısını ve boş yeri denetle, sonra yeniden dene.",
         "bellek_az": "Bu bilgisayarın belleği Bilig için az ({gb} GB; en az 3,5 GB).",
@@ -78,6 +80,9 @@ METIN = {
         "hafif_ad": "Hafif",
         "guclu_ad": "Güçlü",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_suruyor": "Acil bir durum varsa önce 112'yi ara; ben doktor değilim, burada cevap vermem. Acil bir durum yoksa düğmeye bas, soruna devam edelim.",
+        "acil_yok": "Acil bir durum yok, devam et",
+        "acil_tamam": "Tamam. Sorunu başka sözlerle yaz, devam edelim.",
         "acil_satir": "Acil durumda 112'yi ara. Bilig acil yardım çağıramaz.",
         "uyari": "Bilig yanılabilir; önemli konularda resmî kaynağa bak.",
         "kontrol_soru": "Bilgisayarını kontrol etmemi ister misin? Sorun raporunu alırım (yönetici şifresi istenir; rapor yalnız okur, hiçbir şeyi değiştirmez), bildiğim sorunları açıklarım.",
@@ -110,6 +115,8 @@ METIN = {
         "simdi_degil": "Not now",
         "sayacli": "You are on a metered connection: the download counts against your data plan. You can install it later on Wi-Fi or a cable.",
         "kuruluyor": "Downloading…",
+        "kalan": "about {dk} minutes left",
+        "kapatilabilir": "You can close this window; the download continues.",
         "kuruldu": "Bilig is ready.",
         "kurulamadi": "Bilig could not be installed: check the internet connection and free disk space, then try again.",
         "bellek_az": "This computer has too little memory for Bilig ({gb} GB; at least 3.5 GB).",
@@ -131,6 +138,9 @@ METIN = {
         "hafif_ad": "Light",
         "guclu_ad": "Strong",
         "imza": "Bir Mr. Anduv! yapımıdır.",
+        "acil_suruyor": "If this is an emergency, call 112 (or your local emergency number) first; I am not a doctor and will not answer here. If it is not an emergency, press the button and we will go on.",
+        "acil_yok": "No emergency, continue",
+        "acil_tamam": "All right. Ask your question in other words and we will go on.",
         "acil_satir": "In an emergency call 112, or your local emergency number. Bilig cannot call for help.",
         "uyari": "Bilig can be wrong; check official sources for important matters.",
         "kontrol_soru": "Shall I check your computer? I'll take a problem report (an admin password is asked; the report only reads, it changes nothing) and explain the problems I know.",
@@ -237,6 +247,7 @@ class Pencere(Gtk.ApplicationWindow):
         self.ayar = ayar_oku()
         self.motor = None
         self.gecmis = []
+        self.acil_acik = False
         self.bekleyen = None
         self.iptal = threading.Event()
         self.uretiyor = False
@@ -335,7 +346,7 @@ class Pencere(Gtk.ApplicationWindow):
         kutu = self._bilgi_sayfasi(self.m("kur_alt", boyut=boyut))
         kutu.get_children()[0].set_text(self.m("kur_baslik"))
         self.ilerleme = Gtk.ProgressBar(show_text=False, no_show_all=True, margin_top=8)
-        self.ilerleme_yazi = Gtk.Label(no_show_all=True)
+        self.ilerleme_yazi = Gtk.Label(no_show_all=True, justify=Gtk.Justification.CENTER)
         self.ilerleme_yazi.get_style_context().add_class("merhaba-alt")
         self.kur_dugme = Gtk.Button(label=self.m("kur_dugme"))
         self.kur_dugme.get_style_context().add_class("birincil")
@@ -489,6 +500,7 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self.kur_notu = None
         self.kur_mesaji = None
+        self.kur_bas = None
         if getattr(self, "kur_dugme", None) and self.kur_dugme.get_parent():
             self.kur_dugme.set_sensitive(False)
             self.ilerleme.show()
@@ -522,13 +534,29 @@ class Pencere(Gtk.ApplicationWindow):
                 y = int(satir.split()[1])
             except (ValueError, IndexError):
                 continue
-            yazi = f"{self.m('kuruluyor')} %{y}"
+            yazi = f"{self.m('kuruluyor')} %{y}" + self._kalan(satir.split()[2:])
             if self.kur_notu:
                 self.kur_notu.set_text(yazi)
             elif getattr(self, "ilerleme", None):
                 self.ilerleme.set_fraction(y / 100)
                 self.ilerleme_yazi.set_text(yazi)
         return True
+
+    def _kalan(self, p):
+        """"İNDİRME <yüzde> <inen MB> <toplam MB>" → " · 0,3 / 2,6 GB · yaklaşık 50 dakika kaldı". Süre, bu penceredeki hızdan."""
+        try:
+            inen, toplam = int(p[0]), int(p[1])
+        except (ValueError, IndexError):
+            return ""
+        simdi = time.monotonic()
+        if not self.kur_bas:
+            self.kur_bas = (simdi, inen)
+        gb = f"{inen / 1024:.1f} / {toplam / 1024:.1f} GB"
+        ek = " · " + (gb.replace(".", ",") if self.dil == "tr" else gb)
+        gecen, indi = simdi - self.kur_bas[0], inen - self.kur_bas[1]
+        if gecen >= 15 and indi > 0 and toplam > inen:  # ilk saniyelerin hızı yanıltır
+            ek += " · " + self.m("kalan", dk=max(1, round((toplam - inen) * gecen / indi / 60)))
+        return ek + "\n" + self.m("kapatilabilir")
 
     def _neden(self, p):
         kod = p[0] if p else ""
@@ -594,7 +622,9 @@ class Pencere(Gtk.ApplicationWindow):
             return False
         self.hazir = True
         if getattr(self, "hazirlaniyor_balonu", None):
-            self.hazirlaniyor_balonu.get_parent().destroy()
+            kutu = self.hazirlaniyor_balonu.get_parent()  # "yeni sohbet" kutuyu çoktan kaldırmış olabilir
+            if kutu:
+                kutu.destroy()
             self.hazirlaniyor_balonu = None
         if self.bekleyen:
             soru, self.bekleyen = self.bekleyen, None
@@ -609,21 +639,28 @@ class Pencere(Gtk.ApplicationWindow):
 
     # --- sohbet ---
     def gonder(self, soru=None, onayli=False):
-        if not hasattr(self, "giris") or self.uretiyor:
+        if not hasattr(self, "giris"):
             return
         soru = (soru or self.giris.get_text()).strip()
         if not soru:
+            return
+        kademe, acil = bilig_bilgi.acil(soru, self.dil)
+        if self.uretiyor and not kademe:
             return
         self.giris.set_text("")
         if getattr(self, "karsilama_kutusu", None):
             self.karsilama_kutusu.destroy()
             self.karsilama_kutusu = None
         self._balon(soru, "ben")
-        kademe, acil = bilig_bilgi.acil(soru, self.dil)
-        if kademe:  # 112 her şeyden önce
+        if kademe:  # 112 her şeyden önce: süren cevap kesilir, yalnız sabit metin çıkar, model konuşmaz
+            self.durdur()
+            self.bekleyen = None
+            self.acil_acik = True
             self._balon(acil, "acil")
-        if kademe == 2:  # kendine zarar, süren hayati tehlike: yalnız sabit cevap, modele gitmez
-            self.gecmis.append((soru, acil))
+            self._acil_dugme(self.akis, lambda: self._balon(self.m("acil_tamam"), "not"))  # kutuyu açan söz modele hiç gitmez
+            return
+        if self.acil_acik:  # kutudan sonraki söz de modele gitmez; kişi "acil bir durum yok" derse sohbet sürer
+            self._acil_sor(soru)
             return
         if onayli:
             self.kontrol_et()
@@ -637,6 +674,11 @@ class Pencere(Gtk.ApplicationWindow):
             self._balon(cevap, "bilig")
             self.gecmis.append((soru, cevap))
             return
+        sabit = bilig_bilgi.alinti_istegi(soru, self.dil)
+        if sabit:  # ayet, meal, hadis, Nutuk, marş, şiir metni: ezberden yazılmaz
+            self._balon(sabit, "bilig")
+            self.gecmis.append((soru, sabit))
+            return
         if not self.motor:
             self.motoru_ac()
         if not getattr(self, "hazir", False):
@@ -646,7 +688,35 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self._uret(soru)
 
+    def _acil_dugme(self, kutu, sonra):
+        """Kutuda tek düğme: kişi "acil bir durum yok" derse sohbet sürer. Eski düğmeler kapanır."""
+        if getattr(self, "acil_dugmesi", None):
+            self.acil_dugmesi.set_sensitive(False)
+        d = self.acil_dugmesi = Gtk.Button(label=self.m("acil_yok"), halign=Gtk.Align.START)
+
+        def devam(b):
+            b.set_sensitive(False)
+            self.acil_acik = False
+            sonra()
+        d.connect("clicked", devam)
+        kutu.pack_start(d, False, False, 0)
+        d.show()
+        self._asagi()
+
+    def _acil_sor(self, soru):
+        satir = Gtk.Box()
+        kart = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        kart.get_style_context().add_class("balon-acil")
+        kart.pack_start(Gtk.Label(label=self.m("acil_suruyor"), xalign=0, wrap=True, max_width_chars=64), False, False, 0)
+        self._acil_dugme(kart, lambda: self.gonder(soru))
+        satir.pack_start(kart, False, False, 0)
+        self.akis.pack_start(satir, False, False, 0)
+        satir.show_all()
+        self._asagi()
+
     def _uret(self, soru):
+        if self.acil_acik or bilig_bilgi.acil(soru, self.dil)[0]:
+            return
         temel = open(os.path.join(PAYLASIM, "bilig", "baglam.md"), encoding="utf-8").read()
         mesajlar = [{"role": "system", "content": bilig_bilgi.yonerge(temel, soru, self.dil)}]
         for s, c in self.gecmis[-GECMIS:]:
@@ -660,7 +730,9 @@ class Pencere(Gtk.ApplicationWindow):
 
         def parca(p):
             biriken.append(p)
-            GLib.idle_add(lambda: (self._yaz(etiket, "".join(biriken)), self._asagi()) and False)
+            metin = "".join(biriken)
+            metin = bilig_bilgi.ezber_sizdi(metin, self.dil) or metin
+            GLib.idle_add(lambda: (self._yaz(etiket, metin), self._asagi()) and False)
 
         def calis():
             hata = None
@@ -675,7 +747,8 @@ class Pencere(Gtk.ApplicationWindow):
     def _uretim_bitti(self, soru, etiket, biriken, hata):
         self.uretiyor = False
         self.dugme.set_label(self.m("gonder"))
-        cevap = "".join(biriken).strip()
+        cevap = bilig_bilgi.kaynak_temizle("".join(biriken).strip(), soru, self.dil)
+        cevap = bilig_bilgi.ezber_sizdi(cevap, self.dil) or cevap
         if self.iptal.is_set():
             cevap = (cevap + " " + self.m("kesildi")).strip()
         if hata and not cevap:
@@ -775,6 +848,8 @@ class Pencere(Gtk.ApplicationWindow):
             return
         self.durdur()
         self.gecmis = []
+        self.acil_acik = False
+        self.bekleyen = self.hazirlaniyor_balonu = None  # eski soru yeni sohbette modele gitmesin
         for c in self.akis.get_children():
             c.destroy()
         self._karsilama()
