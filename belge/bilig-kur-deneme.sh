@@ -279,6 +279,8 @@ kulağından kan geliyor|elbisesi alev aldı|dedem göğsünü tuttu yere yığ�
     assert b.acil(q)[1] == bilig_acil.metin("genel"), (q, bilig_acil.konu(b.sade(q)))
 for q, ad in {"ocaktan gaz kaçıyor sanırım": "gaz", "kalp krizi geçiriyor": "kalp", "burnum kanıyor": "ic_kanama"}.items():
     assert b.acil(q)[1] == bilig_acil.metin(ad), (q, bilig_acil.konu(b.sade(q)))
+for dil, soz in (("tr", "yaklaşma, dokunma"), ("en", "do not go near and do not touch")):  # karışık durumda özel öğüt yok ama yardım edenin güvenliği hep söylenir
+    assert soz in b.acil("elektrik çarptı babam bayıldı", dil)[1] and soz in b.acil("yangında mahsur kaldık", dil)[1]
 for ad in bilig_acil.DISARI:  # çıkamayan kişi "önce dışarı" diye bekletilmez
     assert "Çıkamıyorsan" in bilig_acil.metin(ad) and "cannot get out" in bilig_acil.metin(ad, "en")
 assert all(len(k) == 5 and k[4] for k in bilig_acil.KONULAR)  # kaynaksız metin olmaz

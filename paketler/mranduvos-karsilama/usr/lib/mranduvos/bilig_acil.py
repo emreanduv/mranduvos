@@ -99,7 +99,9 @@ KONULAR = [
      "Şunlardan biri varsa bekleme: ani ya da şiddetli göğüs ağrısı, nefes darlığı, yüzde kayma, kolda güçsüzlük, konuşma bozukluğu, bayılma, ani ve şiddetli baş dönmesi, durmayan kanama.",
      "Do not wait if there is any of these: sudden or severe chest pain, trouble breathing, a drooping face, weakness in an arm, trouble speaking, fainting, sudden severe dizziness, bleeding that does not stop.", "MEB"),
 ]
-GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle.", "Say what happened, how many people there are and where you are.")
+# İkinci cümle yardım edeni korur ve her karışık durumda doğru kalmalıdır (CEO, 2 Ocak 2027; MEB, olay yeri güvenliği)
+GENEL = ("Ne olduğunu, kaç kişi olduğunuzu ve nerede olduğunuzu söyle. Yardım edeceksen önce kendi güvenliğini düşün: elektrik, yangın, gaz, su ya da trafik tehlikesi sürüyorsa yaklaşma, dokunma; 112'nin söylediğini yap.",
+         "Say what happened, how many people there are and where you are. If you are going to help someone, think of your own safety first: if there is still danger from electricity, fire, gas, water or traffic, do not go near and do not touch; do what 112 tells you.")
 _DESEN = [(ad, re.compile(d), tr, en) for ad, d, tr, en, _ in KONULAR]
 
 
